@@ -5,6 +5,7 @@ import Button from '@/components/ui/form/Button/Button.astro';
 import Input from '@/components/ui/form/Input/Input.astro';
 import Textarea from '@/components/ui/form/Textarea/Textarea.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import ContactAttribution from '@/components/patterns/ContactAttribution.astro';
 import { defaultLocale } from '@/i18n/config';
 import { getLocalizedPath, useTranslations } from '@/i18n/index';
 import { contactLinks } from '@/data/rocketbase';
@@ -191,7 +192,7 @@ const workshopUrl = getLocalizedPath('discoveryWorkshop', locale);
             <li class="flex gap-3">
               <Icon name="layers" size="sm" class="mt-0.5 shrink-0 text-brand-600" />
               <span>
-                <strong class="text-foreground">Discovery-Workshop</strong> – wenn die Lage komplex ist und vor einer Entscheidung Klarheit fehlt. Ein Tag, ein Dokument, eine Empfehlung mit Kostenrahmen; 2.400 €, das Ergebnis gehört euch.
+                <strong class="text-foreground">Discovery-Workshop</strong> – wenn die Lage komplex ist und vor einer Entscheidung Klarheit fehlt. Drei Termine, ein Dokument, ein Festpreis für die Umsetzung; 2.400 €, bei Beauftragung angerechnet, das Ergebnis gehört euch.
                 <a href={workshopUrl} class="ml-1 inline-flex items-center gap-1 text-brand-600 font-semibold hover:text-brand-500 dark:text-brand-400">
                   Details
                   <Icon name="arrow-right" size="xs" />
@@ -227,8 +228,8 @@ const workshopUrl = getLocalizedPath('discoveryWorkshop', locale);
         </h2>
         <p class="mt-6 text-lg leading-8 text-foreground-secondary">
           Nutzt das Formular, wenn ihr euer Vorhaben strukturiert einordnen möchtet. Für
-          komplexere Themen ist der
-          <a href={workshopUrl} class="text-brand-600 font-semibold underline decoration-brand-300/60 underline-offset-4 hover:text-brand-700 transition-colors">Discovery-Workshop</a>
+          komplexere Themen ist der{' '}
+          <a href={workshopUrl} class="text-brand-600 font-semibold underline decoration-brand-300/60 underline-offset-4 hover:text-brand-700 transition-colors">Discovery-Workshop</a>{' '}
           oft der sinnvollere Einstieg als ein loses Sales-Gespräch.
         </p>
 
@@ -318,8 +319,9 @@ const workshopUrl = getLocalizedPath('discoveryWorkshop', locale);
 
               <div class="hidden" aria-hidden="true">
                 <input type="text" name="honeypot" tabindex="-1" autocomplete="off" />
-                <input type="hidden" name="renderedAt" id="contact-rendered-at" value="" />
               </div>
+
+              <ContactAttribution />
 
               <div class="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <div id="form-message" class="hidden text-sm"></div>
@@ -405,14 +407,6 @@ const workshopUrl = getLocalizedPath('discoveryWorkshop', locale);
 
     if (!(form instanceof HTMLFormElement) || !(button instanceof HTMLButtonElement) || !(message instanceof HTMLDivElement)) {
       return;
-    }
-
-    // Beim Init stempeln, nicht beim Absenden - sonst waere die gemessene
-    // Dauer immer null. Steht innerhalb dieser Funktion, damit
-    // astro:after-swap ihn nach einer Client-Navigation neu setzt.
-    const renderedAt = document.getElementById('contact-rendered-at');
-    if (renderedAt instanceof HTMLInputElement) {
-      renderedAt.value = String(Date.now());
     }
 
     form.addEventListener('submit', async (e) => {

@@ -33,7 +33,33 @@ interface InstagramPostBasis {
   hook: string;
   /** Erscheinungsdatum (ISO), nur für die Sortierung — neueste zuerst. */
   datum: string;
+  /**
+   * Feste Rubrik über der chronologischen Liste, nur für freie Ziele (eine
+   * Funnel-Seite), die kein eigener Post sind. Echte Posts tragen keine
+   * Kategorie: Sie gehören in die Chronologie, auch wenn ihr Thema zur Rubrik
+   * passt. Welche Blogbeiträge die Rubrik nennt, steht an der Kategorie
+   * (`instagramKategorien[…].beitraege`).
+   */
+  kategorie?: InstagramKategorie;
 }
+
+export type InstagramKategorie = 'angebote';
+
+export const instagramKategorien: Record<
+  InstagramKategorie,
+  {
+    titel: string;
+    text: string;
+    /** Ordnernamen unter src/content/blog/de/, als Linkzeilen unter der Rubrik-Kachel. */
+    beitraege: string[];
+  }
+> = {
+  angebote: {
+    titel: 'Angebotsbaustein',
+    text: 'Was sieht euer Kunde, wenn euer Angebot ankommt? Die Seite dazu und die Beiträge dahinter.',
+    beitraege: ['angebotskalkulation-regel-deckungsbeitrag', 'angebotsprozess-anfrage-bis-zusage'],
+  },
+};
 
 /**
  * Der Regelfall: Der Post verweist auf einen Blogbeitrag. Titel, Beschreibung
@@ -66,6 +92,48 @@ interface InstagramPostMitUrl extends InstagramPostBasis {
 export type InstagramPost = InstagramPostMitBeitrag | InstagramPostMitUrl;
 
 export const instagramPosts: InstagramPost[] = [
+  {
+    // Vorläufiger Schlüssel bis zum Veröffentlichen (geplant 08.10.). Danach hier
+    // und in coverImages.ts gegen den echten Shortcode tauschen. Kein Blogbeitrag
+    // zum Thema, deshalb geht die Kachel auf die Kontaktseite.
+    code: 'e-rechnung-2027-5-fragen-an-euch',
+    url: '/kontakt/',
+    titel: 'E-Rechnung ab 1.1.2027: Seid ihr dran?',
+    text: 'Ab 1. Januar 2027 müssen Unternehmen mit mehr als 800.000 € Vorjahresumsatz E-Rechnungen ausstellen. Wisst ihr schon, wie das bei euch läuft? Schreibt uns.',
+    hook: 'E-Rechnung ab 1.1.2027: Seid ihr dran?',
+    datum: '2026-10-08',
+  },
+  {
+    // Vorläufiger Schlüssel bis zum Veröffentlichen (geplant 07.10.), siehe oben.
+    code: 'ein-tag-mit-dem-server-im-bueroschrank',
+    postSlug: 'legacy-hosting-hetzner-dsgvo',
+    hook: 'Schrank oder Rechenzentrum: Was ist günstiger?',
+    datum: '2026-10-07',
+  },
+  {
+    // Vorläufiger Schlüssel, bis der echte Shortcode des Posts eingetragen ist.
+    code: 'rate-mal-17-gegen-494',
+    postSlug: 'tool-sprawl-hubspot-pipedrive-lexoffice',
+    hook: 'Welche Kunden tragen bei dir das erste Drittel des Umsatzes?',
+    datum: '2026-10-06',
+  },
+  {
+    // Vorläufiger Schlüssel bis zum Veröffentlichen (Hot Take „Gute Tools machen
+    // blind“). Danach gegen den echten Shortcode tauschen.
+    code: 'hot-take-gute-tools-machen-blind',
+    postSlug: 'tool-sprawl-hubspot-pipedrive-lexoffice',
+    hook: 'Wie viele Tools habt ihr offen, bis ihr eine Frage zu einem einzigen Kunden beantworten könnt?',
+    datum: '2026-10-05',
+  },
+  {
+    // Vorläufiger Schlüssel: Den Shortcode gibt es erst nach dem Veröffentlichen,
+    // der Eintrag muss aber vorher live sein. Danach hier und in coverImages.ts
+    // gegen den echten Code tauschen.
+    code: 'quartalsbericht-3-leute-2-wochen',
+    postSlug: 'standardsoftware-vertec-centric-grenzen',
+    hook: 'Wie lange dauert euer Quartalsbericht?',
+    datum: '2026-10-02',
+  },
   {
     code: 'DdJekmNFtUk',
     postSlug: 'angebotsprozess-anfrage-bis-zusage',

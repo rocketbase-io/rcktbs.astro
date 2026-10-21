@@ -14,13 +14,13 @@ export const de = {
     components: 'Komponenten',
     docs: 'Dokumentation',
     getStarted: 'Kontakt',
-    services: 'Leistungen',
+    services: 'Lösungen',
     work: 'Wie wir arbeiten',
     mission: 'Mission',
     references: 'Referenzen',
-    discoveryWorkshop: 'Workshop & Preise',
+    discoveryWorkshop: 'Workshop',
     standardsoftwareAbloesung: 'Standardsoftware ablösen',
-    einsatzplanung: 'Einsatzplanung',
+    einsatzplanung: 'Einsatz & Abrechnung',
   },
 
   common: {
@@ -61,7 +61,7 @@ export const de = {
     meta: {
       title: 'Kontakt: Erstgespräch zu Individualsoftware',
       description:
-        'Kostenloses 30-Minuten-Erstgespräch zu Individualsoftware, Standardsoftware-Ablösung und Prozessdigitalisierung – ohne Vertriebskette, direkt mit Marten Prieß. Raum Hamburg und bundesweit remote.',
+        '30 Minuten, kostenlos, direkt mit Marten Prieß: Ihr erzählt, wo Excel, Branchensoftware oder Handarbeit euch bremsen, wir sagen ehrlich, ob und wie wir helfen. Aus Winsen bei Hamburg, bundesweit remote.',
     },
     hero: {
       badge: 'Direkter Kontakt',
@@ -122,9 +122,8 @@ export const de = {
   },
 
   consent: {
-    heading: 'Cookie-Einstellungen',
-    description:
-      'Wir verwenden Cookies, um die Website zuverlässig zu betreiben, Inhalte zu verbessern und Nutzung zu analysieren.',
+    heading: 'Cookies',
+    description: 'Cookies für Reichweitenmessung und Anzeigen setzen wir erst nach Zustimmung.',
     acceptAll: 'Alle akzeptieren',
     declineAll: 'Alle ablehnen',
     customize: 'Anpassen',

@@ -1,6 +1,7 @@
 import type { Context } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
 import { z } from 'zod';
+import { deliverToSales, type StoredLead } from '../lib/sales-delivery';
 
 const answerSchema = z.object({
 	questionId: z.string().max(100),
@@ -12,7 +13,8 @@ const answerSchema = z.object({
 
 const leadSchema = z.object({
 	funnel: z.string().min(1).max(100),
-	company: z.string().min(2, 'Bitte den Firmennamen angeben.').max(200),
+	// Pflicht prüft superRefine: auf /f/angebote/ darf die Firma fehlen.
+	company: z.string().max(200),
 	name: z.string().min(2, 'Bitte mindestens 2 Zeichen eingeben.').max(100),
 	email: z.string().email('Bitte eine gueltige E-Mail-Adresse eingeben.'),
 	phone: z.string().max(50).optional(),
@@ -31,6 +33,30 @@ const leadSchema = z.object({
 	 */
 	letterRef: z.string().max(50).optional(),
 	honeypot: z.string().max(0),
+}).superRefine((lead, ctx) => {
+	// Auf der Angebotsbaustein-Seite (/f/angebote/) gibt es keine Terminbuchung, Marten ruft
+	// zurück: Telefon ist dort Pflicht, die Firma dafür optional.
+	// Gleiches gilt für die Zahlen-Seite (/f/zahlen/), die Einsatz-Seite (/f/einsatz/)
+	// und die eigene Software (/f/eigene-software/, bis 2026-10-18 unter /f/abloesung/).
+	//
+	// Geprüft wird gegen die Strecke, also den Pfad (`f/angebote`), den
+	// `streckeAusPfad` liefert. Die alten Kurznamen (`angebote`) bleiben
+	// erlaubt, damit ein Lead aus einem noch offenen Tab nicht an der
+	// falschen Pflichtfeld-Regel scheitert.
+	const RUECKRUF_STRECKEN = new Set([
+		'f/angebote', 'f/zahlen', 'f/einsatz',
+		'f/eigene-software', 'f/abloesung',
+		// Backup der alten Funnel-Fassungen (seit 2026-10-16 unter /f/*-old/).
+		'f/angebote-old', 'f/zahlen-old', 'f/einsatz-old',
+		'angebote', 'zahlen', 'einsatz',
+	]);
+	const angebote = RUECKRUF_STRECKEN.has(lead.funnel);
+	if (angebote && (lead.phone ?? '').trim().length < 5) {
+		ctx.addIssue({ code: 'custom', path: ['phone'], message: 'Bitte eine Telefonnummer angeben.' });
+	}
+	if (!angebote && lead.company.trim().length < 2) {
+		ctx.addIssue({ code: 'custom', path: ['company'], message: 'Bitte den Firmennamen angeben.' });
+	}
 });
 
 const json = (body: unknown, status = 200) =>
@@ -198,28 +224,64 @@ export default async (request: Request, context: Context) => {
 		};
 		const userAgent = request.headers.get('user-agent') || undefined;
 
-		// Lead dauerhaft ablegen - E-Mail ist nur die Benachrichtigung.
+		// Lead dauerhaft ablegen, BEVOR irgendetwas anderes passiert.
 		// Abrufbar über das Netlify-Dashboard (Blobs) oder `netlify blobs:list funnel-leads`.
+		//
+		// Dieser Schritt ist als einziger fehlerkritisch: Der Blob ist die haltbare
+		// Warteschlange, aus der `funnel-redeliver` nachliefert, wenn das CRM gerade
+		// redeployed wird oder offline ist. Scheitert er, gibt es nichts zum Nachliefern —
+		// dann muss der Besucher erneut absenden können, statt ein "Danke" zu sehen, hinter
+		// dem nichts steht. Vorher wurde der Fehler nur geloggt und die Antwort blieb
+		// `success: true`: ein bezahlter Lead war weg, und niemand hat es gemerkt.
+		const store = getStore('funnel-leads');
+		const day = receivedAt.slice(0, 10);
+		const submissionId = `${day}/${receivedAt}-${crypto.randomUUID().slice(0, 8)}`;
+		const stored: StoredLead = {
+			receivedAt,
+			funnel: lead.funnel,
+			company: lead.company,
+			name: lead.name,
+			email: lead.email,
+			phone: lead.phone,
+			answers: lead.answers,
+			attribution: lead.utm,
+			letterRef: lead.letterRef,
+			page: lead.page,
+			geo,
+			userAgent,
+			deliveredAt: null,
+		};
 		try {
-			const store = getStore('funnel-leads');
-			const day = receivedAt.slice(0, 10);
-			const key = `${day}/${receivedAt}-${crypto.randomUUID().slice(0, 8)}`;
-			await store.setJSON(key, {
-				receivedAt,
-				funnel: lead.funnel,
-				company: lead.company,
-				name: lead.name,
-				email: lead.email,
-				phone: lead.phone,
-				answers: lead.answers,
-				attribution: lead.utm,
-				letterRef: lead.letterRef,
-				page: lead.page,
-				geo,
-				userAgent,
-			});
+			await store.setJSON(submissionId, stored);
 		} catch (blobError) {
 			console.error('Blob store error:', blobError);
+			return json(
+				{
+					success: false,
+					errors: { form: ['Ein unerwarteter Fehler ist aufgetreten.'] },
+				},
+				500,
+			);
+		}
+
+		// Ans CRM zustellen - best-effort. Gelingt es nicht, bleibt `deliveredAt: null`
+		// stehen und `funnel-redeliver` versucht es alle zehn Minuten erneut; über
+		// `submissionId` ist das idempotent.
+		const delivery = await deliverToSales(stored, submissionId);
+		if (delivery.ok) {
+			try {
+				await store.setJSON(submissionId, { ...stored, deliveredAt: new Date().toISOString() });
+			} catch (stampError) {
+				// Der Lead ist im CRM; nur der Stempel fehlt. Der Nachlieferer schickt ihn
+				// dann ein zweites Mal, was das Backend über `submissionId` verwirft.
+				console.error('Blob stamp error:', stampError);
+			}
+		}
+		// Der Grund gehört in die Mail: Sie ist im Fehlerfall das Einzige, was den Lead noch
+		// sichtbar macht, und "503" sagt etwas anderes als "SALES_API_URL fehlt".
+		const deliveryReason = delivery.ok ? '' : delivery.reason;
+		if (!delivery.ok) {
+			console.error('Sales delivery failed:', deliveryReason);
 		}
 
 		// Meta Conversions API - serverseitiges Lead-Event (best-effort).
@@ -255,7 +317,12 @@ export default async (request: Request, context: Context) => {
 		const plunkSecretKey = Netlify.env.get('PLUNK_SECRET_KEY');
 		const contactEmail = Netlify.env.get('CONTACT_NOTIFICATION_EMAIL');
 
-		if (plunkSecretKey && contactEmail) {
+		// Die Mail ist der Notnagel, nicht der Meldeweg. Angekommene Leads meldet das CRM
+		// nach Slack; eine zweite Benachrichtigung pro Lead ist nur Lärm — und sie kostet:
+		// Formular-POSTs von Bots ohne JavaScript lösten jedes Mal eine Mail aus, bis der
+		// Plunk-Account wegen des Volumens gesperrt wurde. Erreicht der Lead das CRM nicht,
+		// ist die Mail dagegen das Einzige, was ihn noch sichtbar macht.
+		if (!delivery.ok && plunkSecretKey && contactEmail) {
 			const answersHtml = lead.answers
 				.map(
 					(a) => `
@@ -277,9 +344,29 @@ export default async (request: Request, context: Context) => {
 				'software-analyse': 'Angle 1 · Live-Zahlen / Software-Analyse',
 				'live-zahlen': 'Angle 1 · Live-Zahlen',
 				zeitfresser: 'Angle 2 · Zeitfresser / KI',
-				'eigene-software': 'Angle 3 · Lizenz / Eigene Software',
+				// Angle 3 („Fünf Abos") ist am 18.10.2026 entfallen; der Slug gehört jetzt zu Tür 4.
+				'eigene-software': 'Funnel · Eigene Software (/f/eigene-software/)',
 				// Brief-Kanal (/b/) — eine Variante pro Branchencluster.
 				'brief-fertigung': 'Brief · Fertigung & Handwerk',
+				// Angebotsbaustein-Funnel (/f/angebote/) — Ziel der Social-Posts.
+				// Schlüssel ist die Strecke aus dem Pfad; die Kurznamen bleiben als
+				// Alias, solange noch Leads aus alten Tabs eintreffen können.
+				'f/angebote': 'Funnel · Angebotsbaustein (/f/angebote/)',
+				angebote: 'Funnel · Angebotsbaustein (/f/angebote/)',
+				// Zahlen & Steuerung (/f/zahlen/, Tür 3).
+				'f/zahlen': 'Funnel · Zahlen & Steuerung (/f/zahlen/)',
+				zahlen: 'Funnel · Zahlen & Steuerung (/f/zahlen/)',
+				// Einsatz & Abrechnung (/f/einsatz/, Tür 2).
+				'f/einsatz': 'Funnel · Einsatz & Abrechnung (/f/einsatz/)',
+				einsatz: 'Funnel · Einsatz & Abrechnung (/f/einsatz/)',
+				// Eigene Software (/f/eigene-software/, Tür 4). Bis 2026-10-18 lag die Seite unter
+				// /f/abloesung/; beide Schlüssel bleiben, damit alte Leads zuordenbar bleiben.
+				'f/eigene-software': 'Funnel · Eigene Software (/f/eigene-software/)',
+				'f/abloesung': 'Funnel · Eigene Software (früher /f/abloesung/)',
+				// Backup der alten Fassungen, falls Anzeigen noch darauf zeigen sollen.
+				'f/angebote-old': 'Funnel · Angebotsbaustein, alte Fassung (/f/angebote-old/)',
+				'f/zahlen-old': 'Funnel · Zahlen & Steuerung, alte Fassung (/f/zahlen-old/)',
+				'f/einsatz-old': 'Funnel · Einsatz & Abrechnung, alte Fassung (/f/einsatz-old/)',
 			};
 			const utm = lead.utm || {};
 			const angleLabel = FUNNEL_LABELS[lead.funnel] || lead.funnel;
@@ -291,13 +378,23 @@ export default async (request: Request, context: Context) => {
 					<strong>Kam über:</strong> ${angleLabel}
 					${lead.letterRef ? `<br /><strong>Brief-Kennung:</strong> <code>${lead.letterRef}</code>` : ''}
 					${campaignBits ? `<br /><strong>Kampagne/Anzeige:</strong> ${campaignBits}` : ''}
+				</div>
+				<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px 16px;margin-bottom:16px">
+					<strong>Noch nicht im CRM.</strong> ${deliveryReason}<br />
+					Der Lead liegt gesichert in Netlify Blobs und wird automatisch nachgeliefert.
+					Taucht er dort nicht auf, stehen die Daten unten.
 				</div>`;
 
 			const controller = new AbortController();
 			const timeout = setTimeout(() => controller.abort(), 8000);
 
 			try {
-				await fetch('https://next-api.useplunk.com/v1/send', {
+				// Die Antwort wird ausgewertet, nicht nur abgewartet: Ein deaktivierter Account
+				// oder ein abgelaufener Key antwortet 401/403, und `fetch` wertet das nicht als
+				// Fehler -- der `catch` unten greift nur bei Netzwerkabbruch oder Timeout. Ohne
+				// diese Pruefung liefen die Mails still ins Leere, die Function loggte nichts,
+				// und es fiel erst auf, als jemand das Plunk-Dashboard oeffnete.
+				const plunkResponse = await fetch('https://next-api.useplunk.com/v1/send', {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/json',
@@ -306,10 +403,10 @@ export default async (request: Request, context: Context) => {
 					body: JSON.stringify({
 						to: contactEmail,
 						from: 'kontakt@rocketbase.io',
-						subject: `Funnel-Lead (${lead.funnel}): ${lead.company}`,
+						subject: `Funnel-Lead (${lead.funnel}): ${lead.company || lead.name}`,
 						body: `
               ${originHtml}
-              <p><strong>Firma:</strong> ${lead.company}</p>
+              <p><strong>Firma:</strong> ${lead.company || '–'}</p>
               <p><strong>Name:</strong> ${lead.name}</p>
               <p><strong>E-Mail:</strong> ${lead.email}</p>
               ${lead.phone ? `<p><strong>Telefon:</strong> ${lead.phone}</p>` : ''}
@@ -323,11 +420,20 @@ export default async (request: Request, context: Context) => {
 					}),
 					signal: controller.signal,
 				});
+				if (!plunkResponse.ok) {
+					console.error(
+						`Plunk email rejected: HTTP ${plunkResponse.status} ${await plunkResponse.text()}`,
+					);
+				}
 			} catch (emailError) {
 				console.error('Plunk email error:', emailError);
 			} finally {
 				clearTimeout(timeout);
 			}
+		} else {
+			// Auch das gehoert ins Log: Eine fehlende Konfiguration sieht sonst genauso aus wie
+			// eine erfolgreich verschickte Mail.
+			console.warn('Plunk not configured (PLUNK_SECRET_KEY / CONTACT_NOTIFICATION_EMAIL)');
 		}
 
 		return json({ success: true });

@@ -18,7 +18,6 @@
 import FunnelLayout from '@/layouts/FunnelLayout.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import Blueprint from '@/components/hero-backgrounds/Blueprint.astro';
-import { ClientLogoStrip } from '@/components/ui/marketing/ClientLogoStrip';
 import { BriefTermin } from '@/components/brief/BriefTermin';
 import { briefLandings } from '@/data/briefLandings';
 
@@ -30,18 +29,6 @@ export function getStaticPaths() {
 }
 
 const { landing } = Astro.props;
-
-// Referenztexte kommen aus rocketbase.ts — die Variante wählt nur die Slugs.
-// So bleibt der Inhalt an einer Stelle gepflegt und driftet nicht gegen die
-// Website-Referenzen ab.
-const clientLogos = [
-  { key: 'bonprix_logo', name: 'bonprix' },
-  { key: 'statista-logo', name: 'Statista' },
-  { key: 'stage_logo', name: 'Stage Entertainment' },
-  { key: 'fkc_logo', name: 'FKC Consulting' },
-  { key: 'mavox_logo', name: 'MAVOX Winterdienst' },
-  { key: 'sam', name: 'Smart Active Media' },
-];
 ---
 
 <FunnelLayout
@@ -124,6 +111,20 @@ const clientLogos = [
             </p>
           )
         }
+        {
+          landing.video.weiter && (
+            <p class="mt-5">
+              <a
+                href={landing.video.weiter.href}
+                data-brief-weiter
+                class="text-brand-600 hover:text-brand-700 inline-flex items-center gap-2 text-sm font-semibold transition-colors"
+              >
+                {landing.video.weiter.label}
+                <Icon name="arrow-right" size="sm" />
+              </a>
+            </p>
+          )
+        }
       </header>
 
       <div class="mx-auto mt-8 w-full max-w-[420px] lg:mt-0">
@@ -202,7 +203,7 @@ const clientLogos = [
        enden am häufigsten in keiner von beiden.
        `kontakt`/`erfolg` bleiben in den Daten und BriefKontakt.tsx bleibt
        liegen — falls eine andere Landing das Formular doch braucht. -->
-  <section class="py-16 lg:py-20">
+  <section id="termin" class="py-16 lg:py-20">
     <div class="container max-w-3xl">
       <BriefTermin
         client:load
@@ -210,22 +211,9 @@ const clientLogos = [
         calLabel={landing.termin.calLabel}
         heading={landing.termin.heading}
         text={landing.termin.text}
+        funnel={`brief-${landing.slug}`}
       />
     </div>
   </section>
 
-  <!-- Stiller Tracking-Versuch: meldet dem Sales-Backend, dass diese Landing
-       geoeffnet wurde, sofern der QR-Code eine Kennung mitgebracht hat (?r=).
-       Der Slug reist ueber ein data-Attribut mit, weil das Modulskript keinen
-       Zugriff auf Astro-Props hat. Schlaegt der Aufruf fehl, passiert nichts --
-       fuer den Besucher ist er unsichtbar. -->
-  <span data-brief-funnel={`brief-${landing.slug}`} hidden></span>
 </FunnelLayout>
-
-<script>
-  import { meldeSeitenaufruf } from '@/lib/funnelTracking';
-
-  const traeger = document.querySelector<HTMLElement>('[data-brief-funnel]');
-  const funnel = traeger?.dataset.briefFunnel;
-  if (funnel) meldeSeitenaufruf(funnel);
-</script>

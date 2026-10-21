@@ -10,15 +10,41 @@ import {
   pushEvent,
   sammleAttribution,
   trackMetaLead,
+  trackPlausible,
 } from '@/lib/leadTracking';
+import { meldeEreignis, streckeAusPfad, type FunnelEreignis } from '@/lib/funnelTracking';
+import { leseBriefRef } from '@/lib/briefRef';
 
 interface FunnelQuizProps {
-  funnel: string;
+  /**
+   * Label für Plausible und das Meta-Pixel. Ans Sales-Backend geht immer die
+   * Strecke aus dem Pfad (`streckeAusPfad`), nie dieser Wert — sonst trügen
+   * Öffnung und Abgabe im Board zwei verschiedene Namen. Ohne Angabe ist beides
+   * dasselbe, und genau das ist der Normalfall.
+   */
+  funnel?: string;
   questions: FunnelQuizQuestion[];
   contact: { heading: string; text: string };
   success: { heading: string; text: string; calUrl?: string; calLabel?: string };
   privacyUrl?: string;
   endpoint?: string;
+  /** Text des Absende-Knopfs. */
+  submitLabel?: string;
+  /** Telefon als Pflichtfeld (der Endpoint prüft das je Funnel mit). */
+  phoneRequired?: boolean;
+  /** Firma optional statt Pflicht (der Endpoint prüft das je Funnel mit). */
+  companyOptional?: boolean;
+  /** Hinweis unter dem Telefonfeld. */
+  phoneHint?: string;
+  /** Eigener dataLayer-Event für den Lead, zusätzlich als Plausible-Event „Lead“. */
+  leadEvent?: string;
+  /**
+   * Kompakte Form für ein Quiz neben dem Hero-Text: kleinere Abstände und Optionen,
+   * Kontaktfelder zu zweit nebeneinander, damit der Hero in eine Bildschirmhöhe passt.
+   */
+  compact?: boolean;
+  /** Pflichtfelder mit Sternchen markieren, dazu der Hinweis „* Pflichtfeld“. */
+  markRequired?: boolean;
 }
 
 interface QuizAnswer {
@@ -29,13 +55,36 @@ interface QuizAnswer {
   detail?: string;
 }
 
+/**
+ * Quiz-Ereignisse, die das Sales-Backend pro Firma festhält — und das ist nur die Abgabe.
+ *
+ * Start, Schritt und erreichter Kontaktschritt gehen ausschließlich an Plausible: Das sind
+ * Trichter-Fragen über alle Besucher ("an welcher Frage steigen die Leute aus"), und genau
+ * dafür ist Plausible da. Im CRM wäre jeder Schritt eine eigene Zeile und eine eigene
+ * Slack-Meldung — ein einziger Besucher löste damit fünf aus, und ein Kanal, den man
+ * stummschaltet, meldet gar nichts mehr.
+ *
+ * Was das CRM braucht, sind zwei Tatsachen: Die Firma hat den Link geöffnet (`page_view`,
+ * gemeldet vom `FunnelLayout`) und sie hat abgeschickt (`quiz_lead`, hier).
+ */
+const BACKEND_EVENTS: Record<string, FunnelEreignis> = {
+  funnel_lead: 'quiz_lead',
+};
+
 export function FunnelQuiz({
-  funnel,
+  funnel: funnelLabel,
   questions,
   contact,
   success,
   privacyUrl = '/datenschutz/',
   endpoint = '/api/funnel-lead',
+  submitLabel = 'Ersteinschätzung anfordern',
+  phoneRequired = false,
+  companyOptional = false,
+  phoneHint = 'Für eine kurze Rückfrage - wir rufen nur an, wenn es hilft.',
+  leadEvent,
+  compact = false,
+  markRequired = false,
 }: FunnelQuizProps) {
   // Schritte: 0..questions.length-1 = Fragen, questions.length = Kontakt
   const [step, setStep] = useState(0);
@@ -47,6 +96,15 @@ export function FunnelQuiz({
   const [formError, setFormError] = useState<string | null>(null);
   const startedRef = useRef(false);
   const utmRef = useRef<Record<string, string>>({});
+  // Die `?r=`-Kennung aus Brief oder persoenlicher Mail. Einmal beim Mount gelesen und in
+  // einem Ref gehalten: `leseBriefRef` sichert sie in `sessionStorage`, also ueberlebt sie
+  // auch mehrere interne Klicks bis hierher.
+  const letterRefRef = useRef<string>('');
+  // Ohne eigene Beschriftung ist das Plausible-Label die Strecke selbst, damit eine
+  // Aufrufstelle nicht aus Versehen einen dritten Namen einführt. Erst im Effect
+  // gesetzt: beim statischen Render gibt es keinen Pfad, und ein dort berechneter
+  // Wert wäre für jede Seite derselbe.
+  const funnelRef = useRef<string>(funnelLabel ?? '');
   const cardRef = useRef<HTMLDivElement>(null);
 
   const totalSteps = questions.length + 1;
@@ -56,16 +114,62 @@ export function FunnelQuiz({
 
   useEffect(() => {
     utmRef.current = sammleAttribution();
-  }, []);
+    letterRefRef.current = leseBriefRef();
+    funnelRef.current = funnelLabel ?? streckeAusPfad();
+  }, [funnelLabel]);
+
+  // Jedes Quiz-Ereignis geht an alle Senken: dataLayer (GTM/Meta, falls
+  // konfiguriert), Plausible (immer, cookieless) und — nur mit `?r=`-Kennung
+  // aus Brief oder persönlicher Mail — ans Sales-Backend, damit im CRM steht,
+  // welche Antworten die Firma gegeben hat, auch wenn sie nicht absendet.
+  // Ohne Plausible wären die Schritte unsichtbar, sobald kein GTM läuft — und
+  // genau dann fehlt die Antwort auf "an welcher Frage steigen die Leute aus".
+  function melde(event: string, props: Record<string, string | number> = {}) {
+    const funnel = funnelRef.current;
+    pushEvent(event, { funnel, ...props });
+    trackPlausible(event, { funnel, ...props });
+    const backend = BACKEND_EVENTS[event];
+    if (backend) {
+      // Ans Backend mit dem Pfad-Namen, zu Plausible oben mit der `funnel`-Prop: Das CRM
+      // soll Öffnung und Abgabe unter derselben Strecke führen, Plausible behält seine
+      // fachliche Beschriftung.
+      meldeEreignis(streckeAusPfad(), backend, props, {
+        plausible: false,
+        schluessel: String(props.step ?? ''),
+      });
+    }
+  }
 
   function trackStart() {
     if (startedRef.current) return;
     startedRef.current = true;
-    pushEvent('funnel_quiz_start', { funnel });
+    melde('funnel_quiz_start');
   }
 
+  // Erreichte Schritte als eigene Ereignisse: Plausible zeigt pro Ereignis
+  // eindeutige Besucher, damit liest sich der Abbruch direkt als Differenz
+  // zwischen "Schritt 2 erreicht" und "Schritt 3 erreicht". Der Kontaktschritt
+  // ist der kritische — wer ihn sieht und nicht absendet, ist der Verlust, den
+  // Formular-Änderungen beeinflussen können.
+  const erreichtRef = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (erreichtRef.current.has(step)) return;
+    erreichtRef.current.add(step);
+    if (step === 0) return; // Schritt 1 ist der Seitenaufruf, den zählt Plausible selbst
+    melde(contactStep ? 'funnel_kontakt_erreicht' : 'funnel_schritt_erreicht', {
+      step: step + 1,
+      ...(currentQuestion ? { question: currentQuestion.id } : {}),
+    });
+  }, [step]);
+
+  // Nur scrollen, wenn der Kartenkopf aus dem Bild gerutscht ist (etwa mobil nach einer langen
+  // Frage). Sonst springt die Seite bei jeder Auswahl ein Stück, obwohl die Karte schon sichtbar ist.
   function scrollToCard() {
-    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const card = cardRef.current;
+    if (!card) return;
+    if (card.getBoundingClientRect().top < 0) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function goToStep(next: number) {
@@ -94,8 +198,7 @@ export function FunnelQuiz({
       return;
     }
 
-    pushEvent('funnel_step_complete', {
-      funnel,
+    melde('funnel_step_complete', {
       step: step + 1,
       question: currentQuestion.id,
       answer: option.id,
@@ -112,11 +215,11 @@ export function FunnelQuiz({
       ...prev,
       [currentQuestion.id]: { ...existing, detail: freeText.trim() },
     }));
-    pushEvent('funnel_step_complete', {
-      funnel,
+    melde('funnel_step_complete', {
       step: step + 1,
       question: currentQuestion.id,
       answer: existing.optionId,
+      detail: freeText.trim() ? 'ja' : 'nein',
     });
     goToStep(step + 1);
   }
@@ -129,7 +232,10 @@ export function FunnelQuiz({
 
     const form = event.currentTarget;
     const formData = new FormData(form);
-    formData.set('funnel', funnel);
+    // Der Streckenname kommt aus dem Pfad, damit Abgabe und Öffnung im Board
+    // dieselbe Strecke tragen. Die `funnel`-Prop bleibt für Plausible und die
+    // fachliche Beschriftung zuständig.
+    formData.set('funnel', streckeAusPfad());
     formData.set('page', window.location.href);
 
     const eventId = erzeugeEventId();
@@ -142,6 +248,8 @@ export function FunnelQuiz({
       JSON.stringify(questions.map((q) => answers[q.id]).filter(Boolean))
     );
     formData.set('utm', JSON.stringify(attribution));
+    // Ohne das Feld kommt der Lead im CRM firmenlos an, obwohl der Brief ihn benennt.
+    if (letterRefRef.current) formData.set('letterRef', letterRefRef.current);
 
     try {
       const response = await fetch(endpoint, { method: 'POST', body: formData });
@@ -149,11 +257,14 @@ export function FunnelQuiz({
 
       if (data.success) {
         setSubmitted(true);
-        pushEvent('funnel_lead', {
-          funnel,
-          problem: answers[questions[0]?.id]?.optionId,
-          impact: answers[questions[1]?.id]?.optionId,
+        melde('funnel_lead', {
+          problem: answers[questions[0]?.id]?.optionId ?? '',
+          impact: answers[questions[1]?.id]?.optionId ?? '',
         });
+        if (leadEvent) {
+          pushEvent(leadEvent, { funnel: funnelRef.current });
+          trackPlausible('Lead', { funnel: funnelRef.current });
+        }
         // Browser-Pixel-Lead mit derselben eventId wie das CAPI-Event (Dedup)
         trackMetaLead(eventId);
         scrollToCard();
@@ -162,9 +273,11 @@ export function FunnelQuiz({
           ? (Object.values(data.errors).flat().join(' ') as string)
           : 'Etwas ist schiefgelaufen. Bitte versucht es erneut.';
         setFormError(errors);
+        melde('funnel_fehler', { art: 'validierung' });
       }
     } catch {
       setFormError('Senden fehlgeschlagen. Bitte prüft eure Verbindung und versucht es erneut.');
+      melde('funnel_fehler', { art: 'netz' });
     } finally {
       setSubmitting(false);
     }
@@ -183,7 +296,7 @@ export function FunnelQuiz({
           />
         </div>
 
-        <div className="p-5 sm:p-8">
+        <div className={compact ? 'p-5 sm:p-6' : 'p-5 sm:p-8'}>
           {submitted ? (
             <div className="flex flex-col items-center py-6 text-center sm:py-10">
               <div className="bg-brand-500 text-on-invert flex h-14 w-14 items-center justify-center rounded-full">
@@ -219,26 +332,97 @@ export function FunnelQuiz({
                 totalSteps={totalSteps}
                 onBack={() => goToStep(step - 1)}
               />
-              <h2 className="font-display text-foreground mt-4 text-xl font-bold tracking-tight sm:text-2xl">
+              <h2
+                className={cn(
+                  'font-display text-foreground text-xl font-bold tracking-tight sm:text-2xl',
+                  compact ? 'mt-3' : 'mt-4'
+                )}
+              >
                 {contact.heading}
               </h2>
               <p className="text-foreground-secondary mt-2 text-sm leading-6 sm:text-base">
                 {contact.text}
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate={false}>
-                <Input label="Firma" name="company" type="text" required autoComplete="organization" size="lg" />
-                <Input label="Name" name="name" type="text" required autoComplete="name" size="lg" />
-                <Input label="E-Mail" name="email" type="email" required autoComplete="email" inputMode="email" size="lg" />
-                <Input
-                  label="Telefon (optional)"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  size="lg"
-                  hint="Für eine kurze Rückfrage - wir rufen nur an, wenn es hilft."
-                />
+              <form
+                onSubmit={handleSubmit}
+                className={compact ? 'mt-5 space-y-4' : 'mt-6 space-y-4'}
+                noValidate={false}
+              >
+                {compact ? (
+                  <>
+                    {/*
+                      size="lg" ist hier Pflicht, nicht Geschmack: md rendert 14 px
+                      Schrift, und unter 16 px zoomt iOS Safari beim Fokus die ganze
+                      Seite. Betrifft das wichtigste Formular der Funnel-Seiten.
+                    */}
+                    <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                      <Input label="Name" name="name" type="text" size="lg" required autoComplete="name" requiredMark={markRequired} />
+                      <Input
+                        label="E-Mail"
+                        name="email"
+                        type="email"
+                        size="lg"
+                        required
+                        autoComplete="email"
+                        inputMode="email"
+                        requiredMark={markRequired}
+                      />
+                      <Input
+                        label={phoneRequired || markRequired ? 'Telefon' : 'Telefon (optional)'}
+                        name="phone"
+                        type="tel"
+                        size="lg"
+                        required={phoneRequired}
+                        autoComplete="tel"
+                        inputMode="tel"
+                        requiredMark={markRequired}
+                      />
+                      <Input
+                        label={companyOptional && !markRequired ? 'Firma (optional)' : 'Firma'}
+                        name="company"
+                        type="text"
+                        size="lg"
+                        required={!companyOptional}
+                        autoComplete="organization"
+                        requiredMark={markRequired}
+                      />
+                    </div>
+                    {(phoneHint || markRequired) && (
+                      <p className="text-foreground-muted text-xs leading-5">
+                        {markRequired && (
+                          <>
+                            <span className="text-brand-500">*</span> Pflichtfeld.{' '}
+                          </>
+                        )}
+                        {phoneHint}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Input
+                      label={companyOptional ? 'Firma (optional)' : 'Firma'}
+                      name="company"
+                      type="text"
+                      required={!companyOptional}
+                      autoComplete="organization"
+                      size="lg"
+                    />
+                    <Input label="Name" name="name" type="text" required autoComplete="name" size="lg" />
+                    <Input label="E-Mail" name="email" type="email" required autoComplete="email" inputMode="email" size="lg" />
+                    <Input
+                      label={phoneRequired ? 'Telefon' : 'Telefon (optional)'}
+                      name="phone"
+                      type="tel"
+                      required={phoneRequired}
+                      autoComplete="tel"
+                      inputMode="tel"
+                      size="lg"
+                      hint={phoneHint}
+                    />
+                  </>
+                )}
 
                 {/* Honeypot */}
                 <div className="hidden" aria-hidden="true">
@@ -263,7 +447,7 @@ export function FunnelQuiz({
                     </>
                   ) : (
                     <>
-                      Ersteinschätzung anfordern
+                      {submitLabel}
                       <ArrowRight aria-hidden="true" />
                     </>
                   )}
@@ -289,7 +473,12 @@ export function FunnelQuiz({
                 totalSteps={totalSteps}
                 onBack={step > 0 ? () => goToStep(step - 1) : undefined}
               />
-              <h2 className="font-display text-foreground mt-4 text-xl font-bold tracking-tight sm:text-2xl">
+              <h2
+                className={cn(
+                  'font-display text-foreground text-xl font-bold tracking-tight sm:text-2xl',
+                  compact ? 'mt-3' : 'mt-4'
+                )}
+              >
                 {currentQuestion.question}
               </h2>
               {currentQuestion.hint && (
@@ -298,7 +487,7 @@ export function FunnelQuiz({
                 </p>
               )}
 
-              <div className="mt-6 flex flex-col gap-3">
+              <div className={cn('flex flex-col', compact ? 'mt-4 gap-2' : 'mt-6 gap-3')}>
                 {currentQuestion.options.map((option) => {
                   const selected = selectedOptionId === option.id;
                   return (
@@ -308,7 +497,8 @@ export function FunnelQuiz({
                       onClick={() => selectOption(option.id)}
                       aria-pressed={selected}
                       className={cn(
-                        'group w-full rounded-2xl border-2 p-4 text-left transition-all duration-150 sm:p-5',
+                        'group w-full rounded-2xl border-2 text-left transition-all duration-150',
+                        compact ? 'px-4 py-3' : 'p-4 sm:p-5',
                         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
                         'active:scale-[0.99]',
                         selected
@@ -333,7 +523,14 @@ export function FunnelQuiz({
                             {option.label}
                           </span>
                           {option.description && (
-                            <span className="text-foreground-muted mt-0.5 block text-sm leading-5">
+                            <span
+                              className={cn(
+                                'text-foreground-muted mt-0.5 block text-sm leading-5',
+                                // Mobil fehlt der Platz: Mit Beschreibung ist eine Antwort rund 100 px
+                                // hoch, ohne 52. Die Labels tragen allein, Ausnahmen setzen das Flag.
+                                !option.descriptionOnMobile && 'hidden sm:block'
+                              )}
+                            >
                               {option.description}
                             </span>
                           )}
@@ -390,7 +587,7 @@ function StepHeader({
         <button
           type="button"
           onClick={onBack}
-          className="text-foreground-muted hover:text-foreground -ml-1 flex items-center gap-1 rounded-md px-1 py-1 text-sm transition-colors"
+          className="text-foreground-muted hover:text-foreground -ml-2 flex min-h-11 items-center gap-1 rounded-md px-2 py-2 text-sm transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Zurück

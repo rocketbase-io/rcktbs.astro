@@ -1,4 +1,5 @@
 ---
+import BlogQuerverweis from '@/components/blog/BlogQuerverweis.astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import { Picture } from 'astro:assets';
 import Button from '@/components/ui/form/Button/Button.astro';
@@ -10,8 +11,9 @@ import { getLocalizedPath } from '@/i18n/index';
 import { contactLinks } from '@/data/rocketbase';
 import { createServiceSchema, createFAQSchema } from '@/lib/schema';
 
-import workshopBpmn from '@/assets/rocketbase/workshop-bpmn.jpg';
-import workshopMockup from '@/assets/rocketbase/workshop-mockup.jpg';
+import Prozessbild from '@/components/workshop/Prozessbild.astro';
+import Entwurf from '@/components/workshop/Entwurf.astro';
+import '@/components/angebote/frame.css';
 import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
 
 const locale = defaultLocale;
@@ -48,55 +50,28 @@ const deliverables = [
   {
     icon: 'file-text',
     title: 'Eine Entscheidung, die euch gehört',
-    text: 'Schriftliche Zusammenfassung mit einer klaren Empfehlung: ausbauen, ablösen oder so lassen, jeweils mit Kostenrahmen und priorisierten nächsten Schritten. Geeignet für interne Weichenstellungen, Aufsichtsrat oder die Weiterarbeit mit uns.',
+    text: 'Schriftliche Zusammenfassung mit einer klaren Empfehlung: ausbauen, ablösen oder so lassen, mit Festpreis für die erste Stufe und priorisierten nächsten Schritten. Geeignet für interne Weichenstellungen, Aufsichtsrat oder die Weiterarbeit mit uns.',
   },
 ];
 
+// Ein Format, ein Preis (entschieden 2026-10-07). Vertieft und Individuell sind raus:
+// Reicht ein Workshop nicht, sagen wir das im dritten Termin und machen einen Vorschlag.
 const formats = [
   {
-    name: 'Standard',
-    duration: '1 Tag',
-    sessions: '2× 3-Stunden-Termine',
+    name: 'Workshop',
+    duration: 'drei Termine',
+    sessions: '3 h + 2 h + 1 h, verteilt über ein bis zwei Wochen',
     price: '2.400 €',
-    summary: 'Der Einstieg: ein Tag, ein Dokument, eine Entscheidung - mit Zeit für mehrere Prozesse und Stakeholder-Sicht.',
+    summary: 'Drei Termine, ein Dokument, ein Festpreis. Der Betrag wird bei Beauftragung der Umsetzung voll angerechnet.',
     includes: [
-      'Zwei 3-Stunden-Termine (wahlweise an einem Tag oder auf zwei Tage verteilt)',
-      'Stakeholder-Interviews und Keyuser-Gespräche',
-      'Abläufe, eingesetzte Tools und Systembrüche, aufgenommen aus Gesprächen und Bildschirm-Demos',
-      'Prozessbilder + Datenflüsse + Oberflächen-Entwürfe',
-      'Schriftliche Ausarbeitung mit Handlungsempfehlungen und Kostenrahmen',
+      'Aufnahme (3 Stunden, gern vor Ort): euer Ablauf von der Anfrage bis zur Rechnung, eingesetzte Tools, Systembrüche, Keyuser-Gespräche',
+      'Abstimmung (2 Stunden, remote, wenige Tage später): Aufgeschriebenes gegenlesen, Lücken schließen, erste Stufe abgrenzen',
+      'Übergabe (1 Stunde, mit Geschäftsführung): Ergebnis vorstellen, Dokument übergeben, Festpreis für die Umsetzung',
+      'Prozessbild, Datenflüsse und Oberflächen-Entwürfe für die Kernabläufe',
+      'Schriftliche Ausarbeitung mit Empfehlung: ausbauen, ablösen oder so lassen',
     ],
-    fit: 'Wenn mehrere Abläufe zusammenspielen und ihr eine belastbare Grundlage für weitreichende Entscheidungen braucht.',
+    fit: 'Wenn ihr wissen wollt, was eine Lösung bei euch leisten muss und was sie kostet, bevor ihr Budget freigebt.',
     featured: true,
-  },
-  {
-    name: 'Vertieft',
-    duration: '2 Tage',
-    sessions: '4× 3-Stunden-Termine',
-    price: '4.500 €',
-    summary: 'Tiefenanalyse mit mehr Interviews, mehr Detail und dem Einstieg in die Systeme selbst statt nur des Blicks auf sie.',
-    includes: [
-      'Vier 3-Stunden-Termine (wahlweise verteilt über bis zu vier Tage)',
-      'Erweiterte Stakeholder- und Keyuser-Runde',
-      'Einstieg in die Datenstrukturen der Umsysteme (Vertec, ERP, Excel-Welten): Felder, Exporte, Datenqualität, Migrierbarkeit',
-      'Mehrere Prozessbilder, Datenmodelle und Mockup-Strecken für verschiedene Abläufe',
-      'Ausführliches Dokument inkl. Handlungsempfehlungen, Roadmap-Vorschlag und Kostenrahmen je Ausbaustufe',
-    ],
-    fit: 'Wenn eine Altsystem-Ablösung, mehrere Abteilungen oder verschachtelte Integrationen im Raum stehen - und ein oberflächlicher Blick nicht reicht.',
-  },
-  {
-    name: 'Individuell',
-    duration: 'nach Zuschnitt',
-    sessions: 'Termine über mehrere Wochen',
-    price: 'nach Vorgespräch',
-    summary: 'Für Vorhaben, die über zwei Tage hinausgehen: mehrere Abteilungen, mehrere Standorte oder eine Ablösung mit vielen Beteiligten.',
-    includes: [
-      'Zuschnitt und Festpreis legen wir im Vorbereitungstermin fest',
-      'Interviews und Workshop-Termine je Bereich, verteilt über mehrere Wochen',
-      'Prozessbilder, Datenmodelle und Mockup-Strecken je Bereich',
-      'Auf Wunsch direkt als Konzeptphase: Mockups, Datenmodell und Festpreisangebot für die Umsetzung',
-    ],
-    fit: 'Wenn absehbar ist, dass es größer wird - und ihr trotzdem mit einer bezahlten, klar umrissenen Analyse statt mit einem Blankoscheck starten wollt.',
   },
 ];
 
@@ -105,32 +80,33 @@ const processSteps = [
     number: '01',
     icon: 'monitor',
     title: 'Vorbereitung',
-    text: 'Etwa 30 Minuten online zur Ausgangslage: Wir klären, was der Workshop adressieren soll. Danach bekommt ihr Agenda und eine kurze Liste mit Fragen oder benötigten Unterlagen - der Workshop startet beim Kern.',
+    text: 'Etwa 30 Minuten online zur Ausgangslage, meist das Erstgespräch. Danach bekommt ihr Agenda und eine kurze Liste mit Fragen oder benötigten Unterlagen - der Workshop startet beim Kern.',
   },
   {
     number: '02',
     icon: 'users',
-    title: 'Workshop',
-    text: 'Remote, hybrid oder bei euch vor Ort. Prozesse aufnehmen, Engpässe identifizieren, erste Lösungsskizzen entwickeln.',
+    title: 'Aufnahme · 3 Stunden',
+    text: 'Gern bei euch vor Ort. Wir gehen den Ablauf durch, wie er wirklich läuft: wer was womit macht, wo abgetippt wird, welche Regel hinter den Zahlen steckt. Keyuser dabei, echte Beispiele auf dem Tisch.',
   },
   {
     number: '03',
     icon: 'layers',
-    title: 'Nachbereitung',
-    text: 'Wir erstellen Prozessbilder, Datenflüsse, Oberflächen-Entwürfe und die schriftliche Zusammenfassung mit Handlungsempfehlungen.',
+    title: 'Abstimmung · 2 Stunden',
+    text: 'Wenige Tage später, remote. Wir lesen gemeinsam gegen, was wir aufgeschrieben haben, schließen Lücken und grenzen die erste Stufe ab. Danach entstehen Prozessbild, Entwürfe und das Dokument.',
   },
   {
     number: '04',
     icon: 'check-circle',
-    title: 'Übergabe',
-    text: 'Review-Termin mit Durchsprache der Ergebnisse. Danach gehört das Dokument euch - ohne Bindung.',
+    title: 'Übergabe · 1 Stunde',
+    text: 'Mit der Geschäftsführung. Wir stellen das Ergebnis vor, übergeben das Dokument und nennen den Festpreis für die Umsetzung. Danach gehört das Dokument euch - ohne Bindung.',
   },
 ];
 
 const notAWorkshop = [
-  'Kein unverbindliches Sales-Gespräch.',
-  'Keine Pitch-Präsentation unserer Agentur.',
-  'Keine generischen Folien - alles wird an eurem Fall erarbeitet.',
+  { nicht: 'Ein Verkaufsgespräch mit Workshop-Etikett', sondern: 'Arbeit an eurem Ablauf, mit euren Beispielen auf dem Tisch.' },
+  { nicht: 'Eine Präsentation über uns', sondern: 'Ihr erzählt, wir fragen nach und schreiben mit.' },
+  { nicht: 'Generische Folien', sondern: 'Ein Dokument, das nur auf euren Betrieb passt.' },
+  { nicht: 'Ein Projekt, das danach von allein weiterläuft', sondern: 'Ein Festpreis auf dem Tisch, und ihr entscheidet.' },
 ];
 
 const workshopUrl = new URL(Astro.url.pathname, Astro.site).toString();
@@ -143,14 +119,9 @@ const workshopServiceSchema = createServiceSchema({
   areaServed: 'DE',
   offers: [
     {
-      name: 'Standard',
+      name: 'Workshop',
       price: '2400',
-      description: '1 Tag, 2× 3-Stunden-Termine – ausreichend Zeit für mehrere Prozesse und Stakeholder-Sicht.',
-    },
-    {
-      name: 'Vertieft',
-      price: '4500',
-      description: '2 Tage, 4× 3-Stunden-Termine – Tiefenanalyse inkl. erweitertem Ergebnisdokument.',
+      description: 'Drei Termine (3 h Aufnahme, 2 h Abstimmung, 1 h Übergabe), Dokument mit Empfehlung und Festpreis für die Umsetzung.',
     },
   ],
 });
@@ -162,11 +133,11 @@ const miniFaqs = [
   },
   {
     q: 'Kann ich das Dokument intern weiterverwenden?',
-    a: 'Ja, uneingeschränkt. Das Ergebnis gehört euch und eignet sich als Arbeitsgrundlage für interne Planung oder die Zusammenarbeit mit uns. Der Workshop legt keinen finalen Projektpreis fest - er zeigt, was vorhanden ist, wo die Engpässe liegen und wie eine Lösung aussehen könnte. Daraus lässt sich nach Themen-Priorisierung ein Paketpreis oder eine Range schnüren, die man dann auch mit anderen Angeboten vergleichen könnte.',
+    a: 'Ja, uneingeschränkt. Das Ergebnis gehört euch und eignet sich als Arbeitsgrundlage für interne Planung oder die Zusammenarbeit mit uns. Der Workshop endet mit einem Festpreis für die erste Stufe der Umsetzung. Das Dokument beschreibt, was vorhanden ist, wo die Engpässe liegen und wie die Lösung aussieht - damit lässt es sich auch mit anderen Angeboten vergleichen.',
   },
   {
-    q: 'Standard oder Vertieft - woran mache ich das fest?',
-    a: 'An der Tiefe, nicht an der Firmengröße. Standard nimmt Abläufe, eingesetzte Tools und Systembrüche aus Gesprächen und Bildschirm-Demos auf - das reicht, um zu verstehen, zu priorisieren und eine Richtung mit Kostenrahmen festzulegen. Vertieft steigt zusätzlich in die Datenstrukturen der Umsysteme ein: Welche Felder gibt es in Vertec oder dem ERP, was lässt sich sauber exportieren, wie gut sind die Bestandsdaten, was davon ist migrierbar? Faustregel: Geht es ums Einordnen, wählt Standard. Steht eine Ablösung oder Migration im Raum, bei der Bestandsdaten übernommen werden sollen, wählt Vertieft - dort entscheidet die Datenqualität über den Projektpreis.',
+    q: 'Reicht ein Workshop immer?',
+    a: 'Für den Einstieg ja. Drei Termine reichen, um einen Ablauf aufzunehmen, die erste Stufe abzugrenzen und einen Festpreis dafür zu nennen. Wenn im Workshop sichtbar wird, dass es größer ist - mehrere Abteilungen, eine Ablösung mit Datenübernahme aus Vertec oder dem ERP, mehrere Standorte - sagen wir das im dritten Termin und machen einen Vorschlag, wie wir die Analyse vertiefen. Das Dokument aus dem Workshop behaltet ihr in jedem Fall.',
   },
   {
     q: 'Vor Ort, remote oder hybrid?',
@@ -174,18 +145,18 @@ const miniFaqs = [
   },
   {
     q: 'Bei uns läuft schon eine Anwendung, der wir nicht ganz trauen. Passt der Workshop dafür?',
-    a: 'Dafür gibt es die technische Variante: den Code-Check. Ein Tag im Standard-Format, aber statt Prozessaufnahme schauen wir in Code, Zugriffe, Datenhaltung und Betrieb einer bestehenden Anwendung, egal ob sie ein Dienstleister, ein ehemaliger Kollege oder ihr selbst mit KI-Werkzeugen gebaut habt. Geprüft wird entlang OWASP ASVS, am Ende steht eine schriftliche Empfehlung: betreiben, härten oder neu aufsetzen. Ein Penetrationstest ist das nicht; wenn ihr einen braucht, sagen wir das im Dokument. Sprecht uns im Erstgespräch darauf an.',
+    a: 'Dafür gibt es die technische Variante: den Code-Check. Gleicher Rahmen wie der Workshop, aber statt Prozessaufnahme schauen wir in Code, Zugriffe, Datenhaltung und Betrieb einer bestehenden Anwendung, egal ob sie ein Dienstleister, ein ehemaliger Kollege oder ihr selbst mit KI-Werkzeugen gebaut habt. Geprüft wird entlang OWASP ASVS, am Ende steht eine schriftliche Empfehlung: betreiben, härten oder neu aufsetzen. Ein Penetrationstest ist das nicht; wenn ihr einen braucht, sagen wir das im Dokument. Sprecht uns im Erstgespräch darauf an.',
   },
   {
     q: 'Was, wenn wir uns danach gegen eine Zusammenarbeit entscheiden?',
-    a: 'Das wäre schade, aber in Ordnung. Der Workshop ist eigenständig wertvoll und soll es auch bleiben - gleichzeitig ist er eine Voraussetzung für ein tiefgreifendes Konzept und eine belastbare Aufwandsschätzung. Ohne diese Grundlage einfach loszulegen und zu schauen, wo man landet, funktioniert erfahrungsgemäß nicht. Nach einer ausführlichen Analyse - die meist bereits mit dem Workshop abgeschlossen ist - können wir einen Festpreis oder eine verlässliche Range festlegen, die für beide Seiten planbar ist.',
+    a: 'Das wäre schade, aber in Ordnung. Der Workshop ist eigenständig wertvoll und soll es auch bleiben - gleichzeitig ist er eine Voraussetzung für ein tiefgreifendes Konzept und eine belastbare Aufwandsschätzung. Ohne diese Grundlage einfach loszulegen und zu schauen, wo man landet, funktioniert erfahrungsgemäß nicht. Mit dem Workshop ist diese Analyse abgeschlossen, und der Festpreis für die Umsetzung steht im Dokument. Beauftragt ihr innerhalb von acht Wochen, rechnen wir die 2.400 € voll an.',
   },
 ];
 ---
 
 <PageLayout
   title="Discovery-Workshop für Entscheider"
-  description="Strukturierter Außenblick auf Prozesse und Systemlandschaft: Datenflüsse, Mockups und eine priorisierte Handlungsempfehlung. Ein Tag, ein Dokument, eine Entscheidung - 2.400 €."
+  description="Strukturierter Außenblick auf Prozesse und Systemlandschaft: Datenflüsse, Mockups und eine Empfehlung mit Festpreis. Drei Termine, ein Dokument, ein Festpreis - 2.400 €, bei Beauftragung angerechnet."
   lang={locale}
   routeId="discoveryWorkshop"
   extraSchemas={[
@@ -224,11 +195,8 @@ const miniFaqs = [
         data-reveal
         class="text-foreground-secondary mx-auto mt-8 max-w-2xl text-lg leading-8 sm:text-xl"
       >
-        Bevor Budget in eine Lösung fließt, solltet ihr wissen, wo ihr wirklich steht. Wir nehmen
-        eure Prozesse auf und legen offen, wo <strong>Lücken, Doppelarbeit und ungenutzte
-        Automatisierung</strong> stecken. Ein Blick von außen, der systemisch denkt und den Finger
-        in die Wunde legt - und die <strong>Lösung gemeinsam mit euch erarbeitet</strong>. Von
-        jemandem, der viele Systemlandschaften in Konzern und Mittelstand von innen kennt.
+        Drei Termine, in denen wir euren Ablauf aufnehmen, wie er wirklich läuft. Am Ende habt ihr
+        ein Prozessbild, erste Entwürfe und einen <strong>Festpreis für die Umsetzung</strong>.
       </p>
       <div
         data-reveal
@@ -243,7 +211,7 @@ const miniFaqs = [
           href="#formate"
           class="text-foreground-secondary hover:text-foreground"
         >
-          Formate &amp; Preise
+          Ablauf &amp; Preis
           <Icon name="chevron-down" size="sm" />
         </Button>
       </div>
@@ -279,10 +247,10 @@ const miniFaqs = [
           lang="de"
           class="font-display text-foreground mt-8 text-3xl font-bold tracking-tight text-balance hyphens-auto [-webkit-hyphens:auto] sm:text-4xl"
         >
-          Danach wisst ihr, was zu tun ist - und was es ungefähr kostet.
+          Danach wisst ihr, was zu tun ist - und was es kostet.
         </h2>
         <p class="text-foreground-secondary mt-6 text-lg leading-8">
-          Ein Tag, ein Dokument, eine Entscheidung. Am Ende stehen Unterlagen, mit denen
+          Drei Termine, ein Dokument, ein Festpreis. Am Ende stehen Unterlagen, mit denen
           Fachbereich, IT und Geschäftsführung gleichermaßen arbeiten können.
         </p>
       </header>
@@ -512,24 +480,24 @@ const miniFaqs = [
           <span
             class="text-foreground-muted text-xs font-semibold tracking-[0.22em] uppercase"
           >
-            Formate &amp; Preise
+            Ablauf &amp; Preis
           </span>
           <span class="bg-border h-px flex-1"></span>
         </div>
         <h2
           class="font-display text-foreground mt-8 text-3xl font-bold tracking-tight sm:text-4xl"
         >
-          Zwei Formate mit Festpreis. Eins nach Maß.
+          Ein Format. Ein Festpreis.
         </h2>
         <p class="text-foreground-secondary mt-6 text-lg leading-8">
-          Alle Preise zzgl. USt. Anreise- und Reisezeitkosten werden bei
-          Vor-Ort-Workshops individuell vereinbart.
+          Preis zzgl. USt., fällig bei Buchung. Wird die Umsetzung innerhalb von acht Wochen
+          beauftragt, wird der Betrag voll angerechnet. Anreise bei Vor-Ort-Terminen nach Pauschale.
         </p>
       </header>
 
       <div
         data-reveal
-        class="mt-16 grid gap-6 md:grid-cols-3 md:gap-7"
+        class="mt-16 grid gap-6 md:grid-cols-[1.15fr_0.85fr] md:gap-7"
       >
         {
           formats.map((format) => (
@@ -582,6 +550,34 @@ const miniFaqs = [
             </article>
           ))
         }
+        <article class="border-border bg-card flex flex-col rounded-2xl border p-7 shadow-sm sm:p-8">
+          <h3 class="font-display text-foreground text-xl font-bold tracking-tight">
+            Und wenn es größer ist?
+          </h3>
+          <p class="text-foreground-secondary mt-4 text-[0.95rem] leading-7">
+            Dann sehen wir das im Workshop. Mehrere Abteilungen, eine Ablösung mit Datenübernahme
+            aus Vertec oder dem ERP, mehrere Standorte: Das sagen wir im dritten Termin offen und
+            machen einen Vorschlag, wie wir die Analyse vertiefen - mit eigenem Festpreis.
+          </p>
+          <p class="text-foreground-secondary mt-4 text-[0.95rem] leading-7">
+            Das Dokument aus dem Workshop behaltet ihr in jedem Fall, auch wenn ihr danach mit
+            jemand anderem weiterarbeitet.
+          </p>
+          <ul class="mt-6 flex flex-col gap-3">
+            <li class="text-foreground flex items-start gap-2.5 text-sm leading-6">
+              <Icon name="check-circle" size="sm" class="text-brand-500 mt-0.5 shrink-0" />
+              <span>Umsetzung zum Festpreis, Betrieb im ersten Jahr inklusive</span>
+            </li>
+            <li class="text-foreground flex items-start gap-2.5 text-sm leading-6">
+              <Icon name="check-circle" size="sm" class="text-brand-500 mt-0.5 shrink-0" />
+              <span>Ab dem zweiten Jahr eine jährliche Pauschale für Hosting, Updates, Backups und kleine Anpassungen</span>
+            </li>
+            <li class="text-foreground flex items-start gap-2.5 text-sm leading-6">
+              <Icon name="check-circle" size="sm" class="text-brand-500 mt-0.5 shrink-0" />
+              <span>Keine Lizenzkosten, keine Laufzeitbindung über den Betrieb hinaus</span>
+            </li>
+          </ul>
+        </article>
       </div>
     </div>
   </section>
@@ -607,60 +603,48 @@ const miniFaqs = [
         <h2
           class="font-display text-foreground mt-8 text-3xl font-bold tracking-tight sm:text-4xl"
         >
-          Zwei Ausschnitte aus echten Workshops.
+          So sieht ein Workshop-Ergebnis aus.
         </h2>
         <p class="text-foreground-secondary mt-6 text-lg leading-8">
-          Nur ein Eindruck - keine vollständigen Ergebnisse. Das tatsächliche
-          Workshop-Dokument ist deutlich umfangreicher.
+          Zwei Ausschnitte, nachgebaut nach echten Workshops. Das ganze Dokument ist deutlich
+          umfangreicher.
         </p>
       </header>
 
-      <div
-        data-reveal
-        class="mx-auto mt-16 grid max-w-4xl gap-12 sm:grid-cols-2 sm:gap-10"
-      >
-        <figure class="group mx-auto w-full max-w-xs">
-          <div class="border-border bg-card overflow-hidden rounded-2xl border shadow-lg transition-all duration-500 ease-out -rotate-2 group-hover:rotate-0 group-hover:-translate-y-1 group-hover:shadow-2xl">
-            <Picture
-              src={workshopBpmn}
-              alt="Ausschnitt eines BPMN-Prozessdiagramms aus einem Discovery-Workshop"
-              widths={[240, 320, 480]}
-              sizes="(max-width: 640px) 80vw, 320px"
-              formats={['avif', 'webp']}
-              class="h-auto w-full object-cover"
-              loading="lazy"
-            />
+      <div data-reveal class="mx-auto mt-16 grid max-w-6xl gap-10 lg:grid-cols-2 lg:gap-8">
+        <figure class="min-w-0">
+          <div class="af-frame">
+            <div class="af-bar" aria-hidden="true">
+              <span class="af-dots"><span></span><span></span><span></span></span>
+              <span class="af-url">workshop · prozessbild</span>
+              <span class="af-dots invisible"><span></span><span></span><span></span></span>
+            </div>
+            <div class="p-3 sm:p-4"><Prozessbild /></div>
           </div>
-          <figcaption class="text-foreground-muted mt-5 flex items-start gap-2 text-sm">
+          <figcaption class="text-foreground-muted mt-5 flex items-start gap-2 text-sm leading-6">
             <Icon name="layers" size="xs" class="text-brand-500 mt-1 shrink-0" />
             <span>
-              <strong class="text-foreground">Prozessbild.</strong>
-              Eine standardisierte Darstellung eurer Abläufe - verständlich für
-              Geschäftsführung, Fachbereich und IT. Gemeinsame Basis statt
-              unterschiedlicher Vorstellungen im Team.
+              <strong class="text-foreground">Prozessbild.</strong>{' '}
+              Euer Ablauf über alle Beteiligten, so wie er wirklich läuft. Rot markiert, wo heute
+              abgetippt oder in Excel gerechnet wird. Lesbar für Geschäftsführung, Fachbereich und IT.
             </span>
           </figcaption>
         </figure>
-
-        <figure class="group mx-auto w-full max-w-xs">
-          <div class="border-border bg-card overflow-hidden rounded-2xl border shadow-lg transition-all duration-500 ease-out rotate-2 group-hover:rotate-0 group-hover:-translate-y-1 group-hover:shadow-2xl">
-            <Picture
-              src={workshopMockup}
-              alt="Ausschnitt eines Mockups aus einem Discovery-Workshop"
-              widths={[240, 320, 480]}
-              sizes="(max-width: 640px) 80vw, 320px"
-              formats={['avif', 'webp']}
-              class="h-auto w-full object-cover"
-              loading="lazy"
-            />
+        <figure class="min-w-0">
+          <div class="af-frame">
+            <div class="af-bar" aria-hidden="true">
+              <span class="af-dots"><span></span><span></span><span></span></span>
+              <span class="af-url">workshop · entwurf</span>
+              <span class="af-dots invisible"><span></span><span></span><span></span></span>
+            </div>
+            <div class="p-3 sm:p-4"><Entwurf /></div>
           </div>
-          <figcaption class="text-foreground-muted mt-5 flex items-start gap-2 text-sm">
+          <figcaption class="text-foreground-muted mt-5 flex items-start gap-2 text-sm leading-6">
             <Icon name="palette" size="xs" class="text-brand-500 mt-1 shrink-0" />
             <span>
-              <strong class="text-foreground">Oberflächen-Entwurf.</strong>
-              Konkrete Skizzen der wichtigsten Bildschirmmasken - damit
-              Stakeholder auf einen Blick verstehen, wie eine Lösung aussehen
-              könnte.
+              <strong class="text-foreground">Oberflächen-Entwurf.</strong>{' '}
+              Die wichtigsten Masken als klickbare Skizze. So sieht jeder im Raum, wie die Lösung
+              arbeiten würde, statt über Konzepte zu reden.
             </span>
           </figcaption>
         </figure>
@@ -764,29 +748,24 @@ const miniFaqs = [
         </article>
 
         <!-- Was dieser Workshop nicht ist -->
-        <article
-          class="border-border bg-card flex flex-col gap-6 rounded-[2rem] border p-8 shadow-sm sm:p-10"
-        >
-          <p
-            class="text-foreground-muted text-xs font-semibold tracking-[0.22em] uppercase"
-          >
-            Klarstellung
-          </p>
-          <h3
-            class="font-display text-foreground mt-1 text-xl font-bold tracking-tight sm:text-2xl"
-          >
+        <article class="border-border bg-card flex flex-col rounded-[2rem] border p-8 shadow-sm sm:p-10">
+          <p class="text-foreground-muted text-xs font-semibold tracking-[0.22em] uppercase">Klarstellung</p>
+          <h3 class="font-display text-foreground mt-4 text-xl font-bold tracking-tight sm:text-2xl">
             Was dieser Workshop <span class="text-brand-500">nicht</span> ist.
+            <span class="text-foreground-muted block">Und was stattdessen.</span>
           </h3>
-          <ul class="mt-2 flex flex-col gap-4">
+          <ul class="mt-7 flex flex-1 flex-col justify-between gap-5">
             {
               notAWorkshop.map((item) => (
-                <li class="text-foreground-secondary flex items-start gap-3 text-base leading-7">
-                  <Icon
-                    name="x-circle"
-                    size="sm"
-                    class="text-foreground-muted mt-1.5 shrink-0"
-                  />
-                  <span>{item}</span>
+                <li class="border-border/70 border-t pt-4 first:border-t-0 first:pt-0">
+                  <p class="text-foreground-muted flex items-start gap-2.5 text-[0.95rem] leading-6">
+                    <Icon name="x-circle" size="sm" class="mt-0.5 shrink-0 text-[oklch(60%_0.18_25)]" />
+                    <span class="line-through decoration-[oklch(60%_0.18_25)]/60 decoration-2">{item.nicht}</span>
+                  </p>
+                  <p class="text-foreground mt-1.5 flex items-start gap-2.5 text-[0.95rem] leading-6 font-medium">
+                    <Icon name="check-circle" size="sm" class="text-brand-500 mt-0.5 shrink-0" />
+                    <span>{item.sondern}</span>
+                  </p>
                 </li>
               ))
             }
@@ -869,6 +848,9 @@ const miniFaqs = [
       </div>
     </div>
   </section>
+
+  <!-- Blog: Artikel zum Thema Workshop / Vorgehen -->
+  <BlogQuerverweis tuer="workshop" titel="Warum wir mit dem Workshop anfangen" />
 
   <!-- CTA -->
   <section class="border-border bg-background-secondary border-t py-24">
