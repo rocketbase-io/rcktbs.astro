@@ -71,7 +71,7 @@ const sectionBg = variant === 'light' ? 'bg-background' : 'bg-background-seconda
             widths={[120, 180, 240]}
             sizes="(max-width: 640px) 120px, 180px"
             class={cn(
-              'w-auto object-contain opacity-70 grayscale transition-all duration-200 hover:opacity-100 hover:grayscale-0',
+              'w-auto object-contain opacity-70 grayscale transition-all duration-200 hover:opacity-100 hover:grayscale-0 dark:opacity-60 dark:brightness-0 dark:invert dark:hover:opacity-90',
               uniform ? cn('h-auto max-w-[8.5rem]', logo.hoch ? 'max-h-14' : 'max-h-9') : logo.hoch ? 'h-12 sm:h-14' : 'h-8 sm:h-10',
             )}
             loading="lazy"

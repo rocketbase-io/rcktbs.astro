@@ -164,10 +164,21 @@ const standText = { ok: 'ok', teils: 'teils', offen: 'offen' } as const;
     border-left-color: oklch(80% 0.16 85);
   }
   :global(.dark) .schwere-hoch {
-    color: oklch(80% 0.14 25);
+    color: oklch(86% 0.1 25);
+    background: oklch(62% 0.2 25 / 0.32);
   }
   :global(.dark) .schwere-mittel {
-    color: oklch(85% 0.12 85);
+    color: oklch(90% 0.1 85);
+    background: oklch(78% 0.15 85 / 0.26);
+  }
+  :global(.dark) .zahl-kritisch {
+    color: oklch(68% 0.2 25);
+  }
+  :global(.dark) .zahl-hoch {
+    color: oklch(74% 0.15 50);
+  }
+  :global(.dark) .zahl-mittel {
+    color: oklch(82% 0.13 85);
   }
   /* Kapitel und Befunde laufen nacheinander ein, sobald die Szene an ist (data-szene am Elternelement). */
   :global(html.szenen-ready) :global([data-szene]:not([data-szene='an'])) .bericht li {
