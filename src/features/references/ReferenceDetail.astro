@@ -1,23 +1,15 @@
 ---
 import PassendeLoesung from '@/components/blog/PassendeLoesung.astro';
 import { referenzPasstWenn, referenzTueren } from '@/data/tueren';
-import { Picture, getImage } from 'astro:assets';
+import { Image, Picture, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import PageLayout from '@/layouts/PageLayout.astro';
 import Button from '@/components/ui/form/Button/Button.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
-import { Testimonial } from '@/components/ui/marketing/Testimonial';
-import bonprixCaseImage from '@/assets/references/teaser-bonprix.jpeg';
-import statistaCaseImage from '@/assets/references/teaser-statista.jpeg';
-import fkcCaseImage from '@/assets/references/teaser-fkc.jpeg';
-import schlossereiCaseImage from '@/assets/references/teaser-schlosserei.jpeg';
-import statistaCanvaCaseImage from '@/assets/references/teaser-statista-canva.jpeg';
-import stageCmlCaseImage from '@/assets/references/teaser-stage-cml.jpeg';
-import samVorteilsguruCaseImage from '@/assets/references/teaser-sam-vorteilsguru.jpeg';
-import mavoxCaseImage from '@/assets/references/teaser-mavox-winterdienst.jpeg';
-import bonprixCollectionCaseImage from '@/assets/references/teaser-bonprix-collection-planning.jpeg';
 import { defaultLocale } from '@/i18n/config';
 import { cases, additionalCases, contactLinks } from '@/data/rocketbase';
+import { tueren } from '@/data/tueren';
+import { caseTeaserImages as caseImages } from './caseImages';
 
 // Builds "<client>: <case> | Referenz" but truncates the case part so the
 // final <title> (incl. " - RocketBase" suffix) stays around 60 chars.
@@ -82,18 +74,6 @@ interface Props {
 const { item } = Astro.props as Props;
 const locale = defaultLocale;
 
-const caseImages = {
-  bonprix: bonprixCaseImage,
-  statista: statistaCaseImage,
-  'fkc-consulting': fkcCaseImage,
-  'schlosserei-diezinger': schlossereiCaseImage,
-  'statista-canva': statistaCanvaCaseImage,
-  'stage-cml': stageCmlCaseImage,
-  'sam-vorteilsguru': samVorteilsguruCaseImage,
-  'mavox-winterdienst': mavoxCaseImage,
-  'bonprix-collection-planning': bonprixCollectionCaseImage,
-} as const;
-
 const hasImage = item.slug in caseImages;
 const clientLogo = logoMap[caseLogoKey[item.slug] ?? ''];
 const loesungen = referenzTueren[item.slug] ?? [];
@@ -112,12 +92,33 @@ const seoTitel: Record<string, string> = {
 const passtWenn = referenzPasstWenn[item.slug] ?? [];
 const fakten = (item as { fakten?: { label: string; wert: string }[] }).fakten ?? [];
 const laufzeit = fakten.find((f) => f.label === 'Laufzeit')?.wert;
-const otherCases = allCases.filter((entry) => entry.slug !== item.slug).slice(0, 2);
+// Nächste Referenz in der Reihenfolge der Übersicht, am Ende wieder von vorn.
+const naechste = allCases[(allCases.findIndex((entry) => entry.slug === item.slug) + 1) % allCases.length];
+const naechsteBild = caseImages[naechste.slug];
+
+// Kennzahlen-Leiste: Kunde, Fakten aus rocketbase.ts, dann die daraus entstandene Lösung.
+const kennzahlen: { label: string; wert: string; href?: string }[] = [
+  { label: 'Kunde', wert: item.client },
+  ...fakten,
+  ...(loesungen.length > 0
+    ? [{ label: loesungen.length > 1 ? 'Lösungen' : 'Lösung', wert: loesungen.map((id) => tueren[id].titel).join(', '), href: loesungen.length === 1 ? tueren[loesungen[0]].href : undefined }]
+    : []),
+];
+
+const portraitModules = import.meta.glob<{ default: ImageMetadata }>(
+  '@/assets/testimonials/*.{jpeg,jpg,png,webp}',
+  { eager: true },
+);
+const portrait = item.testimonial?.portraitKey
+  ? Object.entries(portraitModules).find(([path]) =>
+      path.split('/').pop()!.replace(/\.(jpe?g|png|webp)$/i, '') === item.testimonial!.portraitKey,
+    )?.[1].default
+  : undefined;
 
 const contextBlocks = [
-  { label: 'Die Ausgangslage', text: item.challenge },
-  { label: 'Was wir gemacht haben', text: item.approach },
-  { label: 'Das Ergebnis', text: item.impact },
+  { nr: '01', label: 'Ausgangslage', text: item.challenge },
+  { nr: '02', label: 'Lösung', text: item.approach },
+  { nr: '03', label: 'Ergebnis', text: item.impact },
 ];
 
 // Optionale "Was jetzt läuft"-Sektion: konkrete Lösung + spürbarer Nutzen.
@@ -148,104 +149,122 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
   imageAlt={`${item.client} – ${item.heading}`}
   lang={locale}
 >
-  <!-- Hero: Das echte Produkt zuerst, das Kunden-Bild nur, wenn es keine Screenshots gibt -->
-  <section class="relative overflow-hidden border-b border-border bg-background-secondary pt-24 pb-12 sm:pt-28 lg:pb-20">
-    <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-300/20 blur-3xl"></div>
-    <div class="relative mx-auto grid w-full max-w-7xl items-center gap-x-14 gap-y-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <div>
+  <!-- Kopf: Kunde und Kernaussage, darunter Kennzahlen und das echte Produkt groß -->
+  <section class="relative overflow-hidden border-b flaeche-ton pt-28 sm:pt-32 lg:pt-36">
+    <div class="pointer-events-none absolute -top-32 -right-24 h-[28rem] w-[28rem] rounded-full bg-brand-300/20 blur-3xl dark:bg-brand-700/20" aria-hidden="true"></div>
+    <div class="relative mx-auto w-full max-w-6xl px-5 sm:px-8">
+      <a
+        href="/referenzen/"
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground-secondary transition-colors hover:text-foreground"
+      >
+        <Icon name="arrow-left" size="xs" />
+        Alle Referenzen
+      </a>
+      <div class="mt-8 max-w-3xl">
         {clientLogo && (
           <img
             src={clientLogo.src}
             alt={`${item.client} Logo`}
             width={clientLogo.width}
             height={clientLogo.height}
-            class="mb-5 h-9 w-auto object-contain object-left dark:invert"
+            class="mb-6 h-9 w-auto object-contain object-left dark:invert"
             loading="eager"
           />
         )}
-        <p class="text-xs font-semibold tracking-[0.14em] text-brand-600 uppercase">Referenz · {item.client}</p>
-        <h1 class="mt-3 font-display text-[2rem] leading-[1.1] font-bold tracking-tight text-balance text-foreground sm:text-5xl lg:text-[2.75rem] lg:leading-[1.12]">
+        <p class="text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase dark:text-brand-300">Referenz · {item.client}</p>
+        <h1 class="mt-4 font-display text-[2.1rem] leading-[1.08] font-bold tracking-tight text-balance text-foreground sm:text-5xl lg:text-[3.5rem]">
           {item.heading}
         </h1>
-        <p class="mt-4 text-base leading-7 text-foreground-secondary sm:text-lg sm:leading-8">{item.kicker}</p>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-foreground-secondary">{item.kicker}</p>
       </div>
-      {heroShot ? (
-        <button
-          type="button"
-          class="group relative block w-full cursor-zoom-in rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          data-lightbox-trigger
-          data-src={heroShot.largeSrc}
-          data-alt={heroShot.alt}
-          aria-label={`${heroShot.alt} vergrößern`}
-        >
-          <Picture
-            src={heroShot.image}
-            alt={heroShot.alt}
-            widths={[640, 960, 1280]}
-            sizes="(max-width: 1024px) 100vw, 55vw"
-            formats={['avif', 'webp']}
-            class="border-border w-full rounded-2xl border object-cover object-top shadow-xl"
-            loading="eager"
-          />
-          <span
-            aria-hidden="true"
-            class="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-background/95 px-3 py-1.5 text-xs font-semibold text-brand-600 shadow-md transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100"
-          >
-            Vergrößern
-            <Icon name="arrow-up-right" size="xs" />
-          </span>
-        </button>
-      ) : hasImage && (
-        <Picture
-          src={caseImages[item.slug as keyof typeof caseImages]}
-          alt={item.title}
-          widths={[480, 720, 960, 1280]}
-          sizes="(max-width: 1024px) 100vw, 55vw"
-          formats={['avif', 'webp']}
-          class="h-80 w-full rounded-2xl object-cover shadow-xl"
-        />
-      )}
-    </div>
-  </section>
 
-  {fakten.length > 0 && (
-    <section class="border-b border-border py-6 lg:py-8">
-      <dl class="container flex max-w-6xl flex-wrap justify-between gap-x-10 gap-y-4">
-        {fakten.map((f) => (
-          <div>
-            <dt class="text-xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">{f.label}</dt>
-            <dd class="mt-1 font-display text-lg font-bold tracking-tight text-foreground">{f.wert}</dd>
+      <dl class="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:mt-12 lg:flex">
+        {kennzahlen.map((k) => (
+          <div class="bg-card px-5 py-4 lg:flex-1 lg:px-6 lg:py-5">
+            <dt class="text-[0.7rem] font-semibold tracking-[0.14em] text-foreground-muted uppercase">{k.label}</dt>
+            <dd class="mt-1.5 font-display text-base leading-snug font-bold tracking-tight text-foreground">
+              {k.href ? (
+                <a href={k.href} class="underline decoration-brand-300 underline-offset-4 transition-colors hover:text-brand-600">{k.wert}</a>
+              ) : (
+                k.wert
+              )}
+            </dd>
           </div>
         ))}
       </dl>
-    </section>
-  )}
 
-  <!-- Die Geschichte links, das Ergebnis rechts -->
-  <section class="py-12 lg:py-24">
-    <div class="container grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
-      <div class="space-y-8">
-        {contextBlocks.map((block) => (
-          <div>
-            <h2 class="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">{block.label}</h2>
-            <p class="mt-2 text-base leading-7 text-foreground-secondary sm:text-[1.05rem] sm:leading-8">{block.text}</p>
-          </div>
-        ))}
+      <div class="mt-12 lg:mt-16">
+        {heroShot ? (
+          <button
+            type="button"
+            class="group relative block w-full cursor-zoom-in rounded-t-3xl text-left focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+            data-lightbox-trigger
+            data-src={heroShot.largeSrc}
+            data-alt={heroShot.alt}
+            aria-label={`${heroShot.alt} vergrößern`}
+          >
+            <span class="block overflow-hidden rounded-t-3xl border border-b-0 border-border bg-card p-2 pb-0 shadow-[0_-10px_60px_-20px_rgba(34,43,74,0.35)] sm:p-3 sm:pb-0">
+              <Picture
+                src={heroShot.image}
+                alt={heroShot.alt}
+                widths={[640, 960, 1280, 1600]}
+                sizes="(max-width: 1200px) 100vw, 1150px"
+                formats={['avif', 'webp']}
+                class="aspect-[16/9] w-full rounded-t-2xl object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.01] motion-reduce:group-hover:scale-100"
+                loading="eager"
+              />
+            </span>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute right-5 bottom-5 flex items-center gap-1.5 rounded-full bg-background/95 px-3 py-1.5 text-xs font-semibold text-brand-600 shadow-md transition-opacity duration-300 lg:opacity-0 lg:group-hover:opacity-100"
+            >
+              Vergrößern
+              <Icon name="arrow-up-right" size="xs" />
+            </span>
+          </button>
+        ) : hasImage && (
+          <Picture
+            src={caseImages[item.slug]}
+            alt={item.title}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(max-width: 1200px) 100vw, 1150px"
+            formats={['avif', 'webp']}
+            class="aspect-[16/9] w-full rounded-t-3xl object-cover shadow-xl"
+            loading="eager"
+          />
+        )}
       </div>
-      <aside class="self-start rounded-2xl border border-border bg-card p-6 shadow-sm lg:sticky lg:top-24">
-        <p class="text-xs font-semibold tracking-[0.14em] text-brand-600 uppercase">Das hat sich verbessert</p>
-        <ul class="mt-4 space-y-3">
+    </div>
+  </section>
+
+  <!-- Ausgangslage → Lösung → Ergebnis links, das Ergebnis in Stichpunkten rechts -->
+  <section class="py-20 sm:py-28 lg:py-32">
+    <div class="container grid max-w-6xl gap-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-20">
+      <ol class="relative space-y-12 before:absolute before:top-2 before:bottom-2 before:left-5 before:w-px before:bg-border sm:space-y-14">
+        {contextBlocks.map((block) => (
+          <li data-reveal class="relative pl-16">
+            <span class="absolute top-0 left-0 flex h-10 w-10 items-center justify-center rounded-full border border-brand-300 bg-background font-mono text-xs font-bold text-brand-600 dark:border-brand-700 dark:text-brand-300">
+              {block.nr}
+            </span>
+            <h2 class="pt-1.5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{block.label}</h2>
+            <p class="mt-4 text-base leading-8 text-foreground-secondary sm:text-[1.075rem]">{block.text}</p>
+          </li>
+        ))}
+      </ol>
+      <aside class="self-start rounded-3xl border border-border bg-card p-7 shadow-sm sm:p-8 lg:sticky lg:top-28">
+        <p class="text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase dark:text-brand-300">Das hat sich verbessert</p>
+        <ul class="mt-5 space-y-4">
           {item.outcomes.map((outcome) => (
-            <li class="flex gap-2.5 text-[0.95rem] leading-6 text-foreground">
+            <li class="flex gap-3 text-[0.95rem] leading-6 text-foreground">
               <Icon name="check-circle" size="sm" class="mt-0.5 shrink-0 text-brand-500" />
               <span>{outcome}</span>
             </li>
           ))}
         </ul>
-        <p class="mt-6 border-t border-border pt-5 text-xs font-semibold tracking-[0.14em] text-foreground-muted uppercase">Unsere Arbeit</p>
-        <ul class="mt-3 space-y-1.5">
+        <p class="mt-8 border-t border-border pt-6 text-xs font-semibold tracking-[0.18em] text-foreground-muted uppercase">Unsere Arbeit</p>
+        <ul class="mt-4 flex flex-wrap gap-2">
           {item.services.map((service) => (
-            <li class="text-sm leading-6 text-foreground-secondary">{service}</li>
+            <li class="rounded-full border border-border bg-background-secondary px-3 py-1 text-xs leading-5 text-foreground-secondary">{service}</li>
           ))}
         </ul>
       </aside>
@@ -253,26 +272,39 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
   </section>
 
   {item.testimonial && (
-    <section class="border-y border-border bg-background-secondary py-12 lg:py-16">
-      <div class="container max-w-4xl">
-        <Testimonial
-          quote={item.testimonial.quote}
-          author={item.testimonial.author}
-          position={item.testimonial.position}
-          portraitKey={item.testimonial.portraitKey}
-          client={item.client}
-        />
-      </div>
+    <section class="border-y flaeche-ton py-20 sm:py-28 lg:py-32">
+      <figure data-reveal class="container max-w-4xl text-center">
+        <span aria-hidden="true" class="block font-display text-7xl leading-none font-bold text-brand-300 dark:text-brand-600">“</span>
+        <blockquote class="mt-2 font-display text-xl leading-relaxed font-medium tracking-tight text-balance text-foreground sm:text-2xl sm:leading-relaxed">
+          {item.testimonial.quote}
+        </blockquote>
+        <figcaption class="mt-10 flex items-center justify-center gap-4">
+          {portrait && (
+            <Image
+              src={portrait}
+              alt=""
+              widths={[56, 112]}
+              sizes="56px"
+              class="h-14 w-14 rounded-full border border-border object-cover"
+              loading="lazy"
+            />
+          )}
+          <span class="text-left text-sm">
+            <span class="block font-semibold text-foreground">{item.testimonial.author}</span>
+            <span class="text-foreground-secondary">{item.testimonial.position}, {item.client}</span>
+          </span>
+        </figcaption>
+      </figure>
     </section>
   )}
 
   <!-- Was jetzt läuft (optional) -->
   {hasSolved && (
-    <section class="border-y border-border py-12 lg:py-20">
+    <section class="border-b border-border py-20 sm:py-28 lg:py-32">
       <div class="container max-w-6xl">
-        <h2 data-reveal class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Was wir gebaut haben und was es bringt</h2>
+        <div data-reveal><p class="text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase dark:text-brand-300">Im Detail</p><h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">Was wir gebaut haben</h2></div>
 
-        <div class="mt-8 grid gap-4 md:grid-cols-2 md:gap-6">
+        <div class="mt-12 grid gap-4 md:grid-cols-2 md:gap-6">
           {solvedItems.map((entry) => (
             <article
               class="hover-lift group flex gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:border-brand-300 hover:shadow-lg sm:p-7"
@@ -292,9 +324,9 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
 
   <!-- Screenshots -->
   {galerieShots.length > 0 && (
-    <section class="py-12 lg:py-20">
+    <section class="py-20 sm:py-28 lg:py-32">
       <div class="container max-w-6xl">
-        <h2 data-reveal class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">So sieht die Software aus</h2>
+        <div data-reveal><p class="text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase dark:text-brand-300">Screenshots</p><h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">So sieht die Software aus</h2></div>
         {laufzeit && <p class="mt-2 text-sm text-foreground-muted">Aufnahmen aus dem Projekt, {laufzeit}.</p>}
 
         <div
@@ -539,69 +571,87 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
     </>
   )}
 
-  <!-- Passt das zu euch? -->
-  <section class="border-t border-border py-12 lg:py-20">
-    <div class="container max-w-6xl">
-      <div class="grid gap-8 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:p-10">
-        <div>
-          <h2 class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Das passt zu euch, wenn …</h2>
-          <ul class="mt-4 space-y-2">
-            {passtWenn.map((p) => (
-              <li class="flex gap-2.5 text-base leading-7 text-foreground-secondary">
-                <Icon name="check-circle" size="sm" class="mt-1 shrink-0 text-brand-500" />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="space-y-3 lg:justify-self-end">
-          <Button href={contactLinks.cal} target="_blank">
-            Erstgespräch buchen
-            <Icon name="arrow-up-right" size="sm" />
-          </Button>
-          <p class="text-sm text-foreground-muted">30 Minuten, online, kostenlos.</p>
-          <a href="/referenzen/" class="block text-sm font-semibold text-foreground-secondary hover:text-foreground">← Alle Referenzen</a>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- Passende Lösung: aus dieser Referenz entstandene Türen (data/tueren.ts) -->
   {
     loesungen.length > 0 && (
-      <section class="border-border bg-background-secondary border-y py-16 lg:py-20">
-        <div class="container max-w-6xl">
+      <section class="border-t border-border py-20 sm:py-28 lg:py-32">
+        <div class="container max-w-6xl" data-reveal>
           <PassendeLoesung doors={loesungen} heading={loesungen.length > 1 ? 'Daraus entstandene Lösungen' : 'Daraus entstandene Lösung'} />
         </div>
       </section>
     )
   }
 
-  <!-- Weitere Referenzen -->
-  <section class="border-t border-border bg-background-secondary py-12 lg:py-20">
+  <!-- Passt das zu euch? -->
+  <section class="border-t flaeche-ton py-20 sm:py-28 lg:py-32">
     <div class="container max-w-6xl">
-      <h2 data-reveal class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Weitere Referenzen</h2>
-
-      <div class="mt-12 grid gap-6 lg:grid-cols-2">
-        {otherCases.map((entry) => (
-          <a
-            href={`/referenzen/${entry.slug}/`}
-            class="hover-lift group relative overflow-hidden rounded-2xl border border-border bg-card p-8 shadow-sm hover:border-brand-300"
-            data-reveal
-          >
-            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-brand-600">{entry.client}</p>
-            <h3 class="mt-3 text-xl font-semibold text-foreground transition-colors group-hover:text-brand-600">
-              {entry.heading}
-            </h3>
-            <p class="mt-3 text-sm leading-7 text-foreground-secondary">{entry.kicker}</p>
-            <div class="mt-6 flex items-center gap-1.5 text-sm font-semibold text-brand-600">
-              Referenz öffnen
-              <Icon name="arrow-right" size="sm" class="transition-transform duration-200 group-hover:translate-x-1" />
-            </div>
-          </a>
-        ))}
+      <div data-reveal class="grid gap-10 rounded-3xl bg-surface-invert p-8 text-on-invert shadow-[0_32px_90px_rgba(22,28,44,0.22)] sm:p-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:p-14">
+        <div>
+          <p class="text-xs font-semibold tracking-[0.18em] text-brand-300 uppercase">Wiedererkannt?</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">Das passt zu euch, wenn …</h2>
+          {passtWenn.length > 0 && (
+            <ul class="mt-6 space-y-3">
+              {passtWenn.map((p) => (
+                <li class="flex gap-3 text-base leading-7 text-on-invert-secondary">
+                  <Icon name="check-circle" size="sm" class="mt-1 shrink-0 text-brand-300" />
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div class="space-y-3 lg:justify-self-end">
+          <Button size="lg" href={contactLinks.cal} target="_blank">
+            Erstgespräch buchen
+            <Icon name="arrow-up-right" size="sm" />
+          </Button>
+          <p class="text-sm text-on-invert-muted">30 Minuten, online, kostenlos.</p>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- Nächste Referenz -->
+  <section class="py-20 sm:py-28 lg:py-32">
+    <div class="container max-w-6xl">
+      <div class="flex items-end justify-between gap-6">
+        <h2 class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Nächste Referenz</h2>
+        <a href="/referenzen/" class="hidden items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-500 sm:inline-flex dark:text-brand-300">
+          Alle Referenzen
+          <Icon name="arrow-right" size="xs" />
+        </a>
+      </div>
+      <a
+        href={`/referenzen/${naechste.slug}/`}
+        data-reveal
+        class="group mt-8 grid overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_24px_60px_-20px_rgba(34,43,74,0.28)] focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none motion-reduce:hover:translate-y-0 md:grid-cols-[1.1fr_0.9fr]"
+      >
+        {naechsteBild && (
+          <div class="aspect-[16/9] overflow-hidden bg-background-secondary md:aspect-auto">
+            <Picture
+              src={naechsteBild}
+              alt=""
+              widths={[480, 720, 960]}
+              sizes="(max-width: 768px) 100vw, 600px"
+              formats={['avif', 'webp']}
+              class="h-full w-full object-cover object-left-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+              loading="lazy"
+            />
+          </div>
+        )}
+        <div class="flex flex-col justify-center p-8 sm:p-10">
+          <p class="text-xs font-semibold tracking-[0.18em] text-brand-600 uppercase dark:text-brand-300">{naechste.client}</p>
+          <h3 class="mt-3 font-display text-2xl leading-tight font-bold tracking-tight text-balance text-foreground transition-colors group-hover:text-brand-600 dark:group-hover:text-brand-300">
+            {naechste.heading}
+          </h3>
+          <p class="mt-4 text-sm leading-6 text-foreground-secondary">{naechste.kicker}</p>
+          <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 dark:text-brand-300">
+            Projekt ansehen
+            <Icon name="arrow-right" size="sm" class="transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+        </div>
+      </a>
+    </div>
+  </section>
 </PageLayout>

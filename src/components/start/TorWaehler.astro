@@ -1,0 +1,616 @@
+---
+/**
+ * Hero-Grafik der Startseite: die fünf Tore an einem App-Fenster.
+ *
+ * Oben das Fenster im selben Rahmen wie auf den Lösungsseiten (Ampel, Adresse, leichte Neigung ab
+ * lg, Markenschatten), dahinter zwei Karten als Tiefe. Unten links schwebt eine Karte mit Satz und
+ * Link zum Tor, darunter das Dock mit den fünf Reitern. Die Bilder blenden weich über.
+ *
+ * Läuft von selbst durch (Fortschritt am Reiter), bis jemand klickt, mit der Tastatur hineingeht
+ * oder den Pause-Knopf drückt; beim Draufzeigen hält es an. Ohne JS steht das erste Tor, bei
+ * reduzierter Bewegung wechselt nur der Klick.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+export interface Tor {
+  id: string;
+  name: string;
+  /** Kurzname fürs Dock. */
+  kurz: string;
+  icon: string;
+  satz: string;
+  href: string;
+  bild: ImageMetadata;
+  alt: string;
+  /** Hochformat (Bericht): mittig auf Grund statt randvoll. */
+  hoch?: boolean;
+}
+interface Props {
+  tore: Tor[];
+}
+const { tore } = Astro.props;
+const adresse = (id: string) => `app.euer-betrieb.de/${id}`;
+---
+
+<div class="tw" data-tw>
+  <div class="tw-buehne">
+    <div class="tw-geist tw-geist-1" aria-hidden="true"></div>
+    <div class="tw-geist tw-geist-2" aria-hidden="true"></div>
+
+    <div class="tw-fenster">
+      <div class="tw-leiste" aria-hidden="true">
+        <span class="flex shrink-0 gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-[oklch(70%_0.17_25)]"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-[oklch(82%_0.15_85)]"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-[oklch(72%_0.15_150)]"></span>
+        </span>
+        <span class="tw-adresse">
+          <svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
+            ><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg
+          >
+          <span class="truncate" data-tw-adresse>{adresse(tore[0].id)}</span>
+        </span>
+      </div>
+      <div class="tw-flaeche">
+        {
+          tore.map((t, i) => (
+            <div
+              role="tabpanel"
+              id={`tw-panel-${t.id}`}
+              aria-labelledby={`tw-tab-${t.id}`}
+              class:list={['tw-panel', t.hoch && 'tw-hoch']}
+              data-tw-panel
+              data-adresse={adresse(t.id)}
+              data-aktiv={i === 0 ? '' : undefined}
+              hidden={i !== 0}
+            >
+              <Image
+                src={t.bild}
+                alt={t.alt}
+                widths={t.hoch ? [360, 540, 720] : [960, 1280, 1600, 1920]}
+                sizes={t.hoch ? '15rem' : '(min-width: 1280px) 640px, (min-width: 1024px) 50vw, 100vw'}
+                quality={90}
+                class="tw-bild"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'auto'}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="tw-karte">
+      {
+        tore.map((t, i) => (
+          <a href={t.href} class="tw-link group" data-tw-link hidden={i !== 0}>
+            <span class="tw-karte-icon">
+              <Icon name={t.icon} size="sm" />
+            </span>
+            <span class="min-w-0">
+              <span class="font-display text-foreground block text-sm font-bold">{t.name}</span>
+              <span class="text-foreground-secondary mt-0.5 block text-[0.8125rem] leading-5">{t.satz}</span>
+            </span>
+            <span class="tw-karte-pfeil" aria-hidden="true">
+              <Icon name="arrow-right" size="sm" />
+            </span>
+            <span class="sr-only">: Lösung ansehen</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="tw-dock">
+    <div role="tablist" aria-label="Unsere fünf Lösungen" class="tw-reiter">
+      {
+        tore.map((t, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tw-tab-${t.id}`}
+            aria-controls={`tw-panel-${t.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-label={t.name}
+            tabindex={i === 0 ? 0 : -1}
+            class="tw-tab"
+            data-tw-tab
+          >
+            <Icon name={t.icon} size="sm" class="shrink-0" />
+            <span class="tw-tab-text">{t.kurz}</span>
+            <span class="tw-fortschritt" aria-hidden="true"></span>
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="tw-pause" data-tw-pause aria-label="Automatisches Weiterblättern anhalten" hidden>
+      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"
+        ><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg
+      >
+    </button>
+  </div>
+</div>
+
+<style>
+  .tw {
+    --tw-takt: 6s;
+    position: relative;
+  }
+
+  /* --- Fenster ----------------------------------------------------------- */
+  .tw-buehne {
+    position: relative;
+    padding-bottom: 2.25rem;
+  }
+  .tw-fenster {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-card);
+    box-shadow:
+      0 1px 2px rgba(34, 43, 74, 0.06),
+      0 30px 60px -28px rgba(34, 43, 74, 0.42),
+      0 60px 120px -60px color-mix(in oklch, var(--color-brand-500) 45%, transparent);
+  }
+  .tw-geist {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 2.25rem 0;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: color-mix(in oklch, var(--color-card) 80%, var(--color-brand-100));
+    box-shadow: 0 20px 50px -30px rgba(34, 43, 74, 0.35);
+  }
+  .tw-geist-1 {
+    transform: translate(4%, -5%) scale(0.94);
+    opacity: 0.9;
+  }
+  .tw-geist-2 {
+    transform: translate(8%, -10%) scale(0.88);
+    opacity: 0.55;
+  }
+  :global(.dark) .tw-geist {
+    background: color-mix(in oklch, var(--color-card) 85%, var(--color-brand-700));
+  }
+  @media (min-width: 1024px) {
+    .tw-buehne {
+      perspective: 1800px;
+    }
+    .tw-fenster,
+    .tw-geist {
+      transform-origin: 60% 50%;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tw-fenster {
+      transform: rotateY(-7deg) rotateX(3deg);
+    }
+    .tw-geist-1 {
+      transform: rotateY(-7deg) rotateX(3deg) translate(4%, -5%) scale(0.94);
+    }
+    .tw-geist-2 {
+      transform: rotateY(-7deg) rotateX(3deg) translate(8%, -10%) scale(0.88);
+    }
+    .tw-buehne:hover .tw-fenster {
+      transform: none;
+    }
+  }
+  .tw-leiste {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2.25rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-background-secondary);
+    padding-inline: 0.875rem;
+  }
+  .tw-adresse {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    flex: 1;
+    max-width: 20rem;
+    height: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    background: var(--color-background);
+    padding-inline: 0.625rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.68rem;
+    color: var(--color-foreground-muted);
+  }
+  .tw-flaeche {
+    position: relative;
+    aspect-ratio: 1920 / 1082;
+    background: var(--color-background-secondary);
+  }
+  .tw-panel {
+    position: absolute;
+    inset: 0;
+  }
+  .tw-panel[hidden] {
+    display: none;
+  }
+  /* Mit JS: alle Panels liegen übereinander und blenden weich über. */
+  .tw[data-js] .tw-panel {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.015);
+    transition:
+      opacity 0.7s ease,
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.7s;
+  }
+  .tw[data-js] .tw-panel[data-aktiv] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.7s ease,
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+  .tw-bild {
+    display: block;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .tw-hoch {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 5%;
+    background:
+      radial-gradient(60% 80% at 50% 0%, color-mix(in oklch, var(--color-brand-400) 24%, transparent), transparent 70%),
+      var(--color-background-secondary);
+  }
+  .tw[data-js] .tw-hoch {
+    display: flex;
+  }
+  .tw-hoch .tw-bild {
+    height: auto;
+    width: 36%;
+    border-radius: 0.4rem;
+    box-shadow: 0 24px 48px -20px oklch(30% 0.08 265 / 0.5);
+    transform: rotate(-2deg);
+  }
+
+  /* --- Schwebende Karte ------------------------------------------------- */
+  .tw-karte {
+    position: absolute;
+    z-index: 3;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0;
+  }
+  @media (min-width: 640px) {
+    .tw-karte {
+      right: auto;
+      left: -1.5rem;
+      width: min(24rem, 80%);
+    }
+  }
+  .tw-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: color-mix(in oklch, var(--color-card) 94%, transparent);
+    padding: 0.875rem 1rem;
+    box-shadow: 0 22px 44px -20px rgba(34, 43, 74, 0.45);
+    backdrop-filter: blur(10px);
+    animation: tw-karte-ein 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      border-color 0.3s,
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tw-link[hidden] {
+    display: none;
+  }
+  .tw-link:hover {
+    border-color: var(--color-brand-300);
+  }
+  .tw-link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  .tw-karte-icon {
+    display: flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: var(--color-brand-500);
+    color: white;
+    box-shadow: 0 10px 22px -10px var(--color-brand-500);
+  }
+  .tw-karte-pfeil {
+    display: flex;
+    height: 2rem;
+    width: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--color-brand-500) 10%, transparent);
+    color: var(--color-brand-600);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s,
+      color 0.3s;
+  }
+  :global(.dark) .tw-karte-pfeil {
+    color: var(--color-brand-300);
+  }
+  .tw-link:hover .tw-karte-pfeil {
+    transform: translateX(3px);
+    background: var(--color-brand-500);
+    color: white;
+  }
+  @keyframes tw-karte-ein {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* --- Dock ---------------------------------------------------------------- */
+  .tw-dock {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tw-reiter {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: color-mix(in oklch, var(--color-card) 80%, transparent);
+    padding: 0.3rem;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px -22px rgba(34, 43, 74, 0.45);
+  }
+  .tw-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    padding: 0.55rem 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-foreground-secondary);
+    cursor: pointer;
+    transition:
+      color 0.25s,
+      background-color 0.25s;
+  }
+  @media (min-width: 640px) {
+    .tw-tab {
+      flex-direction: row;
+      gap: 0.45rem;
+      font-size: 0.8125rem;
+      padding-block: 0.6rem;
+    }
+  }
+  .tw-tab-text {
+    white-space: nowrap;
+  }
+  .tw-tab:hover {
+    color: var(--color-foreground);
+    background: color-mix(in oklch, var(--color-brand-500) 6%, transparent);
+  }
+  .tw-tab:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 1px;
+  }
+  .tw-tab[aria-selected='true'] {
+    color: var(--color-brand-700);
+    background: color-mix(in oklch, var(--color-brand-500) 12%, var(--color-card));
+  }
+  :global(.dark) .tw-tab[aria-selected='true'] {
+    color: var(--color-brand-200);
+    background: color-mix(in oklch, var(--color-brand-500) 25%, var(--color-card));
+  }
+  .tw-fortschritt {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand-500);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .tw-tab[aria-selected='true'] .tw-fortschritt {
+    transform: scaleX(1);
+  }
+  .tw[data-laeuft] .tw-tab[aria-selected='true'] .tw-fortschritt {
+    animation: tw-lauf var(--tw-takt) linear forwards;
+  }
+  .tw[data-pause] .tw-tab[aria-selected='true'] .tw-fortschritt {
+    animation-play-state: paused;
+  }
+  @keyframes tw-lauf {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .tw-pause {
+    display: flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-foreground-muted);
+    cursor: pointer;
+  }
+  .tw-pause[hidden] {
+    display: none;
+  }
+  .tw-pause:hover {
+    color: var(--color-foreground);
+  }
+  .tw-pause:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tw-fenster,
+    .tw-geist,
+    .tw-panel,
+    .tw-link {
+      transition: none !important;
+      animation: none !important;
+    }
+    .tw-fenster {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  function einrichten() {
+    for (const tw of document.querySelectorAll<HTMLElement>('[data-tw]')) {
+      if (tw.dataset.bereit) continue;
+      tw.dataset.bereit = '1';
+      const tabs = [...tw.querySelectorAll<HTMLButtonElement>('[data-tw-tab]')];
+      const panels = [...tw.querySelectorAll<HTMLElement>('[data-tw-panel]')];
+      const links = [...tw.querySelectorAll<HTMLElement>('[data-tw-link]')];
+      const adresse = tw.querySelector<HTMLElement>('[data-tw-adresse]');
+      const pause = tw.querySelector<HTMLButtonElement>('[data-tw-pause]');
+      const liste = tw.querySelector<HTMLElement>('[role=tablist]');
+      if (!tabs.length || !liste) continue;
+      const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const takt = 6000;
+      let aktiv = 0;
+      let uhr = 0;
+      let start = 0;
+      let rest = takt;
+      let selbst = false;
+
+      // Ab hier blenden die Panels über statt hart zu wechseln; inaktive sind für Screenreader stumm.
+      tw.dataset.js = '';
+      panels.forEach((p, k) => {
+        p.hidden = false;
+        p.toggleAttribute('inert', k !== 0);
+        p.setAttribute('aria-hidden', String(k !== 0));
+      });
+
+      const zeige = (i: number, fokus = false) => {
+        aktiv = (i + tabs.length) % tabs.length;
+        tabs.forEach((t, k) => {
+          const an = k === aktiv;
+          t.setAttribute('aria-selected', String(an));
+          t.tabIndex = an ? 0 : -1;
+        });
+        panels.forEach((p, k) => {
+          const an = k === aktiv;
+          p.toggleAttribute('data-aktiv', an);
+          p.toggleAttribute('inert', !an);
+          p.setAttribute('aria-hidden', String(!an));
+        });
+        links.forEach((l, k) => (l.hidden = k !== aktiv));
+        if (adresse) adresse.textContent = panels[aktiv]?.dataset.adresse ?? '';
+        if (fokus) tabs[aktiv].focus();
+      };
+
+      const stopp = () => {
+        window.clearTimeout(uhr);
+        delete tw.dataset.laeuft;
+      };
+      const weiter = (dauer = takt) => {
+        if (ruhig || selbst) return;
+        window.clearTimeout(uhr);
+        // Fortschritt am Reiter neu anstoßen
+        delete tw.dataset.laeuft;
+        void tw.offsetWidth;
+        tw.dataset.laeuft = '';
+        start = performance.now();
+        rest = dauer;
+        uhr = window.setTimeout(() => {
+          if (!tw.isConnected) return;
+          zeige(aktiv + 1);
+          weiter();
+        }, dauer);
+      };
+      const dauerhaftStopp = () => {
+        selbst = true;
+        stopp();
+        if (pause) pause.hidden = true;
+      };
+
+      if (pause && !ruhig) {
+        pause.hidden = false;
+        pause.addEventListener('click', dauerhaftStopp);
+      }
+      // Wer per Tastatur hineinspringt, liest gerade: dann nicht mehr von selbst weiterblättern.
+      tw.addEventListener('focusin', (e) => {
+        if (e.target !== pause) dauerhaftStopp();
+      });
+      tabs.forEach((t, i) =>
+        t.addEventListener('click', () => {
+          dauerhaftStopp();
+          zeige(i);
+        })
+      );
+      liste.addEventListener('keydown', (e) => {
+        const k = e.key;
+        const ziel =
+          k === 'ArrowRight' ? aktiv + 1 : k === 'ArrowLeft' ? aktiv - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : null;
+        if (ziel === null) return;
+        e.preventDefault();
+        dauerhaftStopp();
+        zeige(ziel, true);
+      });
+      // Beim Draufzeigen anhalten, damit niemand mitten im Lesen weggeblättert wird.
+      tw.addEventListener('pointerenter', (e) => {
+        if (selbst || ruhig || e.pointerType === 'touch') return;
+        window.clearTimeout(uhr);
+        rest = Math.max(800, rest - (performance.now() - start));
+        tw.dataset.pause = '';
+      });
+      tw.addEventListener('pointerleave', (e) => {
+        if (selbst || ruhig || e.pointerType === 'touch') return;
+        delete tw.dataset.pause;
+        start = performance.now();
+        uhr = window.setTimeout(() => {
+          zeige(aktiv + 1);
+          weiter();
+        }, rest);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopp();
+        else if (!selbst) weiter();
+      });
+      weiter();
+    }
+  }
+  einrichten();
+  document.addEventListener('astro:after-swap', einrichten);
+</script>

@@ -1,16 +1,17 @@
 ---
 /**
- * Tür 1: Angebot & Kalkulation. Dieselben Inhalte wie die Anzeigen-Landing
- * /f/angebote/, aber mit Navigation, indexiert und ohne Quiz: statt dessen
- * Erstgespräch und Workshop als nächste Schritte. Inhalt in
- * components/angebote/AngebotePage.astro.
+ * Tür 1: Angebot & Kalkulation. Dieselben Fakten wie die Anzeigen-Landing /f/angebote/, aber mit
+ * Navigation, indexiert und ohne Quiz: Erstgespräch als nächster Schritt. Gerüst in
+ * components/loesung/LoesungPage.astro, kurze Texte in data/loesungen.ts.
  */
 import { Image } from 'astro:assets';
 import LandingLayout from '@/layouts/LandingLayout.astro';
 import { angeboteFaqs } from '@/components/angebote/faqs';
 import { createServiceSchema, createFAQSchema } from '@/lib/schema';
 import ZahlWandert from '@/components/angebote-funnel/ZahlWandert.astro';
-import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
+import LoesungPage from '@/components/loesung/LoesungPage.astro';
+import BrowserRahmen from '@/components/loesung/BrowserRahmen.astro';
+import NachfassMock from '@/components/loesung/NachfassMock.astro';
 import angebotBild from '@/assets/references/angebot-db-demo-1920.png';
 import AngebotEbenen, { type Ebene } from '@/components/angebote-funnel/AngebotEbenen.astro';
 import HeuteChaos from '@/components/angebote/HeuteChaos.astro';
@@ -19,6 +20,7 @@ import bausteine from '@/assets/angebote/v2-bausteine-falk.webp';
 import kundeStart from '@/assets/angebote/kunde-umfang-hd.webp';
 import kundeAnnahme from '@/assets/angebote/kunde-annahme-hd.webp';
 import { angebote, preisFrage } from '@/data/funnelSchlank';
+import { angeboteInhalt } from '@/data/loesungen';
 import { additionalCases, cases } from '@/data/rocketbase';
 
 const serviceSchema = createServiceSchema({
@@ -46,18 +48,22 @@ const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'bonprix-co
   lang="de"
   extraSchemas={[serviceSchema, faqSchema]}
 >
-  <SchlankPage mehrTitel="Eine Zahl wandert von eurer Rechnung bis zum Kunden" tor={angebote} modus="seite" blogTuer="angebot" faqs={faqs} zitat={stimme}>
-  <Image
-    slot="hero"
-    src={angebotBild}
-    alt="Angebot mit Positionen, Stunden und Gewinn je Baustein, Demo-Daten"
-    widths={[640, 960, 1280]}
-    sizes="(min-width: 1024px) 50vw, 100vw"
-    class="border-border w-full rounded-2xl border shadow-xl"
-    loading="eager"
-  />
-  <AngebotEbenen ebenen={ebenen} start={2} />
-  <HeuteChaos slot="heute" szene />
-  <ZahlWandert slot="mehr" />
-</SchlankPage>
+  <LoesungPage tor={angebote} inhalt={angeboteInhalt} heroUrl="app.euer-betrieb.de/angebote" blogTuer="angebot" faqs={faqs} zitat={stimme}>
+    <Image
+      slot="hero"
+      src={angebotBild}
+      alt="Angebot mit Positionen, Stunden und Gewinn je Baustein, Demo-Daten"
+      widths={[640, 960, 1280]}
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      class="block w-full"
+      loading="eager"
+    />
+    <ZahlWandert slot="tab-0" />
+    <AngebotEbenen slot="tab-1" ebenen={ebenen} start={2} />
+    <NachfassMock slot="tab-2" />
+    <HeuteChaos slot="heute" szene />
+    <BrowserRahmen slot="danach" url="angebot.euer-betrieb.de" neigen={false}>
+      <Image src={kundeAnnahme} alt="Zusage auf der Angebotsseite mit wählbaren Leistungen und Summe" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 45vw, 100vw" class="block w-full" />
+    </BrowserRahmen>
+  </LoesungPage>
 </LandingLayout>

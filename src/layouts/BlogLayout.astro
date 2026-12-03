@@ -37,6 +37,8 @@ interface Props {
     headline?: string;
     body?: string;
   };
+  /** Überschriften aus render(): ab drei H2 gibt es ein Inhaltsverzeichnis. */
+  headings?: { depth: number; slug: string; text: string }[];
 }
 
 const {
@@ -54,7 +56,11 @@ const {
   readingTime,
   doors = [],
   cta,
+  headings = [],
 } = Astro.props;
+
+const inhalt = headings.filter((h) => h.depth === 2);
+const mitInhalt = inhalt.length >= 3;
 
 const t = useTranslations(locale);
 // Prefer the generated OG composite (hero image + branded overlay) over the raw hero.
@@ -130,47 +136,93 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
     doors={doors}
   />
 
-  <article class="py-12">
+  <article class="py-16 sm:py-20 lg:py-24">
     <div class="mx-auto max-w-6xl px-6">
       <!-- Breadcrumbs -->
-      <Breadcrumbs items={breadcrumbs} class="mb-8" />
+      <Breadcrumbs items={breadcrumbs} class="mb-10" />
 
-      <!-- Article Content -->
-      <div class="blog-content max-w-none">
-        <slot />
-      </div>
+      <div class:list={['grid gap-12', mitInhalt && 'lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16 xl:gap-24']}>
+        <div class="min-w-0 max-w-[46rem]">
+          {mitInhalt && (
+            <details class="blog-toc-mobil border-border bg-card mb-10 rounded-2xl border lg:hidden">
+              <summary class="text-foreground flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold">
+                Inhalt
+                <svg class="blog-toc-pfeil text-foreground-muted h-4 w-4 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
+              </summary>
+              <ol class="border-border space-y-1 border-t px-5 py-4">
+                {inhalt.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} class="text-foreground-secondary hover:text-brand-600 block py-1 text-sm leading-6">{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
 
-      <!-- Article Footer -->
-      <footer class="mt-12 pt-8 border-t border-border">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-          <!-- Back link -->
-          <a
-            href={blogUrl}
-            class="inline-flex items-center gap-2 text-sm font-medium text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 transition-colors"
-          >
-            <svg
-              class="h-4 w-4"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            {t('blog.backToBlog')}
-          </a>
+          <!-- Article Content -->
+          <div class="blog-content max-w-none">
+            <slot />
+          </div>
 
-          <!-- Share buttons -->
-          <ShareButtons title={title} url={fullUrl} />
+          <!-- Article Footer -->
+          <footer class="mt-16 pt-8 border-t border-border">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+              <!-- Back link -->
+              <a
+                href={blogUrl}
+                class="inline-flex items-center gap-2 text-sm font-medium text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 transition-colors"
+              >
+                <svg
+                  class="h-4 w-4"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                {t('blog.backToBlog')}
+              </a>
+
+              <!-- Share buttons -->
+              <ShareButtons title={title} url={fullUrl} />
+            </div>
+          </footer>
+
+          <!-- Passende Lösung: Brücke vom Artikel zur Tür (Frontmatter `doors`) -->
+          <PassendeLoesung doors={doors} class="mt-14" />
+
+          <!-- Author bio -->
+          <AuthorBio author={author} />
         </div>
-      </footer>
 
-      <!-- Passende Lösung: Brücke vom Artikel zur Tür (Frontmatter `doors`) -->
-      <PassendeLoesung doors={doors} class="mt-12" />
-
-      <!-- Author bio -->
-      <AuthorBio author={author} />
+        {mitInhalt && (
+          <aside class="hidden lg:block" aria-label="Inhaltsverzeichnis">
+            <nav class="sticky top-28" data-blog-toc>
+              <p class="text-foreground-muted text-xs font-semibold tracking-[0.18em] uppercase">Inhalt</p>
+              <ol class="border-border mt-4 space-y-0.5 border-l">
+                {inhalt.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class="blog-toc-link text-foreground-secondary hover:text-foreground -ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm leading-5 transition-colors"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {readingTime && readingTime > 0 && (
+                <p class="text-foreground-muted mt-6 text-xs">{readingTime} Min. Lesezeit</p>
+              )}
+            </nav>
+          </aside>
+        )}
+      </div>
 
       <!-- Post CTA (always present, text overridable via frontmatter) -->
       <PostCTA
@@ -182,7 +234,7 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
   </article>
 
   <!-- Related Posts: always show 3 other posts, ranked by tag relevance then recency -->
-  <div class="mx-auto max-w-6xl px-6 pb-16">
+  <div class="mx-auto max-w-6xl px-6 pb-20 lg:pb-28">
     <RelatedPosts
       currentSlug={slug}
       tags={tags}
@@ -194,7 +246,52 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
   <LandingFooter slot="footer" />
 </BaseLayout>
 
+<script>
+  // Inhaltsverzeichnis: den Abschnitt markieren, in dem man gerade liest.
+  function initBlogToc() {
+    const toc = document.querySelector<HTMLElement>('[data-blog-toc]');
+    if (!toc || toc.dataset.init) return;
+    toc.dataset.init = '1';
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const ziele = links
+      .map((l) => document.getElementById(l.dataset.tocLink ?? ''))
+      .filter((el): el is HTMLElement => !!el);
+    if (!ziele.length || !('IntersectionObserver' in window)) return;
+    const markieren = (id: string) =>
+      links.forEach((l) => (l.dataset.tocLink === id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+    const io = new IntersectionObserver(
+      () => {
+        // Letzte Überschrift, die schon über die obere Bildschirmhälfte gescrollt ist.
+        const grenze = window.innerHeight * 0.35;
+        let aktiv = ziele[0].id;
+        for (const z of ziele) if (z.getBoundingClientRect().top <= grenze) aktiv = z.id;
+        markieren(aktiv);
+      },
+      { rootMargin: '0px 0px -60% 0px', threshold: [0, 1] },
+    );
+    ziele.forEach((z) => io.observe(z));
+  }
+  initBlogToc();
+  document.addEventListener('astro:page-load', initBlogToc);
+</script>
+
 <style is:global>
+  .blog-toc-link[aria-current] {
+    border-color: var(--color-brand-500);
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+  .blog-toc-mobil[open] .blog-toc-pfeil {
+    transform: rotate(180deg);
+  }
+  .blog-toc-mobil summary::-webkit-details-marker {
+    display: none;
+  }
+  .blog-content h2:not(.not-prose *),
+  .blog-content h3:not(.not-prose *) {
+    scroll-margin-top: 6.5rem;
+  }
+
   /* Blog content typography - scoped to the article body only.
      Excludes .not-prose (CTAs, diagrams) which bring their own styling. */
   .blog-content > :not(.not-prose, :where(.not-prose *)) {
@@ -206,9 +303,10 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
     font-weight: 700;
     font-size: 2rem; /* 32px */
     line-height: 1.25;
-    letter-spacing: -0.01em;
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+    margin-top: 3.5rem;
+    margin-bottom: 1.25rem;
+    text-wrap: balance;
     color: var(--color-foreground);
   }
 
@@ -217,7 +315,8 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
     font-weight: 700;
     font-size: 1.5rem; /* 24px */
     line-height: 1.3;
-    margin-top: 2rem;
+    letter-spacing: -0.01em;
+    margin-top: 2.5rem;
     margin-bottom: 0.75rem;
     color: var(--color-foreground);
   }

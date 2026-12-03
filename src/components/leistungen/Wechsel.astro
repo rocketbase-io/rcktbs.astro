@@ -1,0 +1,232 @@
+---
+/**
+ * „Vier Wechsel“ auf /arbeitsweise/: Reiter für Team, Server, Werkzeuge und Entwicklung, dazu ein
+ * Umschalter „So ist es oft / So machen wir es“, der das Bild überblendet und den passenden Text
+ * hervorhebt. Beim ersten Scrollen schaltet die Grafik einmal von „oft“ auf „bei uns“
+ * (lib/szene.ts, data-szene-klick). Beide Texte bleiben immer lesbar, nur die Betonung wechselt.
+ * Die Tafeln tragen die alten Anker (#team, #cloud, #tools, #ki).
+ * Ohne JS: alle vier Tafeln untereinander, jeweils mit dem Bild „bei uns“.
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import '@/styles/reiter.css';
+
+interface Seite {
+  titel: string;
+  text: string;
+  bild: ImageMetadata;
+}
+export interface WechselThema {
+  id: string;
+  icon: string;
+  reiter: string;
+  titel: string;
+  punkte: string[];
+  vorher: Seite;
+  nachher: Seite;
+}
+interface Props {
+  themen: WechselThema[];
+}
+const { themen } = Astro.props;
+---
+
+<div
+  data-reiter
+  data-wechsel
+  data-ansicht="nachher"
+  data-szene
+  data-szene-klick="[data-ansicht-knopf='nachher']"
+  data-szene-pause="1400"
+  class="wx scroll-mt-28"
+>
+  <div class="flex flex-col items-center gap-5">
+    <div data-reiter-liste role="tablist" aria-label="Was wir anders machen" class="grid w-full max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4">
+      {
+        themen.map((t, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`wx-k-${t.id}`}
+            aria-controls={t.id}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-reiter-knopf
+            class="wx-knopf border-border bg-card flex items-center gap-2.5 rounded-2xl border px-3 py-3 text-left transition-all duration-300"
+          >
+            <span class="wx-icon bg-brand-500/10 text-brand-600 dark:text-brand-300 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors">
+              <Icon name={t.icon} size="sm" />
+            </span>
+            <span class="text-foreground text-sm font-semibold">{t.reiter}</span>
+          </button>
+        ))
+      }
+    </div>
+    <div class="wx-schalter border-border bg-background-secondary relative hidden rounded-full border p-1" role="group" aria-label="Ansicht">
+      <span class="wx-schieber bg-card absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full shadow-sm" aria-hidden="true"></span>
+      <button type="button" data-ansicht-knopf="vorher" aria-pressed="false" class="relative z-10 rounded-full px-4 py-2 text-sm font-semibold sm:px-5">So ist es oft</button>
+      <button type="button" data-ansicht-knopf="nachher" aria-pressed="true" class="relative z-10 rounded-full px-4 py-2 text-sm font-semibold sm:px-5">So machen wir es</button>
+    </div>
+  </div>
+
+  <div class="mt-10 space-y-16 lg:mt-14">
+    {
+      themen.map((t) => (
+        <article id={t.id} role="tabpanel" aria-labelledby={`wx-k-${t.id}`} data-reiter-tafel class="grid scroll-mt-28 items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
+          <div class="wx-bilder border-border relative aspect-[3/2] overflow-hidden rounded-3xl border shadow-[0_30px_70px_-30px_oklch(35%_0.08_265/0.45)]">
+            <Picture
+              src={t.vorher.bild}
+              alt={t.vorher.titel}
+              widths={[480, 720, 960]}
+              sizes="(min-width: 1024px) 36rem, 100vw"
+              formats={['avif', 'webp']}
+              class="wx-vorher absolute inset-0 h-full w-full object-cover"
+              loading="lazy"
+            />
+            <Picture
+              src={t.nachher.bild}
+              alt={t.nachher.titel}
+              widths={[480, 720, 960]}
+              sizes="(min-width: 1024px) 36rem, 100vw"
+              formats={['avif', 'webp']}
+              class="wx-nachher absolute inset-0 h-full w-full object-cover"
+              loading="lazy"
+            />
+            <span class="wx-etikett bg-card/95 text-foreground border-border absolute top-3 left-3 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur">
+              <span class="wx-e-vorher">{t.vorher.titel}</span>
+              <span class="wx-e-nachher">{t.nachher.titel}</span>
+            </span>
+          </div>
+          <div>
+            <h3 class="font-display text-foreground text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">{t.titel}</h3>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {t.punkte.map((p) => (
+                <li class="bg-brand-500/10 text-brand-700 dark:text-brand-200 rounded-full px-3 py-1 text-xs font-semibold">{p}</li>
+              ))}
+            </ul>
+            <div class="mt-6 grid gap-3">
+              <div class="wx-text wx-t-nachher border-border rounded-2xl border p-5 transition-all duration-300">
+                <p class="text-brand-600 dark:text-brand-300 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
+                  <Icon name="check-circle" size="xs" />
+                  So machen wir es · {t.nachher.titel}
+                </p>
+                <p class="text-foreground mt-2 text-[0.95rem] leading-7">{t.nachher.text}</p>
+              </div>
+              <div class="wx-text wx-t-vorher border-border rounded-2xl border p-5 transition-all duration-300">
+                <p class="text-foreground-muted flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
+                  <Icon name="x-circle" size="xs" />
+                  So ist es oft · {t.vorher.titel}
+                </p>
+                <p class="text-foreground-secondary mt-2 text-[0.95rem] leading-7">{t.vorher.text}</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</div>
+
+<style is:global>
+  .wx-knopf:hover {
+    border-color: color-mix(in oklch, var(--color-brand-500) 35%, var(--color-border));
+  }
+  .wx-knopf:focus-visible,
+  [data-ansicht-knopf]:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+  .wx-knopf[aria-selected='true'] {
+    border-color: var(--color-brand-500);
+    background: color-mix(in oklch, var(--color-brand-500) 6%, var(--color-card));
+    box-shadow: 0 18px 40px -24px var(--color-brand-500);
+  }
+  .wx-knopf[aria-selected='true'] .wx-icon {
+    background: var(--color-brand-500);
+    color: white;
+  }
+
+  /* Umschalter nur mit JS */
+  .reiter-an .wx-schalter {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .wx-schieber {
+    transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-ansicht='nachher'] .wx-schieber {
+    translate: 100% 0;
+  }
+  [data-ansicht-knopf] {
+    color: var(--color-foreground-muted);
+    transition: color 0.3s;
+  }
+  [data-ansicht-knopf][aria-pressed='true'] {
+    color: var(--color-foreground);
+  }
+
+  /* Bilder überblenden */
+  .wx-vorher,
+  .wx-nachher {
+    transition:
+      opacity 0.7s ease,
+      scale 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.7s ease;
+  }
+  [data-ansicht='nachher'] .wx-vorher {
+    opacity: 0;
+    scale: 1.04;
+  }
+  [data-ansicht='vorher'] .wx-nachher {
+    opacity: 0;
+    scale: 1.04;
+  }
+  [data-ansicht='vorher'] .wx-e-nachher,
+  [data-ansicht='nachher'] .wx-e-vorher {
+    display: none;
+  }
+
+  /* Texte: aktive Seite betont, die andere bleibt lesbar */
+  [data-ansicht='nachher'] .wx-t-nachher,
+  [data-ansicht='vorher'] .wx-t-vorher {
+    border-color: var(--color-brand-400);
+    background: color-mix(in oklch, var(--color-brand-500) 5%, var(--color-card));
+    box-shadow: 0 16px 36px -24px var(--color-brand-500);
+  }
+  .reiter-an[data-ansicht='nachher'] .wx-t-vorher,
+  .reiter-an[data-ansicht='vorher'] .wx-t-nachher {
+    opacity: 0.6;
+  }
+  /* Bei „oft“ steht der Text dazu oben */
+  [data-ansicht='vorher'] .wx-t-vorher {
+    order: -1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wx-vorher,
+    .wx-nachher,
+    .wx-schieber {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { reiterStarten } from '@/lib/reiter';
+  import { szenenStarten } from '@/lib/szene';
+
+  document.querySelectorAll<HTMLElement>('[data-wechsel]:not([data-wechsel-bereit])').forEach((box) => {
+    box.dataset.wechselBereit = '1';
+    const knoepfe = [...box.querySelectorAll<HTMLButtonElement>('[data-ansicht-knopf]')];
+    const setze = (ansicht: string) => {
+      box.dataset.ansicht = ansicht;
+      knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.ansichtKnopf === ansicht)));
+    };
+    knoepfe.forEach((k) => k.addEventListener('click', () => setze(k.dataset.ansichtKnopf!)));
+    // Mit Bewegung startet die Grafik bei „oft“ und schaltet beim Hereinscrollen um (data-szene-klick).
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setze('vorher');
+  });
+  reiterStarten();
+  szenenStarten();
+</script>

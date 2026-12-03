@@ -1,0 +1,54 @@
+---
+/**
+ * Einheitlicher Abschnittskopf der Lösungsseiten: Eyebrow, H2 (zweiter Teil nach `|` in
+ * Markenblau), optional ein Lead. Weitere Inhalte (Knöpfe) über den Standard-Slot.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'div'>, 'id' | 'class'> {
+  eyebrow?: string;
+  titel: string;
+  text?: string;
+  align?: 'left' | 'center';
+  /** Auf dunklem Grund. */
+  invert?: boolean;
+  id?: string;
+  class?: string;
+}
+const { eyebrow, titel, text, align = 'left', invert = false, id, class: className, ...rest } = Astro.props;
+const [a, b] = titel.split('|');
+---
+
+<div class:list={[align === 'center' && 'mx-auto max-w-3xl text-center', className]} {...rest}>
+  {
+    eyebrow && (
+      <p class:list={['text-xs font-semibold tracking-[0.18em] uppercase', invert ? 'text-brand-300' : 'text-brand-600 dark:text-brand-300']}>
+        {eyebrow}
+      </p>
+    )
+  }
+  <h2
+    id={id}
+    class:list={[
+      'font-display mt-3 text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.5rem] lg:leading-[1.1]',
+      invert ? 'text-white' : 'text-foreground',
+    ]}
+  >
+    {a}
+    {b && <span class:list={['block', invert ? 'text-brand-300' : 'text-brand-500']}>{b}</span>}
+  </h2>
+  {
+    text && (
+      <p
+        class:list={[
+          'mt-5 max-w-2xl text-lg leading-8',
+          invert ? 'text-white/70' : 'text-foreground-secondary',
+          align === 'center' && 'mx-auto',
+        ]}
+      >
+        {text}
+      </p>
+    )
+  }
+  <slot />
+</div>

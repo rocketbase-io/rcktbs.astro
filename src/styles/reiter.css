@@ -1,0 +1,26 @@
+/*
+ * Reiter (lib/reiter.ts). Versteckt wird nur unter .reiter-an, also nie ohne JS.
+ */
+.reiter-an [data-reiter-tafel]:not([data-aktiv]) {
+  display: none;
+}
+.reiter-an [data-reiter-tafel][data-aktiv] {
+  animation: reiter-ein 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes reiter-ein {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* Ohne JS sind die Knöpfe nutzlos: dann nur die Tafeln zeigen. */
+[data-reiter]:not(.reiter-an) [data-reiter-liste] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reiter-an [data-reiter-tafel][data-aktiv] {
+    animation: none;
+  }
+}

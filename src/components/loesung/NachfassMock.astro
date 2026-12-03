@@ -1,0 +1,133 @@
+---
+/**
+ * „Nachhaken“ für /angebote/: ein Angebot auf dem Weg zur Zusage, vier Stationen. Der Knopf spult
+ * weiter, beim Hereinscrollen läuft es einmal von selbst durch (bis jemand klickt). Ohne JS und bei
+ * `prefers-reduced-motion` stehen alle Stationen da. Beispiel, keine echten Kundendaten.
+ *
+ * Aussagen nur aus funnelSchlank.ts: online statt PDF, Zusage per Klick, automatische Erinnerung.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+const stationen = [
+  { icon: 'mail', titel: 'Angebot verschickt', text: 'Als Seite in eurem Design, das PDF hängt dran.', status: 'Offen' },
+  { icon: 'clock', titel: 'Keine Antwort', text: 'Niemand muss daran denken: Die Software merkt es.', status: 'Offen' },
+  { icon: 'mail', titel: 'Erinnerung geht raus', text: 'Automatisch, mit Link zum Angebot.', status: 'Erinnert' },
+  { icon: 'check-circle', titel: 'Zugesagt', text: 'Der Kunde sagt auf der Angebotsseite per Klick zu.', status: 'Zugesagt' },
+];
+---
+
+<div class="nf mx-auto w-full max-w-3xl" data-nf data-szene>
+  <div class="bg-card border-border overflow-hidden rounded-2xl border shadow-[0_30px_60px_-30px_rgba(34,43,74,0.35)]">
+    <div class="border-border bg-background-secondary flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
+      <p class="min-w-0 truncate text-sm">
+        <span class="text-foreground font-semibold">Angebot Wartung 2027</span>
+        <span class="text-foreground-muted"> · Beispielkunde</span>
+      </p>
+      <span class="nf-status shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold" data-nf-status data-ton="ok">Zugesagt</span>
+    </div>
+    <div class="relative">
+    <span class="bg-border absolute top-9 bottom-9 left-[2.05rem] w-0.5 sm:left-[2.55rem]" aria-hidden="true"></span>
+    <ol class="relative px-4 py-5 sm:px-6 sm:py-6">
+      {
+        stationen.map((s, i) => (
+          <li class="nf-station relative flex gap-4 py-2.5" data-nf-station={i} data-status={s.status}>
+            <span class="nf-punkt bg-background border-border text-foreground-muted relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2">
+              <Icon name={s.icon} size="sm" />
+            </span>
+            <span class="min-w-0 pt-0.5">
+              <span class="font-display text-foreground block font-bold">{s.titel}</span>
+              <span class="text-foreground-secondary block text-sm leading-6">{s.text}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    </div>
+    <div class="border-border flex items-center justify-between gap-3 border-t px-4 py-3 sm:px-5">
+      <p class="text-foreground-muted text-xs" data-nf-zaehler aria-live="polite">4 von 4</p>
+      <button type="button" class="nf-knopf bg-foreground text-background inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium" data-nf-weiter>
+        <span data-nf-knopftext>Noch einmal</span>
+        <Icon name="arrow-right" size="sm" />
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .nf-station {
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nf[data-js] .nf-station[data-aus] {
+    opacity: 0.28;
+    translate: 0 4px;
+  }
+  .nf-station:not([data-aus]) .nf-punkt {
+    border-color: var(--color-brand-500);
+    color: var(--color-brand-600);
+  }
+  .nf-station:last-child:not([data-aus]) .nf-punkt {
+    background: oklch(62% 0.15 150);
+    border-color: oklch(62% 0.15 150);
+    color: white;
+  }
+  .nf-status[data-ton='offen'] {
+    background: color-mix(in oklch, var(--color-foreground) 8%, transparent);
+    color: var(--color-foreground-secondary);
+  }
+  .nf-status[data-ton='erinnert'] {
+    background: color-mix(in oklch, var(--color-brand-500) 14%, transparent);
+    color: var(--color-brand-600);
+  }
+  .nf-status[data-ton='ok'] {
+    background: color-mix(in oklch, oklch(62% 0.15 150) 16%, transparent);
+    color: oklch(45% 0.13 150);
+  }
+  :global(.dark) .nf-status[data-ton='ok'] {
+    color: oklch(80% 0.13 150);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-station {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-nf]').forEach((root) => {
+    if (root.dataset.js) return;
+    root.dataset.js = '1';
+    const stationen = [...root.querySelectorAll<HTMLElement>('[data-nf-station]')];
+    const status = root.querySelector<HTMLElement>('[data-nf-status]')!;
+    const zaehler = root.querySelector<HTMLElement>('[data-nf-zaehler]')!;
+    const knopf = root.querySelector<HTMLButtonElement>('[data-nf-weiter]')!;
+    const knopftext = root.querySelector<HTMLElement>('[data-nf-knopftext]')!;
+    const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stufe = ruhig ? stationen.length - 1 : 0;
+    let timer = 0;
+
+    const zeigen = () => {
+      stationen.forEach((s, i) => s.toggleAttribute('data-aus', i > stufe));
+      const st = stationen[stufe].dataset.status ?? '';
+      status.textContent = st;
+      status.dataset.ton = st === 'Zugesagt' ? 'ok' : st === 'Erinnert' ? 'erinnert' : 'offen';
+      zaehler.textContent = `${stufe + 1} von ${stationen.length}`;
+      knopftext.textContent = stufe === stationen.length - 1 ? 'Noch einmal' : 'Weiter';
+    };
+    zeigen();
+
+    knopf.addEventListener('click', () => {
+      window.clearInterval(timer);
+      stufe = stufe === stationen.length - 1 ? 0 : stufe + 1;
+      zeigen();
+    });
+    if (!ruhig) {
+      root.addEventListener('szene:an', () => {
+        timer = window.setInterval(() => {
+          if (stufe >= stationen.length - 1) return window.clearInterval(timer);
+          stufe += 1;
+          zeigen();
+        }, 1300);
+      });
+    }
+  });
+</script>

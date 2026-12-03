@@ -1,0 +1,79 @@
+---
+/**
+ * Hero-Bild auf /leistungen/: drei echte Oberflächen (Demo-Daten) als Fächer, jede mit Etikett
+ * und Sprung zur passenden Tafel im Wegweiser (#angebote, #einsatz, #zahlen). Hover hebt die
+ * Karte nach vorn. Mobil derselbe Fächer, nur kleiner.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+interface Karte {
+  bild: ImageMetadata;
+  alt: string;
+  etikett: string;
+  icon: string;
+  href: string;
+}
+interface Props {
+  karten: [Karte, Karte, Karte];
+}
+const { karten } = Astro.props;
+const lagen = [
+  'right-0 top-0 w-[74%] rotate-[2.5deg]',
+  'left-0 top-[24%] w-[70%] -rotate-[2deg]',
+  'right-[8%] bottom-0 w-[66%] rotate-[0.5deg]',
+];
+---
+
+<div class="hs relative mx-auto aspect-[6/5] w-full max-w-xl" aria-label="Beispiele aus unseren Lösungen" role="group">
+  <div class="bg-brand-400/20 pointer-events-none absolute inset-[10%] -z-0 rounded-full blur-3xl" aria-hidden="true"></div>
+  {
+    karten.map((k, i) => (
+      <a
+        href={k.href}
+        class:list={['hs-karte group absolute block', lagen[i]]}
+        style={`--hs-z: ${i + 1};`}
+      >
+        <Image
+          src={k.bild}
+          alt={k.alt}
+          widths={[480, 720, 960]}
+          sizes="(min-width: 1024px) 26rem, 70vw"
+          class="border-border w-full rounded-xl border shadow-[0_24px_50px_-20px_oklch(30%_0.06_265/0.45)] transition-shadow duration-300 group-hover:shadow-[0_34px_70px_-20px_oklch(30%_0.08_265/0.55)] sm:rounded-2xl"
+          loading="eager"
+        />
+        <span class:list={['bg-card/95 text-foreground border-border absolute inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shadow-md backdrop-blur sm:px-3 sm:text-xs', i === 0 ? 'left-3 -top-3' : i === 1 ? '-left-1 -top-3 sm:left-3' : 'right-3 -bottom-3']}>
+          <Icon name={k.icon} size="xs" class="text-brand-500" />
+          {k.etikett}
+          <Icon name="arrow-right" size="xs" class="text-foreground-muted group-hover:text-brand-500 transition-all group-hover:translate-x-0.5" />
+        </span>
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .hs-karte {
+    z-index: var(--hs-z);
+    transition:
+      translate 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      rotate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hs-karte:hover,
+  .hs-karte:focus-visible {
+    z-index: 10;
+    translate: 0 -6px;
+    rotate: 0deg;
+  }
+  .hs-karte:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 4px;
+    border-radius: 1rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hs-karte {
+      transition: none;
+    }
+  }
+</style>

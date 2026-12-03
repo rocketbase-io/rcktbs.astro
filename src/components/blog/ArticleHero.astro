@@ -45,7 +45,7 @@ const authorEntry = authorSlug ? await getEntry('authors', authorSlug) : undefin
 const authorAvatar = authorEntry?.data.avatar;
 ---
 
-<header class="border-border bg-background-secondary relative overflow-hidden border-b pt-[var(--space-page-top)] pb-[var(--space-section)]">
+<header class="border-border bg-background-secondary relative overflow-hidden border-b pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24">
   <PolygonLuminary />
 
   <div class:list={[
@@ -53,8 +53,8 @@ const authorAvatar = authorEntry?.data.avatar;
     image ? 'max-w-6xl' : 'max-w-4xl',
   ]}>
     <div class:list={[
-      'grid gap-10',
-      image ? 'md:min-h-[26rem] md:grid-cols-[1.05fr_0.95fr] md:items-center md:gap-12' : '',
+      'grid gap-12',
+      image ? 'md:grid-cols-[1.1fr_0.9fr] md:items-center lg:gap-16' : '',
     ]}>
       <div class="flex flex-col">
         <!-- Tags -->
@@ -76,12 +76,12 @@ const authorAvatar = authorEntry?.data.avatar;
 
         <!-- Title - stable size regardless of image presence;
              balanced wrapping + German hyphenation for clean breaks on narrow columns. -->
-        <h1 class="font-display text-4xl font-bold tracking-tight text-foreground mb-6 lg:text-5xl text-balance hyphens-auto [-webkit-hyphens:auto]" lang="de">
+        <h1 class="font-display text-[2.1rem] leading-[1.1] font-bold tracking-tight text-foreground mb-6 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08] text-balance hyphens-auto [-webkit-hyphens:auto]" lang="de">
           {title}
         </h1>
 
         <!-- Description - stable max-width -->
-        <p class="text-lg text-foreground-muted leading-8 mb-8 text-pretty hyphens-auto" lang="de">
+        <p class="text-lg text-foreground-secondary leading-8 mb-10 max-w-2xl text-pretty hyphens-auto" lang="de">
           {description}
         </p>
 
@@ -144,13 +144,13 @@ const authorAvatar = authorEntry?.data.avatar;
       {image && (
         <div class="relative">
           <div class="bg-brand-300/20 absolute -inset-6 -z-10 rounded-[3rem] blur-3xl" aria-hidden="true"></div>
-          <div class="group relative overflow-hidden rounded-[2rem] border border-border shadow-[0_30px_70px_rgba(34,43,74,0.16)] rotate-[2.5deg] transition-transform duration-500 will-change-transform [backface-visibility:hidden] hover:rotate-0 hover:-translate-y-1">
+          <div class="group relative overflow-hidden rounded-3xl border border-border shadow-[0_30px_70px_-20px_rgba(34,43,74,0.3)]">
             <Image
               src={image}
               alt={imageAlt || title}
               widths={[480, 720, 960, 1280]}
               sizes="(max-width: 768px) 100vw, 50vw"
-              class="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              class="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:group-hover:scale-100"
               loading="eager"
             />
           </div>

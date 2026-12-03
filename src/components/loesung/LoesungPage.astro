@@ -1,0 +1,995 @@
+---
+/**
+ * Gerüst der indexierten Lösungsseiten (/angebote/, /einsatzplanung/, /zahlen/,
+ * /standardsoftware-abloesung/, /software-check/). Entstanden aus den `modus="seite"`-Pfaden von
+ * funnel-schlank/SchlankPage.astro; die Anzeigen-Landings unter /f/ rendern weiter dort und sind
+ * von hier aus nicht berührt.
+ *
+ * Abschnitte
+ *   Hero       Plakette, H1, kurzer Lead, Haupt-Knopf und Nebenlink, Vertrauenszeile, rechts das
+ *              Produktbild (Slot `hero`, mit `heroUrl` im Browser-Rahmen), darunter vier Fakten
+ *   Video      optional (Slot `video`)
+ *   Logos      „Aus Projekten mit“
+ *   Sprung     mitlaufende Ankerleiste unter der Navigation
+ *   So geht's  Reiter mit wechselnder Grafik (#beweis), Slots `tab-0` bis `tab-3`, Texte aus
+ *              `inhalt.tabs` (src/data/loesungen.ts)
+ *   nachSo     optional ganze Abschnitte (Software-Check: Pakete, Fragen, Stack)
+ *   Heute      Umschalter „Heute / Mit eurer Software“ (#heute), Grafiken aus Slot `heute` und
+ *              `danach`, Zeilen aus tor.vergleich, darunter die Zahl (tor.schmerz)
+ *   Ablauf     Zeitleiste, die sich beim Scrollen füllt (#ablauf)
+ *   Zitat      optional
+ *   Fragen     zweispaltig, Kopf mitlaufend (#fragen)
+ *   Kontakt    dunkles Band mit Marten und Terminbuchung, oder (kontakt="quiz") das Formular
+ *              des Software-Checks, funktional wie in SchlankPage (#kontakt, #quiz)
+ *
+ * Ohne JS: alle Reiter untereinander, Vergleich als Liste, Zeitleiste gefüllt. Die Klasse `lp-js`
+ * auf <html> setzt ein Inline-Skript vor dem ersten Abschnitt, also ohne Flackern.
+ */
+import Button from '@/components/ui/form/Button/Button.astro';
+import BlogQuerverweis from '@/components/blog/BlogQuerverweis.astro';
+import Blueprint from '@/components/hero-backgrounds/Blueprint.astro';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import { ClientLogoStrip } from '@/components/ui/marketing/ClientLogoStrip';
+import FunnelQuiz from '@/components/funnel/FunnelQuiz';
+import { getImage, Picture } from 'astro:assets';
+import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
+import '@/styles/szene.css';
+import { contactLinks } from '@/data/rocketbase';
+import type { SchlankTor } from '@/data/funnelSchlank';
+import type { LoesungInhalt } from '@/data/loesungen';
+import type { TuerId } from '@/data/tueren';
+import BrowserRahmen from './BrowserRahmen.astro';
+import LoesungKopf from './LoesungKopf.astro';
+
+interface Props {
+  tor: SchlankTor;
+  inhalt: LoesungInhalt;
+  /** Eigene H1, wenn sie vom Anzeigen-Hook abweichen soll. */
+  headline?: string;
+  /** Alle Fragen, dieselben wie im FAQ-Schema der Seite. */
+  faqs: { q: string; a: string }[];
+  blogTuer: TuerId;
+  zitat?: { quote: string; author: string; position: string };
+  /** Kontakt am Ende: Terminbuchung (Standard) oder Formular mit Rückruf (Software-Check). */
+  kontakt?: 'termin' | 'quiz';
+  /** Adresse in der Fensterleiste; ohne Wert steht das Hero-Bild ohne Rahmen. */
+  heroUrl?: string;
+  /** Weitere Anker in der Sprungleiste, nach „So funktioniert es“. */
+  sprungExtra?: { id: string; text: string }[];
+}
+const { tor, inhalt, headline = tor.headline, faqs, blogTuer, zitat, kontakt = 'termin', heroUrl, sprungExtra = [] } = Astro.props;
+const [h1a, h1b] = headline.split('|');
+const mitQuiz = kontakt === 'quiz';
+/** Tor ohne Fragen (Software-Check): Das „Quiz“ ist nur das Formular. */
+const nurFormular = mitQuiz && tor.fragen.length === 0;
+const [erster, ...danachSchritte] = tor.schlussSchritte ?? tor.ablauf;
+const gespraech = tor.telefonat ? `${tor.telefonat} am Telefon, ohne Vorbereitung.` : '30 Minuten, online, kostenlos.';
+const rolle = 'Softwarearchitekt, über 15 Jahre Erfahrung';
+
+// Haupt-Knopf: Seiten buchen direkt (neuer Tab), der Software-Check führt zum Formular.
+const cta = mitQuiz
+  ? { text: tor.telefonat ? 'Kostenlosen Rückruf anfordern' : 'Kostenloses Erstgespräch anfragen', href: '#quiz', extern: false }
+  : { text: 'Erstgespräch buchen', href: contactLinks.cal, extern: true };
+
+const tabSlots = ['tab-0', 'tab-1', 'tab-2', 'tab-3'] as const;
+const tabs = inhalt.tabs.slice(0, 4).map((t, i) => ({ ...t, slot: tabSlots[i] }));
+const mitHeute = Astro.slots.has('heute');
+const mitDanach = Astro.slots.has('danach');
+const mitVergleich = !tor.ohneVergleich;
+
+const sprung = [
+  { id: 'beweis', text: 'So funktioniert es' },
+  ...sprungExtra,
+  ...(mitVergleich ? [{ id: 'heute', text: 'Vorher, nachher' }] : []),
+  { id: 'ablauf', text: 'Ablauf' },
+  { id: 'fragen', text: 'Fragen' },
+  { id: 'kontakt', text: mitQuiz ? 'Rückruf' : 'Erstgespräch' },
+];
+
+// Formular des Software-Checks: dieselben Props wie in SchlankPage, damit Leads gleich ankommen.
+const martenBild = await getImage({ src: founderPortrait, width: 112, format: 'webp' });
+const telFrei = !!tor.telefonFreiwillig;
+const quizProps = {
+  kontaktPerson: { bild: martenBild.src, name: 'Marten Prieß', rolle },
+  phoneOptional: telFrei,
+  funnel: tor.funnel,
+  questions: tor.fragen,
+  rechnung: tor.rechnung,
+  einordnung: tor.einordnung,
+  leadEvent: tor.leadEvent,
+  contact: { heading: telFrei ? 'Wie erreicht Marten euch?' : 'Wohin darf Marten zurückrufen?', text: '' },
+  success: {
+    heading: 'Danke, das ist angekommen.',
+    text: telFrei
+      ? 'Marten meldet sich werktags: mit Nummer per Anruf, sonst per E-Mail mit Terminvorschlägen.'
+      : 'Marten ruft euch werktags an.',
+  },
+  submitLabel: telFrei ? 'Gespräch anfragen' : 'Rückruf anfordern',
+  phoneHint: telFrei
+    ? 'Für den Rückruf. Ohne Nummer schreibt Marten euch eine E-Mail.'
+    : `Rückruf werktags, ${tor.telefonat ?? '30 Minuten'}, kostenlos. Erreicht Marten euch nicht, schreibt er euch.`,
+  privacyUrl: '/datenschutz/',
+};
+---
+
+{/* Vor dem ersten Abschnitt: Reiter, Umschalter und Zeitleiste kennen dann sofort ihren JS-Zustand. */}
+<script is:inline>document.documentElement.classList.add('lp-js');</script>
+
+<section class="lp-hero relative flex flex-col overflow-x-clip lg:min-h-[calc(100svh-4rem)]" data-lp-hero>
+  <Blueprint />
+  <div
+    class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_60%_55%_at_25%_45%,var(--color-background)_0%,transparent_75%)] opacity-85"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="container relative z-10 flex max-w-6xl flex-1 flex-col pt-28 pb-12 sm:pt-32 lg:pt-28 lg:pb-10">
+    <div class="grid flex-1 items-center gap-x-14 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div>
+        <p
+          class="border-brand-300/60 bg-card/70 text-brand-700 dark:border-brand-700 dark:text-brand-200 inline-flex max-w-full items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-[0.14em] uppercase shadow-sm backdrop-blur-sm"
+        >
+          <span class="bg-brand-500 relative flex h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true">
+            <span class="lp-puls bg-brand-500 absolute inset-0 rounded-full"></span>
+          </span>
+          {inhalt.eyebrow}
+        </p>
+        <h1
+          lang="de"
+          class="font-display text-foreground mt-6 text-[2.25rem] leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.05] lg:text-[2.7rem] lg:leading-[1.06] xl:text-[3.1rem]"
+        >
+          {h1a}
+          {h1b && <span class="text-brand-500 block">{h1b}</span>}
+        </h1>
+        <p class="text-foreground-secondary mt-6 max-w-xl text-lg leading-8 sm:text-xl sm:leading-9">{inhalt.lead}</p>
+        <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button size="lg" href={cta.href} target={cta.extern ? '_blank' : undefined} class="max-sm:w-full">
+            {cta.text}
+            <Icon name={cta.extern ? 'arrow-up-right' : 'arrow-right'} size="sm" />
+          </Button>
+          <Button variant="link" href="#beweis">
+            So funktioniert es
+            <Icon name="arrow-right" size="sm" />
+          </Button>
+        </div>
+        <div class="mt-8 flex items-center gap-3">
+          <Picture
+            src={founderPortrait}
+            alt=""
+            widths={[88, 176]}
+            sizes="2.75rem"
+            formats={['avif', 'webp']}
+            class="ring-background h-11 w-11 rounded-full object-cover object-[center_22%] shadow-sm ring-2"
+            pictureAttributes={{ class: 'shrink-0' }}
+            loading="eager"
+          />
+          <p class="text-foreground-muted text-sm leading-5">
+            <span class="text-foreground font-semibold">{mitQuiz ? 'Marten Prieß ruft euch selbst an.' : 'Marten Prieß spricht selbst mit euch.'}</span>
+            <br />
+            {gespraech}
+          </p>
+        </div>
+      </div>
+      <div class="relative min-w-0" data-szene>
+        <div class="lp-schein pointer-events-none absolute -inset-10 -z-10 rounded-[3rem]" aria-hidden="true"></div>
+        {
+          heroUrl ? (
+            <BrowserRahmen url={heroUrl}>
+              <slot name="hero" />
+            </BrowserRahmen>
+          ) : (
+            <slot name="hero" />
+          )
+        }
+      </div>
+    </div>
+
+    <ul class="border-border bg-border mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border shadow-[0_12px_32px_-18px_rgba(34,43,74,0.25)] lg:mt-14 lg:grid-cols-4">
+      {
+        tor.fakten.map((f) => (
+          <li class="bg-background/95 flex items-center gap-3 px-4 py-4 sm:px-5 sm:py-5">
+            <span class="bg-brand-500/10 text-brand-600 dark:text-brand-300 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+              <Icon name="check" size="sm" />
+            </span>
+            <span class="text-foreground text-[0.8125rem] leading-5 font-semibold sm:text-sm">{f}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+
+
+<nav aria-label="Auf dieser Seite" class="lp-sprung border-border bg-background/85 sticky top-16 z-40 border-y backdrop-blur-md" data-lp-leiste>
+  <div class="container flex max-w-6xl items-center gap-4">
+    <ul class="lp-ohne-leiste relative -mx-2 flex min-w-0 flex-1 gap-1 overflow-x-auto px-2 py-3">
+      {
+        sprung.map((s) => (
+          <li>
+            <a
+              href={`#${s.id}`}
+              data-lp-sprung={s.id}
+              class="text-foreground-secondary hover:text-foreground hover:bg-secondary inline-flex h-10 items-center rounded-full px-4 text-[0.9rem] font-medium whitespace-nowrap transition-colors"
+            >
+              {s.text}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a
+      href={cta.href}
+      target={cta.extern ? '_blank' : undefined}
+      rel={cta.extern ? 'noopener' : undefined}
+      class="lp-leiste-cta bg-foreground text-background hidden h-11 shrink-0 items-center gap-2.5 rounded-full py-1 pr-4 pl-1 text-sm font-semibold md:inline-flex"
+      data-lp-leiste-cta
+    >
+      <Picture
+        src={founderPortrait}
+        alt=""
+        widths={[72, 144]}
+        sizes="2.25rem"
+        formats={['avif', 'webp']}
+        class="h-9 w-9 rounded-full object-cover object-[center_22%]"
+        pictureAttributes={{ class: 'shrink-0' }}
+        loading="lazy"
+      />
+      {mitQuiz ? 'Rückruf anfordern' : 'Gespräch anfragen'}
+      <Icon name={cta.extern ? 'arrow-up-right' : 'arrow-right'} size="sm" />
+    </a>
+  </div>
+</nav>
+
+{/* Video (Software-Check) erst hinter der Leiste: Die Leiste sitzt so auf jeder Seite unten im ersten Bildschirm. */}
+<slot name="video" />
+
+<ClientLogoStrip heading="Aus Projekten mit" logos={tor.logos} variant="light" uniform class="border-t-0 py-10 lg:py-12" />
+
+<section id="beweis" class="scroll-mt-32 overflow-x-clip py-20 sm:py-28 lg:py-36">
+  <div class="container max-w-6xl">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end lg:gap-16" data-reveal>
+      <LoesungKopf eyebrow="So funktioniert es" titel={inhalt.soTitel} />
+      <p class="text-foreground-secondary text-lg leading-8 lg:pb-1">{inhalt.soText}</p>
+    </div>
+
+    <div class="mt-12 lg:mt-16" data-lp-tabs>
+      <div
+        role="tablist"
+        aria-label="Stationen"
+        class="lp-tabliste lp-ohne-leiste relative bg-background-secondary border-border -mx-1 max-w-full gap-1 overflow-x-auto rounded-2xl border p-1.5 sm:mx-0"
+        data-lp-tablist
+      >
+        {
+          tabs.map((t, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`lp-tab-${i}`}
+              aria-controls={`lp-panel-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              class="lp-tab text-foreground-secondary hover:text-foreground flex h-11 shrink-0 items-center gap-2.5 rounded-xl px-4 text-sm font-semibold whitespace-nowrap transition-colors sm:px-5"
+              data-lp-tab={i}
+            >
+              <span class="lp-tab-nr flex h-6 w-6 items-center justify-center rounded-full text-xs">{i + 1}</span>
+              {t.label}
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        tabs.map((t, i) => (
+          <div
+            role="tabpanel"
+            id={`lp-panel-${i}`}
+            aria-labelledby={`lp-tab-${i}`}
+            class="lp-panel"
+            data-lp-panel={i}
+            data-aktiv={i === 0 ? '' : undefined}
+          >
+            <div class="mt-10 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-end lg:gap-16">
+              <h3 class="font-display text-foreground text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">
+                <span class="lp-nur-ohne-js text-brand-500 mr-2">{i + 1}</span>
+                {t.titel}
+              </h3>
+              <p class="text-foreground-secondary text-base leading-7 sm:text-lg sm:leading-8">{t.text}</p>
+            </div>
+            <div class="szene-auf mt-8 min-w-0 lg:mt-10" data-szene>
+              {t.slot === 'tab-0' && <slot name="tab-0" />}
+              {t.slot === 'tab-1' && <slot name="tab-1" />}
+              {t.slot === 'tab-2' && <slot name="tab-2" />}
+              {t.slot === 'tab-3' && <slot name="tab-3" />}
+            </div>
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <p class="text-foreground-muted text-sm">{t.hinweis}</p>
+              {i < tabs.length - 1 && (
+                <button
+                  type="button"
+                  class="lp-weiter text-brand-600 dark:text-brand-300 inline-flex items-center gap-1.5 text-sm font-semibold"
+                  data-lp-weiter={i + 1}
+                >
+                  Weiter: {tabs[i + 1].label}
+                  <Icon name="arrow-right" size="sm" />
+                </button>
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<slot name="nachSo" />
+
+{
+  mitVergleich && (
+    <section id="heute" class="lp-heute flaeche-ton border-y scroll-mt-32 overflow-x-clip py-20 sm:py-28 lg:py-36">
+      <div class="container max-w-6xl">
+        <div
+          class="lp-vergleich"
+          data-lp-vergleich
+          data-stand="heute"
+          data-szene
+          data-szene-klick="[data-lp-stand='danach']"
+          data-szene-pause="1600"
+        >
+          <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between" data-reveal>
+            <LoesungKopf eyebrow="Vorher, nachher" titel={tor.vergleichTitel} />
+            <div
+              class="lp-schalter bg-background-secondary border-border relative inline-grid w-full shrink-0 grid-cols-2 rounded-full border p-1 sm:w-auto"
+              role="group"
+              aria-label="Ansicht wählen"
+            >
+              <span class="lp-schalter-knopf bg-card absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full shadow-sm" aria-hidden="true" />
+              <button type="button" class="lp-stand relative z-10 h-11 rounded-full px-5 text-sm font-semibold whitespace-nowrap" data-lp-stand="heute" aria-pressed="true">
+                Heute
+              </button>
+              <button type="button" class="lp-stand relative z-10 h-11 rounded-full px-5 text-sm font-semibold whitespace-nowrap" data-lp-stand="danach" aria-pressed="false">
+                Mit eurer Software
+              </button>
+            </div>
+          </div>
+
+          <div class:list={['mt-12 grid gap-10 lg:mt-16', mitHeute && 'lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16']}>
+            {mitHeute && (
+              <div class="lp-buehne min-w-0">
+                <div class="lp-ebene lp-ebene-heute min-w-0">
+                  <slot name="heute" />
+                </div>
+                {mitDanach && (
+                  <div class="lp-ebene lp-ebene-danach min-w-0">
+                    <slot name="danach" />
+                  </div>
+                )}
+              </div>
+            )}
+            <ul class:list={['grid gap-3', !mitHeute && 'sm:grid-cols-2 sm:gap-4']}>
+              {tor.vergleich.map(([heute, danach], i) => (
+                <li class="lp-zeile bg-card border-border rounded-2xl border px-5 py-4" style={`--i: ${i}`}>
+                  <div class="lp-zeile-stapel">
+                    <p class="lp-zeile-heute text-foreground-muted flex gap-3 text-[0.95rem] leading-6">
+                      <span class="bg-foreground/[0.06] mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full">
+                        <Icon name="x" size="xs" />
+                      </span>
+                      <span class="lp-nur-ohne-js-strich">{heute}</span>
+                    </p>
+                    <p class="lp-zeile-danach text-foreground flex gap-3 text-[0.95rem] leading-6 font-semibold">
+                      <span class="bg-brand-500 mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white">
+                        <Icon name="check" size="xs" />
+                      </span>
+                      {danach}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {tor.schmerz && (
+            <div class="lp-schmerz relative mt-10 overflow-hidden rounded-3xl p-7 text-white sm:p-9 lg:mt-14" data-reveal>
+              <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+                <p class="font-display max-w-2xl text-lg leading-7 font-bold text-balance sm:text-xl sm:leading-8">{tor.schmerz.text}</p>
+                <p class="shrink-0 sm:text-right">
+                  <span class="font-display block text-5xl font-bold tracking-tight">{tor.schmerz.zahl}</span>
+                  <span class="text-sm text-white/65">{tor.schmerz.einheit}</span>
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<section id="ablauf" class="lp-ablauf scroll-mt-32 py-20 sm:py-28 lg:py-36">
+  <div class="container grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
+    <div class="lg:sticky lg:top-36 lg:self-start">
+      <LoesungKopf eyebrow="Ablauf" titel={tor.ablaufTitel} text={mitQuiz ? 'Fester Preis, bevor wir anfangen. Ob ein Check folgt, entscheidet ihr nach dem Anruf.' : 'Fester Preis, bevor wir anfangen. Für euch 2 bis 3 Stunden pro Woche.'}>
+        <div class="mt-8">
+          <Button size="lg" href={cta.href} target={cta.extern ? '_blank' : undefined}>
+            {cta.text}
+            <Icon name={cta.extern ? 'arrow-up-right' : 'arrow-right'} size="sm" />
+          </Button>
+        </div>
+      </LoesungKopf>
+    </div>
+    <div class="relative">
+    <span class="bg-border absolute top-3 bottom-3 left-5 w-0.5 -translate-x-1/2" aria-hidden="true"></span>
+    <span class="lp-zeit-fuellung bg-brand-500 absolute top-3 bottom-3 left-5 w-0.5 -translate-x-1/2 origin-top" aria-hidden="true"></span>
+    <ol class="lp-zeit relative" data-lp-zeit>
+      {
+        tor.ablauf.map((s, i) => (
+          <li class="lp-zeit-schritt relative flex gap-6 pb-12 last:pb-0" data-lp-schritt>
+            <span class="lp-zeit-punkt font-display relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold">
+              {i + 1}
+            </span>
+            <div class="bg-card border-border min-w-0 flex-1 rounded-2xl border p-6 sm:p-7">
+              <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">{s.wann}</p>
+              <p class="font-display text-foreground mt-2 text-xl font-bold">{s.titel}</p>
+              <p class="text-foreground-secondary mt-2 text-[0.95rem] leading-7">{s.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    </div>
+  </div>
+</section>
+
+{
+  zitat && (
+    <section class="border-border border-t py-20 sm:py-28 lg:py-32">
+      <figure class="container max-w-4xl text-center" data-reveal>
+        <svg viewBox="0 0 48 36" class="text-brand-500/25 mx-auto h-9 w-12" fill="currentColor" aria-hidden="true">
+          <path d="M0 36V22C0 9.6 6.4 2.3 19.2 0l2 4.6C14 6.6 10.4 10.8 10 17h9v19H0zm27 0V22C27 9.6 33.4 2.3 46.2 0l1.8 4.6C41 6.6 37.4 10.8 37 17h9v19H27z" />
+        </svg>
+        <blockquote class="font-display text-foreground mt-6 text-2xl leading-9 font-semibold text-balance sm:text-3xl sm:leading-[1.35]">
+          {zitat.quote}
+        </blockquote>
+        <figcaption class="text-foreground-muted mt-6 text-sm">
+          <span class="text-foreground font-semibold">{zitat.author}</span>, {zitat.position}
+        </figcaption>
+      </figure>
+    </section>
+  )
+}
+
+<section id="fragen" class="flaeche-ton scroll-mt-32 border-y py-20 sm:py-28 lg:py-36">
+  <div class="container grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+    <div class="lg:sticky lg:top-36 lg:self-start">
+      <LoesungKopf eyebrow="Bevor ihr fragt" titel="Häufige Fragen" />
+      <p class="text-foreground-secondary mt-5 max-w-sm text-lg leading-8">
+        Was nicht dabei ist, klärt ihr direkt mit Marten.
+      </p>
+      <a
+        href={cta.href}
+        target={cta.extern ? '_blank' : undefined}
+        rel={cta.extern ? 'noopener' : undefined}
+        class="text-brand-600 dark:text-brand-300 mt-4 inline-flex items-center gap-1.5 font-semibold"
+      >
+        {mitQuiz ? 'Rückruf anfordern' : 'Erstgespräch buchen'}
+        <Icon name={cta.extern ? 'arrow-up-right' : 'arrow-right'} size="sm" />
+      </a>
+    </div>
+    <div class="space-y-3">
+      {
+        faqs.map((f) => (
+          <details class="lp-faq group bg-card border-border rounded-2xl border px-5 transition-colors sm:px-6">
+            <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+              <span class="text-foreground font-semibold">{f.q}</span>
+              <span class="border-border flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-transform duration-200 group-open:rotate-45">
+                <Icon name="plus" size="sm" class="text-foreground-muted" />
+              </span>
+            </summary>
+            <p class="text-foreground-secondary pb-5 text-[0.95rem] leading-7">{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+{!mitQuiz && <BlogQuerverweis tuer={blogTuer} />}
+
+{
+  mitQuiz ? (
+    <section id="kontakt" class="scroll-mt-32 py-20 sm:py-28 lg:py-36">
+      <div class="container max-w-6xl">
+        <div class="lp-band relative grid items-start gap-10 overflow-hidden rounded-[2rem] p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:p-14">
+          <div class="relative text-white">
+            <p class="text-brand-300 text-xs font-semibold tracking-[0.18em] uppercase">Nächster Schritt</p>
+            <h2 class="font-display mt-3 text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-4xl">{tor.schlussTitel}</h2>
+            {nurFormular ? (
+              <div class="relative mt-8">
+                <span class="absolute top-9 bottom-5 left-4 -translate-x-1/2 border-l-2 border-dashed border-white/20" aria-hidden="true" />
+                <div class="relative flex gap-4">
+                  <span class="bg-brand-500 font-display flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ring-4 ring-white/10">
+                    1
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-brand-300 text-xs leading-5 font-semibold tracking-[0.12em] uppercase">{erster.wann}</p>
+                    <p class="font-display mt-0.5 text-xl leading-7 font-bold">{erster.titel}</p>
+                    <p class="mt-1 text-[0.95rem] leading-6 text-white/70">{erster.text}</p>
+                  </div>
+                </div>
+                <p class="relative mt-6 pl-12 text-xs font-semibold tracking-[0.12em] text-white/50 uppercase">{tor.schlussText}</p>
+                <ol class="relative mt-3 grid gap-3">
+                  {danachSchritte.map((s, i) => (
+                    <li class="flex items-center gap-4">
+                      <span class="font-display text-brand-200 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-white/20 bg-[oklch(20%_0.035_265)] text-sm font-bold">
+                        {i + 2}
+                      </span>
+                      <p class="text-[0.95rem] leading-5">
+                        <span class="block font-semibold text-balance">{s.titel}</span>
+                        <span class="text-sm text-white/55">{s.wann} · {s.text}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : (
+              <p class="mt-4 text-lg leading-8 text-white/70">
+                Ein paar kurze Fragen, dann ruft Marten euch werktags an. {tor.schlussText}
+              </p>
+            )}
+            <div class:list={['mt-10 items-center gap-4 border-t border-white/10 pt-6', nurFormular ? 'hidden' : 'flex']}>
+              <Picture
+                src={founderPortrait}
+                alt="Marten Prieß"
+                widths={[72, 144]}
+                sizes="4rem"
+                formats={['avif', 'webp']}
+                class="h-16 w-16 rounded-full object-cover object-[center_22%] ring-2 ring-white/15"
+                pictureAttributes={{ class: 'shrink-0' }}
+                loading="lazy"
+              />
+              <p class="text-sm leading-6">
+                <span class="block font-semibold">Marten Prieß</span>
+                <span class="text-white/60">Gründer von RocketBase. {rolle}.</span>
+              </p>
+            </div>
+          </div>
+          <div id="quiz" class="bg-background relative scroll-mt-32 rounded-2xl p-1 sm:p-2" data-quiz>
+            <FunnelQuiz client:idle {...quizProps} compact markRequired />
+          </div>
+        </div>
+      </div>
+    </section>
+  ) : (
+    <section id="kontakt" class="scroll-mt-32 py-20 sm:py-28 lg:py-36">
+      <div class="container max-w-6xl">
+        <div class="lp-band relative grid items-center gap-10 overflow-hidden rounded-[2rem] p-8 sm:p-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16 lg:p-16">
+          <div class="relative text-white">
+            <p class="text-brand-300 text-xs font-semibold tracking-[0.18em] uppercase">Nächster Schritt</p>
+            <h2 class="font-display mt-3 text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.5rem]">{tor.schlussTitel}</h2>
+            <p class="mt-5 max-w-xl text-lg leading-8 text-white/70">{tor.schlussText}</p>
+            <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <a
+                href={contactLinks.cal}
+                target="_blank"
+                rel="noopener"
+                class="inline-flex h-12 items-center gap-2 rounded-md bg-white px-5 text-base font-semibold text-[oklch(20%_0.035_265)] transition-transform hover:-translate-y-0.5 active:scale-[0.98] max-sm:w-full max-sm:justify-center"
+              >
+                Erstgespräch buchen
+                <Icon name="arrow-up-right" size="sm" />
+              </a>
+              <p class="text-sm leading-6 text-white/60">
+                30 Minuten, online, kostenlos. Oder per Mail an{' '}
+                <a href={`mailto:${contactLinks.email}`} class="font-semibold text-white underline-offset-4 hover:underline">
+                  {contactLinks.email}
+                </a>
+              </p>
+            </div>
+          </div>
+          <figure class="relative flex items-center gap-4 lg:flex-col lg:items-start lg:gap-5">
+            <Picture
+              src={founderPortrait}
+              alt="Marten Prieß"
+              widths={[160, 320, 480]}
+              sizes="(min-width: 1024px) 15rem, 5rem"
+              formats={['avif', 'webp']}
+              class="h-20 w-20 rounded-2xl object-cover object-[center_22%] ring-1 ring-white/15 lg:h-auto lg:w-60 lg:rounded-3xl lg:aspect-[4/5]"
+              pictureAttributes={{ class: 'shrink-0' }}
+              loading="lazy"
+            />
+            <figcaption class="text-sm leading-6 text-white">
+              <span class="block font-semibold">Marten Prieß</span>
+              <span class="text-white/60">Gründer von RocketBase. {rolle}.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{mitQuiz && <BlogQuerverweis tuer={blogTuer} />}
+
+<style>
+  /* Hero */
+  .lp-schein {
+    background: radial-gradient(60% 60% at 60% 45%, color-mix(in oklch, var(--color-brand-400) 26%, transparent), transparent 72%);
+    filter: blur(8px);
+  }
+  .lp-puls {
+    animation: lp-puls 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes lp-puls {
+    75%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @media (max-width: 639px) {
+    .lp-hero :global(.bp-deko) {
+      display: none;
+    }
+  }
+  .lp-ohne-leiste {
+    scrollbar-width: none;
+  }
+  .lp-ohne-leiste::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Sprungleiste */
+  /* CTA in der Leiste erst, wenn der Hero (mit seinem eigenen Knopf) oben raus ist. */
+  .lp-leiste-cta {
+    transition:
+      opacity 0.35s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+  [data-lp-leiste]:not([data-nach-hero]) .lp-leiste-cta {
+    opacity: 0;
+    transform: translateX(12px);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+  [data-lp-leiste][data-nach-hero] {
+    box-shadow: 0 10px 30px -24px rgba(34, 43, 74, 0.5);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lp-leiste-cta {
+      transition: none !important;
+    }
+  }
+  .lp-sprung a[aria-current='true'] {
+    background: color-mix(in oklch, var(--color-brand-500) 12%, transparent);
+    color: var(--color-brand-700);
+  }
+  :global(.dark) .lp-sprung a[aria-current='true'] {
+    color: var(--color-brand-200);
+  }
+
+  /* Reiter: ohne JS stehen alle Stationen untereinander, die Leiste fehlt. */
+  .lp-tabliste {
+    display: none;
+  }
+  :global(html.lp-js) .lp-tabliste {
+    display: flex;
+  }
+  @media (min-width: 640px) {
+    :global(html.lp-js) .lp-tabliste {
+      display: inline-flex;
+    }
+  }
+  :global(html.lp-js) .lp-panel:not([data-aktiv]) {
+    display: none;
+  }
+  :global(html.lp-js) .lp-nur-ohne-js {
+    display: none;
+  }
+  .lp-panel + .lp-panel {
+    margin-top: 4rem;
+  }
+  :global(html.lp-js) .lp-panel + .lp-panel {
+    margin-top: 0;
+  }
+  .lp-weiter {
+    display: none;
+  }
+  :global(html.lp-js) .lp-weiter {
+    display: inline-flex;
+  }
+  .lp-tab[aria-selected='true'] {
+    background: var(--color-card);
+    color: var(--color-foreground);
+    box-shadow: 0 1px 2px rgba(34, 43, 74, 0.08), 0 6px 16px -8px rgba(34, 43, 74, 0.25);
+  }
+  .lp-tab-nr {
+    background: color-mix(in oklch, var(--color-foreground) 8%, transparent);
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .lp-tab[aria-selected='true'] .lp-tab-nr {
+    background: var(--color-brand-500);
+    color: white;
+  }
+  :global(html.lp-js) .lp-panel[data-aktiv] {
+    animation: lp-ein 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes lp-ein {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+
+  /* Vergleich: ohne JS beide Zeilen untereinander, „heute“ durchgestrichen. */
+  .lp-nur-ohne-js-strich {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-border-strong);
+  }
+  :global(html.lp-js) .lp-nur-ohne-js-strich {
+    text-decoration: none;
+  }
+  .lp-zeile-danach {
+    margin-top: 0.5rem;
+  }
+  :global(html.lp-js) .lp-zeile-stapel,
+  :global(html.lp-js) .lp-buehne {
+    display: grid;
+  }
+  :global(html.lp-js) .lp-zeile-stapel > *,
+  :global(html.lp-js) .lp-buehne > * {
+    grid-area: 1 / 1;
+  }
+  :global(html.lp-js) .lp-zeile-danach {
+    margin-top: 0;
+  }
+  .lp-zeile-heute,
+  .lp-zeile-danach,
+  .lp-ebene {
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.5s;
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .lp-ebene-danach {
+    margin-top: 2rem;
+  }
+  :global(html.lp-js) .lp-ebene-danach {
+    margin-top: 0;
+    align-self: center;
+  }
+  :global(html.lp-js) [data-stand='heute'] .lp-zeile-danach,
+  :global(html.lp-js) [data-stand='danach'] .lp-zeile-heute {
+    opacity: 0;
+    translate: 0 8px;
+    pointer-events: none;
+  }
+  :global(html.lp-js) [data-stand='heute'] .lp-ebene-danach,
+  :global(html.lp-js) [data-stand='danach'] .lp-ebene-heute:not(:only-child) {
+    opacity: 0;
+    scale: 0.96;
+    filter: blur(4px);
+    pointer-events: none;
+  }
+  :global(html.lp-js) [data-stand='danach'] .lp-ebene-heute:only-child {
+    opacity: 0.35;
+    filter: grayscale(1);
+  }
+  :global(html.lp-js) [data-stand='danach'] .lp-zeile {
+    border-color: color-mix(in oklch, var(--color-brand-500) 35%, var(--color-border));
+  }
+  .lp-zeile {
+    transition: border-color 0.4s;
+  }
+  .lp-schalter {
+    display: none;
+  }
+  :global(html.lp-js) .lp-schalter {
+    display: inline-grid;
+  }
+  .lp-schalter-knopf {
+    transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-stand='danach'] .lp-schalter-knopf {
+    translate: 100% 0;
+  }
+  .lp-stand {
+    color: var(--color-foreground-muted);
+    transition: color 0.3s;
+  }
+  .lp-stand[aria-pressed='true'] {
+    color: var(--color-foreground);
+  }
+  .lp-schmerz {
+    background:
+      radial-gradient(60% 120% at 100% 0%, color-mix(in oklch, var(--color-brand-500) 45%, transparent), transparent 70%),
+      oklch(20% 0.035 265);
+  }
+
+  /* Zeitleiste: Füllung folgt dem Scrollen (--fuellung 0 bis 1), ohne JS voll. */
+  .lp-ablauf {
+    background:
+      radial-gradient(55% 140% at 95% 40%, color-mix(in srgb, var(--color-brand-400) 16%, transparent), transparent 70%),
+      var(--color-background);
+  }
+  .lp-zeit-fuellung {
+    transform: scaleY(var(--fuellung, 1));
+  }
+  .lp-zeit-punkt {
+    background: var(--color-brand-500);
+    color: white;
+    box-shadow: 0 0 0 6px color-mix(in oklch, var(--color-brand-500) 15%, transparent);
+    transition: background-color 0.35s, color 0.35s, box-shadow 0.35s;
+  }
+  :global(html.lp-js) .lp-zeit:not([data-ruhig]) .lp-zeit-schritt:not([data-an]) .lp-zeit-punkt {
+    background: var(--color-background);
+    color: var(--color-foreground-muted);
+    box-shadow: inset 0 0 0 2px var(--color-border-strong);
+  }
+
+  /* Fragen */
+  .lp-faq[open] {
+    border-color: color-mix(in oklch, var(--color-brand-500) 35%, var(--color-border));
+    box-shadow: 0 14px 34px -24px rgba(34, 43, 74, 0.35);
+  }
+
+  /* Schluss-Band */
+  .lp-band {
+    background:
+      radial-gradient(55% 90% at 100% 0%, color-mix(in oklch, var(--color-brand-500) 55%, transparent), transparent 70%),
+      radial-gradient(40% 60% at 0% 100%, color-mix(in oklch, var(--color-brand-400) 22%, transparent), transparent 70%),
+      oklch(20% 0.035 265);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp-puls,
+    :global(html.lp-js) .lp-panel[data-aktiv] {
+      animation: none;
+    }
+    .lp-zeile-heute,
+    .lp-zeile-danach,
+    .lp-ebene,
+    .lp-schalter-knopf {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { szenenStarten } from '@/lib/szene';
+
+  // Reiter (WAI-ARIA-Tabs): Klick, Pfeiltasten, Home/End, „Weiter“-Knopf unter der Grafik.
+  document.querySelectorAll<HTMLElement>('[data-lp-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-lp-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-lp-panel]')];
+    const waehle = (i: number, fokus = false) => {
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(i === j));
+        t.tabIndex = i === j ? 0 : -1;
+      });
+      panels.forEach((p, j) => p.toggleAttribute('data-aktiv', i === j));
+      if (fokus) tabs[i].focus({ preventScroll: true });
+      const liste = tabs[i].parentElement!;
+      liste.scrollTo({ left: tabs[i].offsetLeft - 8, behavior: 'smooth' });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => waehle(i));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const ziel =
+          e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+        if (ziel < 0) return;
+        e.preventDefault();
+        waehle(ziel, true);
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-lp-weiter]').forEach((b) =>
+      b.addEventListener('click', () => {
+        waehle(Number(b.dataset.lpWeiter), true);
+        root.querySelector('[data-lp-tablist]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }),
+    );
+  });
+
+  // Umschalter „Heute / Mit eurer Software“. Läuft beim Hereinscrollen einmal auf „danach“
+  // (data-szene-klick), solange niemand selbst klickt.
+  document.querySelectorAll<HTMLElement>('[data-lp-vergleich]').forEach((root) => {
+    const knoepfe = [...root.querySelectorAll<HTMLButtonElement>('[data-lp-stand]')];
+    knoepfe.forEach((k) =>
+      k.addEventListener('click', () => {
+        root.dataset.stand = k.dataset.lpStand;
+        knoepfe.forEach((x) => x.setAttribute('aria-pressed', String(x === k)));
+      }),
+    );
+  });
+
+  // Zeitleiste: Linie füllt sich mit dem Scrollen, Punkte werden aktiv, sobald die Linie sie erreicht.
+  document.querySelectorAll<HTMLElement>('[data-lp-zeit]').forEach((liste) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      liste.dataset.ruhig = '';
+      return;
+    }
+    const schritte = [...liste.querySelectorAll<HTMLElement>('[data-lp-schritt]')];
+    let geplant = false;
+    const rechnen = () => {
+      geplant = false;
+      const r = liste.getBoundingClientRect();
+      const marke = window.innerHeight * 0.62;
+      const p = Math.min(1, Math.max(0, (marke - r.top) / r.height));
+      (liste.parentElement ?? liste).style.setProperty('--fuellung', p.toFixed(3));
+      schritte.forEach((s) => s.toggleAttribute('data-an', s.offsetTop + 20 <= p * r.height + 2));
+    };
+    const planen = () => {
+      if (geplant) return;
+      geplant = true;
+      requestAnimationFrame(rechnen);
+    };
+    rechnen();
+    window.addEventListener('scroll', planen, { passive: true });
+    window.addEventListener('resize', planen);
+  });
+
+  // Sprungleiste: markiert den Abschnitt, der gerade oben steht.
+  // Leiste: Knopf erst zeigen, wenn der Hero oben aus dem Bild ist.
+  const hero = document.querySelector<HTMLElement>('[data-lp-hero]');
+  const leiste = document.querySelector<HTMLElement>('[data-lp-leiste]');
+  if (hero && leiste && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      ([e]) => leiste.toggleAttribute('data-nach-hero', !e.isIntersecting && e.boundingClientRect.top < 0),
+      { rootMargin: '-64px 0px 0px 0px' }
+    ).observe(hero);
+  } else {
+    leiste?.setAttribute('data-nach-hero', '');
+  }
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-lp-sprung]')];
+  const ziele = links.map((a) => document.getElementById(a.dataset.lpSprung!)).filter((x): x is HTMLElement => !!x);
+  // Aktiv ist immer der letzte Abschnitt, dessen Anfang die Marke unter der Leiste passiert hat.
+  // So bleibt auch zwischen zwei Abschnitten (Zitat, Logos, Blog) einer markiert.
+  if (ziele.length) {
+    let zuletzt: string | undefined;
+    let geplant = false;
+    const markieren = () => {
+      geplant = false;
+      const marke = Math.min(window.innerHeight * 0.4, 320);
+      let aktiv: string | undefined;
+      let bester = -Infinity;
+      for (const z of ziele) {
+        const top = z.getBoundingClientRect().top;
+        if (top <= marke && top > bester) {
+          bester = top;
+          aktiv = z.id;
+        }
+      }
+      // Ganz unten angekommen: der letzte Abschnitt, auch wenn er nicht bis zur Marke kommt.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        aktiv = [...ziele].sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top).at(-1)?.id;
+      }
+      if (aktiv === zuletzt) return;
+      zuletzt = aktiv;
+      links.forEach((a) => {
+        const an = a.dataset.lpSprung === aktiv;
+        if (an) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+        if (an) {
+          const ul = a.closest('ul');
+          ul?.scrollTo({ left: a.offsetLeft - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+      });
+    };
+    const planen = () => {
+      if (geplant) return;
+      geplant = true;
+      requestAnimationFrame(markieren);
+    };
+    markieren();
+    window.addEventListener('scroll', planen, { passive: true });
+    window.addEventListener('resize', planen);
+  }
+
+  szenenStarten();
+</script>

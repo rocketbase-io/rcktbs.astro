@@ -1,0 +1,133 @@
+---
+/**
+ * „Besprechen“ für /software-check/: der Abschlusstermin als Liste. Dieselben drei Befunde wie in
+ * BerichtMock (B-003, B-007, B-012), sortiert nach dringend und bald angehen. Ein Klick hakt einen
+ * Befund als besprochen ab; beim Hereinscrollen geht der Termin einmal von selbst durch
+ * (`data-szene-folge`, lib/szene.ts). Ohne JS ist alles abgehakt. Illustration, kein Kundenbericht.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+const gruppen = [
+  {
+    titel: 'Dringend',
+    ton: 'hoch',
+    befunde: [
+      { id: 'B-003', text: 'Nutzer sieht Projekte anderer Mandanten über geänderte ID in der URL.', live: true },
+      { id: 'B-007', text: 'API-Schlüssel des Mailversands liegt im Repository.', live: false },
+    ],
+  },
+  {
+    titel: 'Bald angehen',
+    ton: 'mittel',
+    befunde: [{ id: 'B-012', text: '14 Abhängigkeiten mit bekannten Schwachstellen, 2 davon erreichbar.', live: false }],
+  },
+];
+const alle = gruppen.flatMap((g) => g.befunde);
+---
+
+<div
+  class="bm mx-auto w-full max-w-3xl"
+  data-bm
+  data-szene
+  data-szene-folge={alle.map((b) => `[data-bm-befund='${b.id}']`).join(',')}
+  data-szene-takt="1100"
+  data-szene-pause="700"
+>
+  <div class="bg-card border-border overflow-hidden rounded-2xl border shadow-[0_30px_60px_-30px_rgba(34,43,74,0.35)]">
+    <div class="border-border bg-background-secondary flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5">
+      <p class="text-sm">
+        <span class="text-foreground font-semibold">Abschlusstermin</span>
+        <span class="text-foreground-muted"> · 1,5 Stunden, mit eurem Entwickler</span>
+      </p>
+      <p class="text-foreground-muted text-xs" aria-live="polite"><span data-bm-zahl>{alle.length}</span> von {alle.length} besprochen</p>
+    </div>
+    <div class="grid gap-5 p-4 sm:p-5">
+      {
+        gruppen.map((g) => (
+          <div>
+            <p class:list={['mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase', `bm-ton-${g.ton}`]}>
+              <span class="bm-dot h-2 w-2 rounded-full" />
+              {g.titel}
+            </p>
+            <ul class="grid gap-2">
+              {g.befunde.map((b) => (
+                <li>
+                  <button
+                    type="button"
+                    class="bm-befund border-border bg-background hover:border-border-strong flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors"
+                    data-bm-befund={b.id}
+                    aria-pressed="true"
+                  >
+                    <span class="bm-haken border-border mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border">
+                      <Icon name="check" size="xs" />
+                    </span>
+                    <span class="min-w-0 text-sm leading-6">
+                      <span class="text-foreground-muted mr-1.5 font-mono text-xs">{b.id}</span>
+                      <span class="text-foreground">{b.text}</span>
+                      {b.live && (
+                        <span class="bg-brand-500/10 text-brand-600 dark:text-brand-300 ml-1.5 inline-flex rounded-full px-2 py-0.5 align-middle text-[0.68rem] font-semibold whitespace-nowrap">
+                          live vorgeführt
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .bm-ton-hoch {
+    color: oklch(50% 0.19 25);
+  }
+  .bm-ton-mittel {
+    color: oklch(52% 0.13 75);
+  }
+  :global(.dark) .bm-ton-hoch {
+    color: oklch(72% 0.17 25);
+  }
+  :global(.dark) .bm-ton-mittel {
+    color: oklch(84% 0.13 80);
+  }
+  .bm-dot {
+    background: currentColor;
+  }
+  .bm-haken {
+    color: transparent;
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+  }
+  .bm-befund[aria-pressed='true'] .bm-haken {
+    background: var(--color-brand-500);
+    border-color: var(--color-brand-500);
+    color: white;
+  }
+  .bm-befund[aria-pressed='true'] {
+    background: color-mix(in oklch, var(--color-brand-500) 5%, var(--color-background));
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bm]').forEach((root) => {
+    if (root.dataset.js) return;
+    root.dataset.js = '1';
+    const knoepfe = [...root.querySelectorAll<HTMLButtonElement>('[data-bm-befund]')];
+    const zahl = root.querySelector<HTMLElement>('[data-bm-zahl]')!;
+    const zaehlen = () => (zahl.textContent = String(knoepfe.filter((k) => k.getAttribute('aria-pressed') === 'true').length));
+    // Mit JS startet der Termin offen; ohne Bewegung bleibt alles abgehakt.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      knoepfe.forEach((k) => k.setAttribute('aria-pressed', 'false'));
+    }
+    zaehlen();
+    knoepfe.forEach((k) =>
+      k.addEventListener('click', () => {
+        k.setAttribute('aria-pressed', k.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        zaehlen();
+      }),
+    );
+  });
+</script>

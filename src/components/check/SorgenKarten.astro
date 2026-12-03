@@ -1,0 +1,118 @@
+---
+/**
+ * Die drei Sorgen der Anzeigen-Landing (/f/software-check-ki/) als eigener Abschnitt für die
+ * indexierte Seite /software-check/: Karte mit kleiner Szene, Sorge, Satz und „Wir prüfen“,
+ * darunter die Werkzeuge, mit denen gebaut wurde. Daten und Szenen kommen unverändert aus dem
+ * Funnel (`softwareCheckFunnelKi.probleme`, ProblemSzene), damit beide Seiten dasselbe sagen.
+ *
+ * Mobil ein Wisch-Streifen mit Hinweis, drei gestapelte Karten wären fast drei Bildschirme hoch.
+ * Werkzeug-Logos nur aus simple-icons oder src/assets/check/werkzeuge, sonst ein Monogramm.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import WischHinweis from '@/components/ui/WischHinweis.astro';
+import ProblemSzene from '@/components/funnel-schlank/ProblemSzene.astro';
+import LoesungKopf from '@/components/loesung/LoesungKopf.astro';
+import { softwareCheckFunnelKi } from '@/data/funnelSchlank';
+import * as simpleIconsAll from 'simple-icons';
+
+const simpleIcons = simpleIconsAll as unknown as Record<string, { path: string; hex: string } | undefined>;
+const werkzeugDateien = import.meta.glob<{ default: { src: string } }>('/src/assets/check/werkzeuge/*.svg', { eager: true });
+const werkzeugDatei = (name: string) => werkzeugDateien[`/src/assets/check/werkzeuge/${name.toLowerCase().replace(/\s+/g, '')}.svg`]?.default;
+
+const p = softwareCheckFunnelKi.probleme!;
+---
+
+<section class="flaeche-ton sorgen-sec relative overflow-x-clip border-y py-20 sm:py-28 lg:py-36">
+  <div class="container max-w-6xl">
+    <LoesungKopf eyebrow={p.kicker ?? 'Worum es geht'} titel={`${p.titel}|${p.akzent ?? ''}`} data-reveal />
+
+    <ul
+      class="-mx-6 mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-6 px-6 pb-1 md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr_auto] lg:gap-x-6 lg:gap-y-0 lg:overflow-visible lg:px-0 lg:pb-0"
+      data-wisch
+    >
+      {
+        p.karten.map((k) => (
+          <li class="sorgen-karte border-border bg-card flex w-[86%] shrink-0 snap-start flex-col rounded-[1.6rem] border p-5 sm:w-[60%] md:w-[46%] lg:row-span-4 lg:grid lg:w-auto lg:grid-rows-subgrid lg:p-6">
+            {k.szene ? <ProblemSzene art={k.szene} /> : <div />}
+            <p class="font-display text-foreground mt-5 text-lg leading-6 font-bold text-balance">{k.sorge}</p>
+            <p class="text-foreground-secondary mt-2 mb-5 text-[0.95rem] leading-6">{k.text}</p>
+            <div class="bg-brand-500/[0.07] mt-auto rounded-xl px-4 py-3 lg:mt-0 lg:h-full">
+              <p class="text-brand-600 dark:text-brand-300 font-mono text-[0.65rem] font-semibold tracking-[0.18em] uppercase">Wir prüfen</p>
+              <p class="text-foreground mt-1 flex gap-2 text-[0.92rem] leading-6 font-semibold">
+                <Icon name="check" size="sm" class="text-brand-500 mt-1 shrink-0" />
+                {k.pruefen}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <WischHinweis anzahl={p.karten.length} class="mt-3" />
+
+    {
+      p.mehr && (
+        <p class="text-foreground-secondary mt-6 flex items-start gap-2 text-sm leading-6 lg:mt-8 lg:justify-center lg:text-center">
+          <span class="bg-brand-500/10 text-brand-600 dark:text-brand-300 mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full">
+            <Icon name="plus" size="xs" />
+          </span>
+          <span class="text-balance">{p.mehr}</span>
+        </p>
+      )
+    }
+
+    {
+      p.werkzeuge && (
+        <div class="border-border bg-card mt-6 flex flex-col gap-4 rounded-2xl border px-5 py-4 sm:flex-row sm:items-center sm:gap-6 lg:mt-8" data-reveal>
+          <p class="text-foreground-muted shrink-0 font-mono text-[0.7rem] font-semibold tracking-[0.18em] uppercase">{p.werkzeuge.text}</p>
+          <ul class="flex flex-wrap gap-2">
+            {p.werkzeuge.namen.map((n) => {
+              const slug = p.werkzeuge?.logos?.[n];
+              const ic = slug ? simpleIcons[slug] : undefined;
+              const farbe = ic && ic.hex !== '000000' ? `#${ic.hex}` : 'currentColor';
+              const datei = werkzeugDatei(n);
+              return (
+                <li class="border-border bg-background text-foreground flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold">
+                  {ic ? (
+                    <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill={farbe} aria-hidden="true">
+                      <path d={ic.path} />
+                    </svg>
+                  ) : datei ? (
+                    <img src={datei.src} alt="" width="16" height="16" class="h-4 w-4 shrink-0" loading="lazy" />
+                  ) : (
+                    <span class="bg-foreground/[0.07] text-foreground-secondary flex h-4 w-4 shrink-0 items-center justify-center rounded-[0.3rem] text-[0.6rem] leading-none font-bold" aria-hidden="true">
+                      {n.charAt(0)}
+                    </span>
+                  )}
+                  {n}
+                </li>
+              );
+            })}
+            {p.werkzeuge.weitere && (
+              <li class="border-border text-foreground-muted flex h-9 items-center rounded-full border border-dashed px-3.5 text-sm font-semibold">{p.werkzeuge.weitere}</li>
+            )}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .sorgen-sec {
+    background:
+      radial-gradient(50% 60% at 85% 0%, color-mix(in srgb, var(--color-brand-400) 14%, transparent), transparent 70%),
+      var(--flaeche-ton);
+  }
+  .sorgen-karte {
+    box-shadow: 0 22px 50px -30px rgba(34, 43, 74, 0.35);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sorgen-karte:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 30px 60px -28px rgba(34, 43, 74, 0.42);
+    }
+  }
+</style>

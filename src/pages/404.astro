@@ -1,7 +1,16 @@
 ---
 import LandingLayout from '@/layouts/LandingLayout.astro';
+import Blueprint from '@/components/hero-backgrounds/Blueprint.astro';
 import Button from '@/components/ui/form/Button/Button.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+// Die häufigsten Ziele, damit niemand über die Startseite zurück muss.
+const ziele = [
+  { href: '/leistungen/', icon: 'layers', titel: 'Lösungen', text: 'Angebot, Einsatz, Zahlen und mehr' },
+  { href: '/referenzen/', icon: 'check-circle', titel: 'Referenzen', text: 'Echte Projekte mit Ergebnis' },
+  { href: '/blog/', icon: 'book', titel: 'Blog', text: 'Artikel aus der Praxis' },
+  { href: '/kontakt/', icon: 'mail', titel: 'Kontakt', text: 'Erstgespräch oder Nachricht' },
+];
 ---
 
 <LandingLayout
@@ -9,80 +18,72 @@ import Icon from '@/components/ui/primitives/Icon/Icon.astro';
   description="Die gesuchte Seite wurde verschoben, gelöscht oder hat nie existiert."
   noindex
 >
-  <section class="relative min-h-[calc(100vh-8rem)] flex items-center justify-center overflow-hidden pt-16">
-    <!-- Background Effects -->
-    <div class="absolute inset-0 bg-grid-pattern [mask-image:radial-gradient(ellipse_at_center,white_20%,transparent_70%)] pointer-events-none opacity-40"></div>
-    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-500/15 rounded-full blur-[120px] pointer-events-none"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-brand-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+  <section class="relative flex min-h-[calc(100vh-8rem)] items-center overflow-x-clip pt-28 pb-20 sm:pt-32 lg:pt-36 lg:pb-28">
+    <Blueprint />
+    <div
+      class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_60%_55%_at_50%_45%,var(--color-background)_0%,transparent_80%)]"
+      aria-hidden="true"
+    ></div>
 
-    <div class="relative container px-6">
-      <div class="max-w-2xl mx-auto text-center">
-        <!-- Animated 404 -->
-        <div class="relative mb-8">
-          <div class="error-code font-display text-[10rem] md:text-[14rem] lg:text-[18rem] font-bold leading-none tracking-tighter select-none">
-            <span class="inline-block error-digit" style="animation-delay: 0s;">4</span>
-            <span class="inline-block error-digit text-transparent bg-clip-text bg-gradient-to-br from-brand-400 via-brand-500 to-brand-600" style="animation-delay: 0.1s;">0</span>
-            <span class="inline-block error-digit" style="animation-delay: 0.2s;">4</span>
-          </div>
-          <!-- Glow effect behind the 0 -->
-          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div class="w-32 h-32 md:w-48 md:h-48 bg-brand-500/20 rounded-full blur-[60px] animate-pulse"></div>
-          </div>
-        </div>
-
-        <!-- Copy -->
-        <h1 class="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
-          Diese Seite existiert nicht.
-        </h1>
-
-        <p class="text-lg text-foreground-muted max-w-md mx-auto mb-10">
-          Die gesuchte Seite wurde verschoben, gelöscht oder hat nie existiert.
+    <div class="relative z-10 container max-w-6xl">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="fehler-code font-display text-brand-500 text-7xl leading-none font-bold tracking-tighter sm:text-8xl" aria-hidden="true">
+          404
         </p>
-
-        <!-- CTAs -->
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <h1 class="font-display text-foreground mt-6 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
+          Diese Seite gibt es nicht.
+        </h1>
+        <p class="text-foreground-secondary mx-auto mt-5 max-w-md text-lg leading-8">
+          Sie wurde verschoben, gelöscht oder hat nie existiert.
+        </p>
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
           <Button href="/" size="lg">
             <Icon name="arrow-left" size="sm" />
             Zur Startseite
           </Button>
-          <Button href="/blog/" variant="outline" size="lg">
-            Blog ansehen
-          </Button>
         </div>
       </div>
+
+      <ul class="mx-auto mt-16 grid max-w-3xl gap-4 sm:grid-cols-3">
+        {
+          ziele.map((z) => (
+            <li>
+              <a
+                href={z.href}
+                class="group border-border bg-card/90 hover:border-brand-300 focus-visible:ring-brand-500 flex h-full items-center gap-4 rounded-2xl border p-5 shadow-sm backdrop-blur transition-[transform,border-color] duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:outline-none motion-reduce:hover:translate-y-0 sm:flex-col sm:items-start sm:gap-3"
+              >
+                <span class="bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                  <Icon name={z.icon} size="sm" />
+                </span>
+                <span>
+                  <span class="text-foreground flex items-center gap-1.5 font-semibold">
+                    {z.titel}
+                    <Icon name="arrow-right" size="xs" class="text-brand-500 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  </span>
+                  <span class="text-foreground-secondary block text-sm">{z.text}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 </LandingLayout>
 
 <style>
-  .error-code {
-    color: var(--foreground);
-    opacity: 0.15;
+  .fehler-code {
+    animation: auftauchen 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-
-  .error-digit {
-    animation: float 3s ease-in-out infinite;
-  }
-
-  .error-digit:nth-child(2) {
-    opacity: 1;
-  }
-
-  @keyframes float {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
+  @keyframes auftauchen {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
     }
   }
-
-  /* Dark mode adjustments */
-  :global(.dark) .error-code {
-    opacity: 0.1;
-  }
-
-  :global(.dark) .error-digit:nth-child(2) {
-    opacity: 1;
+  @media (prefers-reduced-motion: reduce) {
+    .fehler-code {
+      animation: none;
+    }
   }
 </style>

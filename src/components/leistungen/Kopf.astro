@@ -1,0 +1,39 @@
+---
+/**
+ * Sektionskopf nach dem Redesign-Muster (Eyebrow, H2 mit optionalem zweiten Teil in Markenfarbe,
+ * Lead). Für /leistungen/, /discovery-workshop/ und /arbeitsweise/. Bewusst neben
+ * `angebote/SectionHeader.astro`, das andere Seiten mit nummeriertem Badge weiter nutzen.
+ */
+interface Props {
+  eyebrow: string;
+  titel: string;
+  titelFarbe?: string;
+  lead?: string;
+  align?: 'center' | 'left';
+  id?: string;
+}
+const { eyebrow, titel, titelFarbe, lead, align = 'center', id } = Astro.props;
+const mitte = align === 'center';
+---
+
+<header data-reveal class:list={['max-w-3xl', mitte && 'mx-auto text-center']}>
+  <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.18em] uppercase">
+    {eyebrow}
+  </p>
+  <h2
+    id={id}
+    lang="de"
+    class="font-display text-foreground mt-4 text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.5rem]"
+  >
+    {titel}
+    {titelFarbe && <span class="text-brand-500"> {titelFarbe}</span>}
+  </h2>
+  {
+    lead && (
+      <p class:list={['text-foreground-secondary mt-5 max-w-2xl text-lg leading-8', mitte && 'mx-auto']}>
+        {lead}
+      </p>
+    )
+  }
+  <slot />
+</header>

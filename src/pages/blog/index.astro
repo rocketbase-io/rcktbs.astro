@@ -53,33 +53,30 @@ const getPostUrl = (postId: string) => {
   <Navbar slot="header" />
 
   <!-- Hero Section -->
-  <section class="border-border bg-background-secondary relative overflow-hidden border-b py-20 md:py-28">
+  <section class="flaeche-ton relative overflow-hidden border-b pt-28 pb-16 sm:pt-32 lg:pt-36 lg:pb-24">
     <PolygonLuminary />
 
     <div class="relative z-10 mx-auto max-w-6xl px-6">
       <div class="max-w-3xl">
-        <div class="mb-4 inline-flex items-center rounded-full border border-border bg-background px-3 py-1 shadow-sm">
-          <Icon name="book" size="sm" class="text-brand-500 mr-2" />
-          <span class="text-xs font-medium text-foreground-secondary">{t('blog.allPosts')}</span>
-        </div>
-
-        <h1 class="font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl lg:text-6xl mb-6">
+        <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.18em] uppercase">
+          {t('blog.allPosts')} · {posts.length}
+        </p>
+        <h1 class="font-display text-foreground mt-4 text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.75rem] lg:leading-[1.05]">
           {t('blog.title')}
         </h1>
-
-        <p class="text-xl text-foreground-muted leading-relaxed" set:html={t('blog.descriptionHtml')}></p>
+        <p class="text-foreground-secondary mt-6 max-w-2xl text-lg leading-8" set:html={t('blog.descriptionHtml')}></p>
       </div>
     </div>
   </section>
 
   <!-- Posts Grid -->
-  <section class="py-16 bg-background-secondary" data-blog-filter>
+  <section class="py-20 sm:py-24 lg:py-28" data-blog-filter>
     <div class="mx-auto max-w-6xl px-6">
       {filterTueren.length > 0 && (
-        <div class="mb-10">
+        <div class="mb-12 lg:mb-16">
           <div role="group" aria-label="Nach Thema filtern">
             <div class="mb-4 flex items-center justify-between gap-4">
-              <p class="text-brand-600 text-xs font-semibold tracking-[0.22em] uppercase">Nach Thema filtern</p>
+              <p class="text-foreground-muted text-xs font-semibold tracking-[0.18em] uppercase">Nach Thema filtern</p>
               <button type="button" class="blog-all" data-filter="" aria-pressed="true">
                 Alle Beiträge <span class="blog-chip-n">{posts.length}</span>
               </button>
@@ -128,10 +125,10 @@ const getPostUrl = (postId: string) => {
           <p class="text-foreground-muted text-lg">{t('blog.noPosts')}</p>
         </div>
       ) : (
-        <div class="space-y-10">
+        <div class="space-y-12 lg:space-y-16">
           {featuredPost && (
-            <article data-doors={featuredPost.data.doors.join(' ')} class="group overflow-hidden rounded-[2rem] border border-border bg-card shadow-[0_22px_55px_rgba(34,43,74,0.08)] transition-[transform,box-shadow] duration-500 hover:shadow-[0_30px_70px_rgba(34,43,74,0.12)] hover:border-border-strong will-change-transform [backface-visibility:hidden]">
-              <a href={getPostUrl(featuredPost.id)} class="grid gap-0 md:grid-cols-2 md:items-stretch">
+            <article data-doors={featuredPost.data.doors.join(' ')} class="blog-karte group overflow-hidden rounded-3xl border border-border bg-card shadow-[0_22px_55px_-24px_rgba(34,43,74,0.25)] transition-[transform,box-shadow,border-color] duration-500 hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_30px_70px_-24px_rgba(34,43,74,0.32)] motion-reduce:hover:translate-y-0 dark:hover:border-brand-700">
+              <a href={getPostUrl(featuredPost.id)} class="grid gap-0 md:grid-cols-[1.15fr_1fr] md:items-stretch">
                 {featuredPost.data.image ? (
                   <div class="overflow-hidden">
                     <Picture
@@ -155,14 +152,14 @@ const getPostUrl = (postId: string) => {
                   </div>
                 )}
 
-                <div class="flex flex-col justify-center p-8 lg:p-12">
-                  <p class="text-brand-600 text-xs font-semibold tracking-[0.22em] uppercase">
+                <div class="flex flex-col justify-center p-8 sm:p-10 lg:p-14">
+                  <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.18em] uppercase">
                     Empfohlener Beitrag
                   </p>
-                  <h2 class="font-display text-foreground mt-4 text-2xl font-bold leading-snug lg:text-3xl">
+                  <h2 class="font-display text-foreground mt-4 text-2xl font-bold tracking-tight text-balance leading-tight transition-colors group-hover:text-brand-600 lg:text-[2.1rem] dark:group-hover:text-brand-300">
                     {featuredPost.data.title}
                   </h2>
-                  <p class="text-foreground-secondary mt-4 text-base leading-7 line-clamp-4 lg:line-clamp-5">
+                  <p class="text-foreground-secondary mt-5 text-base leading-7 line-clamp-4">
                     {featuredPost.data.description}
                   </p>
 
@@ -184,9 +181,9 @@ const getPostUrl = (postId: string) => {
           )}
 
           {otherPosts.length > 0 && (
-            <div class="grid gap-6 md:grid-cols-2">
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
               {otherPosts.map((post) => (
-                <article data-doors={post.data.doors.join(' ')} class="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:shadow-[0_20px_45px_rgba(34,43,74,0.1)] hover:border-border-strong will-change-transform [backface-visibility:hidden]">
+                <article data-doors={post.data.doors.join(' ')} class="blog-karte group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-[0_24px_50px_-20px_rgba(34,43,74,0.25)] motion-reduce:hover:translate-y-0 dark:hover:border-brand-700">
                   <a href={getPostUrl(post.id)} class="flex h-full flex-col">
                     {post.data.image ? (
                       <div class="overflow-hidden">
@@ -194,7 +191,7 @@ const getPostUrl = (postId: string) => {
                           src={post.data.image}
                           alt={post.data.imageAlt ?? post.data.title}
                           widths={[480, 720, 960]}
-                          sizes="(max-width: 768px) 100vw, 50vw"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 380px"
                           formats={['avif', 'webp']}
                           class="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                           loading="lazy"
@@ -210,11 +207,11 @@ const getPostUrl = (postId: string) => {
                     )}
 
                     <div class="flex flex-1 flex-col p-6 lg:p-7">
-                      <p class="text-brand-600 text-xs font-semibold tracking-[0.22em] uppercase">{eyebrow(post)}</p>
-                      <h2 class="text-foreground mt-3 text-xl font-semibold leading-snug lg:text-2xl">
+                      <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">{eyebrow(post)}</p>
+                      <h2 class="font-display text-foreground mt-3 text-xl font-bold tracking-tight text-balance leading-snug transition-colors group-hover:text-brand-600 dark:group-hover:text-brand-300">
                         {post.data.title}
                       </h2>
-                      <p class="text-foreground-secondary mt-3 text-sm leading-7 line-clamp-3">
+                      <p class="text-foreground-secondary mt-3 text-sm leading-6 line-clamp-3">
                         {post.data.description}
                       </p>
                       <div class="mt-auto pt-6">
@@ -417,11 +414,11 @@ const getPostUrl = (postId: string) => {
     }
     .blog-rail::before {
       left: -0.25rem;
-      background: linear-gradient(to right, var(--color-background-secondary), transparent);
+      background: linear-gradient(to right, var(--color-background), transparent);
     }
     .blog-rail::after {
       right: -0.25rem;
-      background: linear-gradient(to left, var(--color-background-secondary), transparent);
+      background: linear-gradient(to left, var(--color-background), transparent);
     }
     .blog-rail[data-links]::before,
     .blog-rail[data-rechts]::after {
@@ -442,6 +439,18 @@ const getPostUrl = (postId: string) => {
   .blog-door[hidden] {
     display: none !important;
   }
+  .blog-karte {
+    transition-property: transform, box-shadow, border-color, opacity, scale;
+  }
+  .blog-karte.is-raus {
+    opacity: 0;
+    scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blog-karte {
+      transition: none;
+    }
+  }
   @media (max-width: 640px) {
     .blog-door {
       flex-wrap: wrap;
@@ -453,11 +462,28 @@ const getPostUrl = (postId: string) => {
   const root = document.querySelector<HTMLElement>('[data-blog-filter]');
   if (root) {
     const chips = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    let filterTimer: number | undefined;
     const apply = (id: string) => {
       chips.forEach((c) => c.setAttribute('aria-pressed', c.dataset.filter === id ? 'true' : 'false'));
-      root.querySelectorAll<HTMLElement>('article[data-doors]').forEach((a) => {
-        a.hidden = !!id && !(a.dataset.doors ?? '').split(' ').includes(id);
-      });
+      // Sanft aus- und einblenden; bei reduzierter Bewegung sofort.
+      const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const artikel = [...root.querySelectorAll<HTMLElement>('article[data-doors]')];
+      const passt = (a: HTMLElement) => !id || (a.dataset.doors ?? '').split(' ').includes(id);
+      artikel.filter((a) => !passt(a)).forEach((a) => a.classList.add('is-raus'));
+      window.clearTimeout(filterTimer);
+      filterTimer = window.setTimeout(
+        () => {
+          artikel.forEach((a) => {
+            const zeigen = passt(a);
+            if (zeigen && a.hidden) a.classList.add('is-raus');
+            a.hidden = !zeigen;
+          });
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => artikel.filter(passt).forEach((a) => a.classList.remove('is-raus'))),
+          );
+        },
+        ruhig ? 0 : 200,
+      );
       root.querySelectorAll<HTMLElement>('[data-door-hint]').forEach((h) => (h.hidden = h.dataset.doorHint !== id));
       const url = new URL(location.href);
       if (id) url.searchParams.set('thema', id);

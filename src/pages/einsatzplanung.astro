@@ -1,20 +1,23 @@
 ---
 /**
- * Tür 2: Einsatz & Abrechnung. Dieselben Inhalte wie die Anzeigen-Landing
- * /f/einsatz/, aber mit Navigation, indexiert und ohne Quiz. Inhalt in
- * components/einsatz/EinsatzPage.astro. Die Adresse /einsatzplanung/ bleibt
- * (Links, Suchmaschinen), der Inhalt ist seit 2026-10-07 neu.
+ * Tür 2: Einsatz & Abrechnung. Dieselben Fakten wie die Anzeigen-Landing /f/einsatz/, aber mit
+ * Navigation, indexiert und ohne Quiz. Gerüst in components/loesung/LoesungPage.astro, kurze Texte
+ * in data/loesungen.ts. Die Adresse /einsatzplanung/ bleibt (Links, Suchmaschinen).
  */
 import LandingLayout from '@/layouts/LandingLayout.astro';
 import { einsatzFaqs } from '@/components/einsatz/faqs';
 import { createServiceSchema, createFAQSchema } from '@/lib/schema';
 import { Image } from 'astro:assets';
 import LeistungRechnung from '@/components/einsatz/LeistungRechnung.astro';
-import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
+import LoesungPage from '@/components/loesung/LoesungPage.astro';
+import AblaufPlan from '@/components/einsatz/AblaufPlan.astro';
+import Mahnwesen from '@/components/einsatz/Mahnwesen.astro';
+import mobilApp from '@/assets/references/mavox-winterdienst-mobile.png';
 import Plantafel from '@/components/einsatz/Plantafel.astro';
 import HeuteEinsatz from '@/components/einsatz/HeuteEinsatz.astro';
 import auftragsplanung from '@/assets/references/auftragsplanung-demo-1920.png';
 import { einsatz, preisFrage } from '@/data/funnelSchlank';
+import { einsatzInhalt } from '@/data/loesungen';
 import { additionalCases, cases } from '@/data/rocketbase';
 
 const serviceSchema = createServiceSchema({
@@ -36,18 +39,28 @@ const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'bonprix-co
   extraSchemas={[serviceSchema, faqSchema]}
   routeId="einsatzplanung"
 >
-  <SchlankPage mehrTitel="Aus erledigter Arbeit wird die Rechnung" tor={einsatz} modus="seite" blogTuer="einsatz" faqs={faqs} zitat={stimme}>
-  <Image
-    slot="hero"
-    src={auftragsplanung}
-    alt="Auftragsplanung mit Mitarbeitern, Einsätzen und Krankmeldungen, Demo-Daten"
-    widths={[640, 960, 1280]}
-    sizes="(min-width: 1024px) 50vw, 100vw"
-    class="border-border w-full rounded-2xl border shadow-xl"
-    loading="eager"
-  />
-  <Plantafel />
-  <HeuteEinsatz slot="heute" />
-  <LeistungRechnung slot="mehr" />
-</SchlankPage>
+  <LoesungPage tor={einsatz} inhalt={einsatzInhalt} heroUrl="app.euer-betrieb.de/auftragsplanung" blogTuer="einsatz" faqs={faqs} zitat={stimme}>
+    <Image
+      slot="hero"
+      src={auftragsplanung}
+      alt="Auftragsplanung mit Mitarbeitern, Einsätzen und Krankmeldungen, Demo-Daten"
+      widths={[640, 960, 1280]}
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      class="block w-full"
+      loading="eager"
+    />
+    <Plantafel slot="tab-0" />
+    <AblaufPlan slot="tab-1" />
+    <LeistungRechnung slot="tab-2" />
+    <Mahnwesen slot="tab-3" />
+    <HeuteEinsatz slot="heute" />
+    <Image
+      slot="danach"
+      src={mobilApp}
+      alt="Einsatz-App am Handy: offene Einsatzobjekte, Foto vom Einsatzort und Flächen je Objekt"
+      widths={[640, 960, 1280]}
+      sizes="(min-width: 1024px) 45vw, 100vw"
+      class="block w-full rounded-2xl"
+    />
+  </LoesungPage>
 </LandingLayout>

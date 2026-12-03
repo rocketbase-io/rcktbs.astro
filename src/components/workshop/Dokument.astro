@@ -1,0 +1,90 @@
+---
+/**
+ * Ausschnitt „Ergebnis-Dokument“ aus dem Workshop: Inhaltsverzeichnis, die Empfehlung
+ * (ausbauen, ablösen oder so lassen) und der Festpreis für die erste Stufe. Nur die Form,
+ * keine echten Zahlen: Der Preis ist bewusst geschwärzt, er hängt immer am Einzelfall.
+ * Beim Einblenden haken sich die Kapitel nacheinander ab (CSS), bei reduzierter Bewegung statisch.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+const kapitel = [
+  'Euer Ablauf heute, über alle Beteiligten',
+  'Wo doppelt gearbeitet oder abgetippt wird',
+  'Zielbild: was zuerst gebaut wird',
+  'Entwürfe für den wichtigsten Ablauf',
+];
+const optionen = ['ausbauen', 'ablösen', 'so lassen'];
+---
+
+<div class="wd bg-card border-border grid gap-5 rounded-xl border p-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] sm:gap-6 sm:p-7" role="img" aria-label="Ausschnitt eines Ergebnis-Dokuments aus dem Workshop: Kapitel, Empfehlung und Festpreis für die erste Stufe">
+  <div>
+    <p class="text-foreground-muted font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">Ergebnis · Discovery-Workshop</p>
+    <p class="font-display text-foreground mt-2 text-lg leading-tight font-bold tracking-tight sm:text-xl">Empfehlung und Festpreis</p>
+    <ol class="mt-4 grid gap-2.5">
+      {
+        kapitel.map((k, i) => (
+          <li class="wd-kap border-border flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm" style={`--wd-i: ${i};`}>
+            <span class="text-foreground-muted font-mono text-xs">{i + 1}</span>
+            <span class="text-foreground-secondary min-w-0 flex-1 leading-snug">{k}</span>
+            <Icon name="check-circle" size="sm" class="wd-haken text-brand-500 shrink-0" />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <div class="flex flex-col gap-4">
+    <div class="bg-background-secondary rounded-lg p-4">
+      <p class="text-foreground-muted text-[11px] font-semibold tracking-[0.14em] uppercase">Empfehlung</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {
+          optionen.map((o, i) => (
+            <span class:list={['rounded-full px-3 py-1 text-xs font-semibold', i === 0 ? 'wd-wahl bg-brand-500 text-white' : 'border-border text-foreground-muted border']}>{o}</span>
+          ))
+        }
+      </div>
+      <div class="mt-3 grid gap-1.5" aria-hidden="true">
+        <span class="bg-foreground-muted/15 h-2 w-full rounded"></span>
+        <span class="bg-foreground-muted/15 h-2 w-4/5 rounded"></span>
+      </div>
+    </div>
+    <div class="wd-preis border-brand-300 rounded-lg border-2 p-4">
+      <p class="text-foreground-muted text-[11px] font-semibold tracking-[0.14em] uppercase">Festpreis erste Stufe</p>
+      <p class="mt-2 flex items-baseline gap-2">
+        <span class="bg-foreground/80 inline-block h-6 w-28 rounded" aria-hidden="true"></span>
+        <span class="font-display text-foreground text-xl font-bold">€</span>
+      </p>
+      <p class="text-foreground-muted mt-2 text-xs">fest zugesagt, bevor gebaut wird</p>
+    </div>
+    <p class="text-brand-700 dark:text-brand-200 bg-brand-500/10 inline-flex items-center gap-2 self-start rounded-full px-3 py-1 text-xs font-semibold">
+      <Icon name="shield" size="xs" />
+      Gehört euch, ohne Bindung
+    </p>
+  </div>
+</div>
+
+<style>
+  .wd-haken {
+    animation: wd-hak 0.5s calc(0.4s + var(--wd-i) * 0.35s) cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  .wd-preis {
+    animation: wd-preis 0.6s 1.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes wd-hak {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+  @keyframes wd-preis {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wd-haken,
+    .wd-preis {
+      animation: none;
+    }
+  }
+</style>

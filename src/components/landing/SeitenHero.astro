@@ -1,10 +1,14 @@
 ---
 /**
- * Erster Bildschirm der Seiten außerhalb des Funnels, dasselbe Muster wie `SchlankPage`: links
- * Botschaft und ein Weiterlesen-Link, rechts ein Bild. Mobil steht der Link unter dem Bild. Das Bild kommt über den Standard-Slot.
+ * Erster Bildschirm der Seiten außerhalb des Funnels: links Botschaft, Knöpfe und eine
+ * Vertrauenszeile, rechts ein Bild (Standard-Slot). Mobil steht das Bild zwischen Text und Knöpfen.
+ *
+ * Seit 2026-12 großzügiger: mehr Luft oben und unten, größere H1, Eyebrow als Plakette und ein
+ * weicher Markenschein hinter dem Bild. Die Props sind gleich geblieben, neu ist nur `vertrauen`.
  */
 import { Picture } from 'astro:assets';
 import Blueprint from '@/components/hero-backgrounds/Blueprint.astro';
+import BrowserRahmen from '@/components/loesung/BrowserRahmen.astro';
 import Button from '@/components/ui/form/Button/Button.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
@@ -20,6 +24,10 @@ interface Props {
   knopf?: string;
   href?: string;
   zweiterKnopf?: { text: string; href: string };
+  /** Zeile „Marten Prieß spricht selbst mit euch“ auch ohne Hauptknopf zeigen. */
+  vertrauen?: boolean;
+  /** Bild im Browser-Rahmen mit dieser Adresse zeigen (wie auf den Lösungsseiten). */
+  rahmen?: string;
 }
 const {
   eyebrow,
@@ -29,68 +37,126 @@ const {
   knopf,
   href = contactLinks.cal,
   zweiterKnopf,
+  vertrauen = !!knopf,
+  rahmen,
 } = Astro.props;
 const mitBild = Astro.slots.has('default');
+const mitUnten = Astro.slots.has('unten');
+const extern = href.startsWith('http');
 ---
 
-<section class="relative overflow-x-clip">
+<section class="seiten-hero relative flex flex-col overflow-x-clip">
   <Blueprint />
   <div
-    class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_60%_50%_at_30%_40%,var(--color-background)_0%,transparent_75%)] opacity-80"
+    class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_60%_55%_at_25%_45%,var(--color-background)_0%,transparent_75%)] opacity-85"
     aria-hidden="true"
   >
   </div>
   <div
-    class:list={['relative z-10 mx-auto grid w-full max-w-7xl gap-x-14 gap-y-6 px-5 pt-24 pb-10 sm:px-8 sm:pt-28 lg:pb-16', mitBild && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto]']}
+    class:list={[
+      'container relative z-10 grid max-w-6xl flex-1 gap-x-14 gap-y-8 pt-28 pb-16 sm:pt-32',
+      mitBild ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:pt-36 lg:pb-20' : 'lg:pt-40 lg:pb-24',
+    ]}
   >
-    <div class:list={[mitBild ? 'lg:self-end' : 'max-w-3xl']}>
-      <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">
+    <div class:list={[mitBild ? 'lg:self-end' : 'max-w-4xl']}>
+      <p
+        class="border-brand-300/60 bg-card/70 text-brand-700 dark:border-brand-700 dark:text-brand-200 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-[0.14em] uppercase shadow-sm backdrop-blur-sm"
+      >
+        <span class="bg-brand-500 relative flex h-1.5 w-1.5 rounded-full" aria-hidden="true">
+          <span class="hero-puls bg-brand-500 absolute inset-0 rounded-full"></span>
+        </span>
         {eyebrow}
       </p>
       <h1
         lang="de"
-        class="font-display text-foreground mt-3 text-[2rem] leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.08] lg:text-[2.75rem] lg:leading-[1.12]"
+        class="font-display text-foreground mt-6 text-[2.25rem] leading-[1.08] font-bold tracking-tight text-balance hyphens-auto sm:text-5xl sm:leading-[1.05] lg:text-[2.7rem] lg:leading-[1.06] xl:text-[3.1rem]"
       >
         {titel}
         {titelFarbe && <span class="text-brand-500 block">{titelFarbe}</span>}
       </h1>
-      <p class="text-foreground-secondary mt-4 text-base leading-7 sm:text-lg sm:leading-8">{text}</p>
+      <p class="text-foreground-secondary mt-6 max-w-xl text-lg leading-8 sm:text-xl sm:leading-9">{text}</p>
     </div>
-    {mitBild && <div class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center"><slot /></div>}
+    {
+      mitBild && (
+        <div class="relative min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+          <div class="hero-schein pointer-events-none absolute -inset-8 -z-10 rounded-[3rem]" aria-hidden="true" />
+          {rahmen ? (
+            <BrowserRahmen url={rahmen}>
+              <slot />
+            </BrowserRahmen>
+          ) : (
+            <slot />
+          )}
+        </div>
+      )
+    }
     <div class="lg:self-start">
-      <div class="flex flex-wrap items-center gap-3">
-        {
-          knopf && (
-            <Button size="lg" href={href} target={href.startsWith('http') ? '_blank' : undefined}>
-              {knopf}
-              <Icon name={href.startsWith('http') ? 'arrow-up-right' : 'arrow-right'} size="sm" />
-            </Button>
-          )
-        }
-        {
-          zweiterKnopf && (
-            <Button variant="link" href={zweiterKnopf.href}>
-              {zweiterKnopf.text}
-              <Icon name="arrow-right" size="sm" />
-            </Button>
-          )
-        }
-      </div>
-      <div class:list={['mt-4 hidden items-center gap-3', knopf && 'lg:flex']}>
-        <Picture
-          src={founderPortrait}
-          alt="Marten Prieß, Gründer von RocketBase"
-          widths={[80, 160]}
-          sizes="2.5rem"
-          formats={['avif', 'webp']}
-          class="h-10 w-10 rounded-full object-cover object-[center_22%]"
-          pictureAttributes={{ class: 'shrink-0' }}
-          loading="eager"
-        />
-        <p class="text-foreground-muted text-sm leading-5">
-          Marten Prieß spricht selbst mit euch.<br />30 Minuten, online, kostenlos.
-        </p>
-      </div>
+      {
+        (knopf || zweiterKnopf) && (
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+            {knopf && (
+              <Button size="lg" href={href} target={extern ? '_blank' : undefined}>
+                {knopf}
+                <Icon name={extern ? 'arrow-up-right' : 'arrow-right'} size="sm" />
+              </Button>
+            )}
+            {zweiterKnopf && (
+              <Button variant={knopf ? 'link' : 'outline'} size={knopf ? undefined : 'lg'} href={zweiterKnopf.href}>
+                {zweiterKnopf.text}
+                <Icon name="arrow-right" size="sm" />
+              </Button>
+            )}
+          </div>
+        )
+      }
+      {
+        vertrauen && (
+          <div class="mt-7 flex items-center gap-3">
+            <Picture
+              src={founderPortrait}
+              alt=""
+              widths={[88, 176]}
+              sizes="2.75rem"
+              formats={['avif', 'webp']}
+              class="ring-background h-11 w-11 rounded-full object-cover object-[center_22%] shadow-sm ring-2"
+              pictureAttributes={{ class: 'shrink-0' }}
+              loading="eager"
+            />
+            <p class="text-foreground-muted text-sm leading-5">
+              <span class="text-foreground font-semibold">Marten Prieß spricht selbst mit euch.</span>
+              <br />
+              30 Minuten, online, kostenlos.
+            </p>
+          </div>
+        )
+      }
     </div>
   </div>
+  {mitUnten && <div class="relative z-10"><slot name="unten" /></div>}
 </section>
+
+<style>
+  .hero-schein {
+    background: radial-gradient(
+      60% 60% at 60% 45%,
+      color-mix(in oklch, var(--color-brand-400) 26%, transparent),
+      transparent 72%
+    );
+    filter: blur(8px);
+  }
+  .hero-puls {
+    animation: hero-puls 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes hero-puls {
+    75%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-puls {
+      animation: none;
+    }
+  }
+</style>

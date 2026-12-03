@@ -1,0 +1,211 @@
+---
+/**
+ * Klickbare Zeitleiste: Schritte auf einer Linie, die sich bis zum gewählten Schritt füllt,
+ * darunter die Tafel zum Schritt. Läuft beim ersten Scrollen einmal von selbst durch
+ * (lib/szene.ts, data-szene-folge) und hört auf, sobald jemand selbst klickt.
+ *
+ * Mit `liegtVor` je Schritt zeigt jede Tafel, was bis dahin vorliegt (aufsummiert, das Neue
+ * hervorgehoben), z. B. im Discovery-Workshop: Agenda, aufgenommener Ablauf, Zielbild, Festpreis.
+ *
+ * Genutzt auf /leistungen/ (Der Weg) und /discovery-workshop/ (Ablauf). Ohne JS stehen alle
+ * Tafeln untereinander; bei reduzierter Bewegung läuft nichts von selbst.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import '@/styles/reiter.css';
+
+export interface Schritt {
+  titel: string;
+  meta: string;
+  text: string;
+  icon: string;
+  liegtVor?: string[];
+}
+interface Props {
+  schritte: Schritt[];
+  /** Präfix für die ids, damit zwei Zeitleisten auf einer Seite nicht kollidieren. */
+  name: string;
+  liegtVorTitel?: string;
+  /** Schritt, der ohne Klick gewählt ist (0-basiert). */
+  start?: number;
+}
+const { schritte, name, liegtVorTitel = 'Was bis hier vorliegt', start = 0 } = Astro.props;
+const n = schritte.length;
+const folge = schritte
+  .map((_, i) => i)
+  .filter((i) => i > start)
+  .map((i) => `[data-schritt='${i}']`)
+  .join(',');
+const kumuliert = schritte.map((_, i) =>
+  schritte.slice(0, i + 1).flatMap((s, j) => (s.liegtVor ?? []).map((t) => ({ t, neu: j === i })))
+);
+---
+
+<div
+  data-reiter
+  data-reiter-start={start}
+  data-szene
+  data-szene-folge={folge}
+  data-szene-takt="2400"
+  data-szene-pause="700"
+  class="zl"
+  style={`--zl-n: ${n}; --reiter-i: ${start};`}
+>
+  <div data-reiter-liste role="tablist" aria-label="Schritte" class="relative mx-auto max-w-4xl">
+    <span class="zl-schiene" aria-hidden="true"><span class="zl-fuell"></span></span>
+    <div class="relative grid" style={`grid-template-columns: repeat(${n}, minmax(0, 1fr));`}>
+      {
+        schritte.map((s, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${name}-k-${i}`}
+            aria-controls={`${name}-t-${i}`}
+            aria-selected={i === start ? 'true' : 'false'}
+            tabindex={i === start ? 0 : -1}
+            data-reiter-knopf
+            data-schritt={i}
+            lang="de" class="zl-knopf group flex min-w-0 flex-col items-center gap-3 px-0.5 text-center"
+            style={`--zl-k: ${i};`}
+          >
+            <span class="zl-punkt border-border bg-card text-foreground-muted relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border-2 transition-all duration-300 sm:h-14 sm:w-14">
+              <Icon name={s.icon} size="md" />
+            </span>
+            <span class="flex flex-col">
+              <span class="text-foreground-muted font-mono text-[11px] font-semibold tracking-[0.18em]">{String(i + 1).padStart(2, '0')}</span>
+              <span class="zl-titel text-foreground-secondary font-display text-xs leading-tight hyphens-auto break-words sm:text-sm md:text-base font-bold tracking-tight">{s.titel}</span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="mx-auto mt-10 max-w-4xl space-y-4 lg:mt-12">
+    {
+      schritte.map((s, i) => (
+        <div
+          id={`${name}-t-${i}`}
+          role="tabpanel"
+          aria-labelledby={`${name}-k-${i}`}
+          data-reiter-tafel
+          class:list={[
+            'border-border bg-card grid gap-6 rounded-3xl border p-6 shadow-[0_24px_60px_-34px_oklch(35%_0.08_265/0.4)] sm:p-8',
+            kumuliert[i]!.length > 0 && 'md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:gap-10',
+          ]}
+        >
+          <div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="bg-brand-500 flex h-9 w-9 items-center justify-center rounded-xl font-mono text-sm font-bold text-white">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="font-display text-foreground text-2xl font-bold tracking-tight">{s.titel}</h3>
+              <span class="bg-brand-500/10 text-brand-700 dark:text-brand-200 rounded-full px-3 py-1 text-xs font-semibold">{s.meta}</span>
+            </div>
+            <p class="text-foreground-secondary mt-4 text-[1.0625rem] leading-8">{s.text}</p>
+          </div>
+          {kumuliert[i]!.length > 0 && (
+            <div class="bg-background-secondary rounded-2xl p-5">
+              <p class="text-foreground-muted text-xs font-semibold tracking-[0.14em] uppercase">{liegtVorTitel}</p>
+              <ul class="mt-3 grid gap-2">
+                {kumuliert[i]!.map((e) => (
+                  <li class:list={['zl-liegt flex items-start gap-2.5 text-sm leading-6', e.neu ? 'text-foreground font-semibold' : 'text-foreground-secondary']} data-neu={e.neu ? '' : undefined}>
+                    <Icon name="check-circle" size="sm" class:list={['mt-0.5 shrink-0', e.neu ? 'text-brand-500' : 'text-foreground-muted']} />
+                    <span>{e.t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .zl-schiene {
+    position: absolute;
+    top: 1.5rem;
+    left: calc(50% / var(--zl-n));
+    right: calc(50% / var(--zl-n));
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+  @media (min-width: 640px) {
+    .zl-schiene {
+      top: 1.75rem;
+    }
+  }
+  .zl-fuell {
+    position: absolute;
+    inset: 0;
+    background: var(--color-brand-500);
+    transform-origin: left;
+    transform: scaleX(calc(var(--reiter-i, 0) / (var(--zl-n) - 1)));
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .zl-knopf {
+    cursor: pointer;
+    border-radius: 1rem;
+  }
+  .zl-knopf:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 4px;
+  }
+  .zl-knopf:hover .zl-punkt {
+    border-color: var(--color-brand-400);
+    color: var(--color-brand-500);
+  }
+  /* Erledigte Schritte: Rand in Marke */
+  .zl-knopf .zl-punkt {
+    transition-delay: 0.15s;
+  }
+  [data-reiter-aktiv] .zl-knopf[aria-selected='true'] .zl-punkt {
+    background: var(--color-brand-500);
+    border-color: var(--color-brand-500);
+    color: white;
+    scale: 1.08;
+    box-shadow: 0 14px 30px -12px var(--color-brand-500);
+  }
+  .zl-knopf[aria-selected='true'] .zl-titel {
+    color: var(--color-foreground);
+  }
+  .zl-liegt[data-neu] {
+    animation: zl-neu 0.6s 0.15s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes zl-neu {
+    from {
+      opacity: 0;
+      translate: -8px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zl-fuell,
+    .zl-punkt {
+      transition: none !important;
+    }
+    .zl-liegt[data-neu] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { reiterStarten } from '@/lib/reiter';
+  import { szenenStarten } from '@/lib/szene';
+  // Erst die Reiter, damit die automatische Folge schon fertige Knöpfe klickt.
+  reiterStarten();
+  szenenStarten();
+  // Erledigte Schritte (vor dem aktiven) bekommen einen Markenrand.
+  document.querySelectorAll<HTMLElement>('.zl[data-reiter]').forEach((box) => {
+    const mark = () => {
+      const i = Number(box.dataset.reiterAktiv ?? 0);
+      box.querySelectorAll<HTMLElement>('.zl-punkt').forEach((p, j) => {
+        p.classList.toggle('border-brand-300', j < i);
+        p.classList.toggle('text-brand-500', j < i);
+      });
+    };
+    box.addEventListener('reiter:wahl', mark);
+    mark();
+  });
+</script>

@@ -63,7 +63,9 @@ function autoKlick(el: HTMLElement) {
   const zaehlen = el.dataset.szeneZaehlen;
   if (zaehlen) el.querySelectorAll<HTMLElement>(zaehlen).forEach((z) => hochzaehlen(z, 1100));
   let eingegriffen = false;
-  el.addEventListener('pointerdown', () => (eingegriffen = true), { once: true, capture: true });
+  // Maus, Touch oder Tastatur: Sobald jemand selbst bedient, klickt die Szene nicht mehr von allein.
+  for (const typ of ['pointerdown', 'keydown', 'focusin'])
+    el.addEventListener(typ, () => (eingegriffen = true), { once: true, capture: true });
   const pause = Number(el.dataset.szenePause ?? 900);
   const klick = el.dataset.szeneKlick;
   if (klick) {

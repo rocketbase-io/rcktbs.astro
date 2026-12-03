@@ -1159,3 +1159,27 @@
     visibility: visible;
   }
 }
+
+/* -----------------------------------------------------------------------------
+   Flächen für Abschnitte (Redesign 2026-12). Hell: leicht markenblau getönt statt
+   neutralgrau, damit sich Abschnitte sichtbar voneinander absetzen. Dunkle Bänder
+   in Nachtblau statt Schwarz, passend zum Dark Mode. Eigene Klassen statt geänderter
+   Tokens, damit die Funnel-Seiten unverändert bleiben.
+   ----------------------------------------------------------------------------- */
+:root {
+  --flaeche-ton: oklch(96.6% 0.016 262);
+  --flaeche-ton-rand: oklch(90.5% 0.022 262);
+  --flaeche-tief: oklch(23% 0.045 264);
+}
+.dark {
+  --flaeche-ton: var(--background-secondary);
+  --flaeche-ton-rand: var(--border);
+  --flaeche-tief: oklch(13.5% 0.022 262);
+}
+.flaeche-ton {
+  background-color: var(--flaeche-ton);
+  border-color: var(--flaeche-ton-rand);
+}
+.flaeche-tief {
+  background-color: var(--flaeche-tief);
+}

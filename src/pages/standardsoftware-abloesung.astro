@@ -1,17 +1,21 @@
 ---
 /**
  * Standardsoftware ablösen: keine vierte Tür, sondern „das Ganze“ quer über Angebot, Einsatz und
- * Zahlen. Inhalt in components/abloesung/AbloesungPage.astro. Seit 2026-10-07 neu, ohne Funnel.
+ * Zahlen. Gerüst in components/loesung/LoesungPage.astro, kurze Texte in data/loesungen.ts.
  */
 import LandingLayout from '@/layouts/LandingLayout.astro';
 import { Image } from 'astro:assets';
 import Landschaft from '@/components/abloesung/Landschaft.astro';
-import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
+import LoesungPage from '@/components/loesung/LoesungPage.astro';
+import BrowserRahmen from '@/components/loesung/BrowserRahmen.astro';
+import Datenuebernahme from '@/components/abloesung/Datenuebernahme.astro';
+import auftrag from '@/assets/references/metall-order.png';
 import Abloeseplan from '@/components/abloesung/Abloeseplan.astro';
 import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
 import HeuteAbloesung from '@/components/abloesung/HeuteAbloesung.astro';
 import kundenstandorte from '@/assets/references/kundenstandorte-uebersicht-demo-1920.png';
 import { eigeneSoftware, preisFrage } from '@/data/funnelSchlank';
+import { abloesungInhalt } from '@/data/loesungen';
 import { additionalCases, cases } from '@/data/rocketbase';
 import { abloesungFaqs } from '@/components/abloesung/faqs';
 import { createServiceSchema, createFAQSchema } from '@/lib/schema';
@@ -35,19 +39,33 @@ const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'sam-vortei
   routeId="standardsoftwareAbloesung"
   extraSchemas={[serviceSchema, createFAQSchema(abloesungFaqs.map((f) => ({ question: f.q, answer: f.a })))]}
 >
-  <SchlankPage mehrTitel="Aus vielen Programmen wird eins, Stück für Stück" tor={eigeneSoftware} modus="seite" blogTuer="abloesung" faqs={[preisFrage, ...abloesungFaqs]} headline="Eigene Software statt Branchensoftware, Schritt für Schritt" zitat={stimme}>
-  <Image
-    slot="hero"
-    src={kundenstandorte}
-    alt="Kundenstandorte und Berater auf einer Deutschlandkarte, Demo-Daten"
-    widths={[640, 960, 1280]}
-    sizes="(min-width: 1024px) 50vw, 100vw"
-    class="border-border w-full rounded-2xl border shadow-xl"
-    loading="eager"
-  />
-  <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
-  <AbloeseplanMobil class="lg:hidden" />
-  <HeuteAbloesung slot="heute" />
-  <Landschaft slot="mehr" />
-</SchlankPage>
+  <LoesungPage
+    tor={eigeneSoftware}
+    inhalt={abloesungInhalt}
+    headline="Eigene Software statt Branchensoftware, Schritt für Schritt"
+    heroUrl="app.euer-betrieb.de/kunden"
+    blogTuer="abloesung"
+    faqs={[preisFrage, ...abloesungFaqs]}
+    zitat={stimme}
+  >
+    <Image
+      slot="hero"
+      src={kundenstandorte}
+      alt="Kundenstandorte und Berater auf einer Deutschlandkarte, Demo-Daten"
+      widths={[640, 960, 1280]}
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      class="block w-full"
+      loading="eager"
+    />
+    <div slot="tab-0">
+      <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
+      <AbloeseplanMobil class="lg:hidden" />
+    </div>
+    <Datenuebernahme slot="tab-1" />
+    <Landschaft slot="tab-2" />
+    <HeuteAbloesung slot="heute" />
+    <BrowserRahmen slot="danach" url="app.euer-betrieb.de/auftraege/26-107" neigen={false}>
+      <Image src={auftrag} alt="Auftrag mit Rahmendaten, Fertigungsvorgängen und Material, jede Angabe in ihrem Feld, Demo-Daten" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 45vw, 100vw" class="block w-full" />
+    </BrowserRahmen>
+  </LoesungPage>
 </LandingLayout>
