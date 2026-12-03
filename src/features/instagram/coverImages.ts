@@ -4,6 +4,7 @@ import angebotFunkstille from '@/assets/instagram/angebot-funkstille.jpg';
 import angebotFunkstilleAnimiert from '@/assets/instagram/angebot-funkstille-animiert.jpg';
 import dreiStellen from '@/assets/instagram/drei-stellen.jpg';
 import einsatzEinerKrank from '@/assets/instagram/einsatz-einer-krank.jpg';
+import kiSagtAllesSicher from '@/assets/instagram/ki-sagt-alles-sicher.jpg';
 import kundenAusDemKopf from '@/assets/instagram/kunden-aus-dem-kopf.jpg';
 import quartalsberichtExcel from '@/assets/instagram/quartalsbericht-excel.jpg';
 import serverSchrankRechenzentrum from '@/assets/instagram/server-schrank-rechenzentrum.jpg';
@@ -40,6 +41,7 @@ import zahlenCockpit from '@/assets/instagram/zahlen-cockpit.jpg';
 export const instagramCovers: Record<string, ImageMetadata> = {
   // Vorläufige Schlüssel, bis die echten Shortcodes eingetragen sind, siehe src/data/instagram.ts.
   'reel-7-uhr-einer-krank': einsatzEinerKrank,
+  'karussell-ki-sagt-alles-sicher': kiSagtAllesSicher,
   'reel-software-check-darunter': softwareCheckReel,
   'karussell-4-fragen-die-eure-ki-nie-stellt': softwareCheckKarussell,
   // Reels: das Cover (9:16) auf 4:5 beschnitten.

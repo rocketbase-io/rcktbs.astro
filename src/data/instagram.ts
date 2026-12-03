@@ -111,7 +111,7 @@ export const instagramPosts: InstagramPost[] = [
     titel: 'Die KI sagt: alles sicher.',
     text: 'Die KI prüft, was sie selbst geschrieben hat. Was keiner fragt, prüft sie nicht. Erfahrene Entwickler prüfen eure Software, mit Prüfbericht für Kunden und Auditoren.',
     hook: 'Die KI sagt: alles sicher.',
-    datum: '2026-12-01',
+    datum: '2026-11-29',
   },
   {
     // Reel „Läuft. Und die Datenbank ist weg.“ (2026-11-12). Vorläufiger
