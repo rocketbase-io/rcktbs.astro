@@ -96,6 +96,24 @@ export type InstagramPost = InstagramPostMitBeitrag | InstagramPostMitUrl;
 
 export const instagramPosts: InstagramPost[] = [
   {
+    // Reel T2-B „7 Uhr. Einer krank.“ Vorläufiger Schlüssel, bis der echte Shortcode eingetragen ist.
+    code: 'reel-7-uhr-einer-krank',
+    url: '/einsatzplanung/',
+    titel: '7 Uhr. Einer krank.',
+    text: 'Fällt jemand aus, seht ihr sofort, wer einspringen kann. Was erledigt ist, wird zur Rechnung. Eigene Software nach eurem Ablauf, statt Excel und Stundenzettel.',
+    hook: '7 Uhr. Einer krank.',
+    datum: '2026-12-03',
+  },
+  {
+    // Karussell „Die KI sagt: alles sicher.“ Vorläufiger Schlüssel, bis der echte Shortcode eingetragen ist.
+    code: 'karussell-ki-sagt-alles-sicher',
+    url: '/software-check/',
+    titel: 'Die KI sagt: alles sicher.',
+    text: 'Die KI prüft, was sie selbst geschrieben hat. Was keiner fragt, prüft sie nicht. Erfahrene Entwickler prüfen eure Software, mit Prüfbericht für Kunden und Auditoren.',
+    hook: 'Die KI sagt: alles sicher.',
+    datum: '2026-11-29',
+  },
+  {
     // Reel „Läuft. Und die Datenbank ist weg.“ (2026-11-12). Vorläufiger
     // Schlüssel, bis der echte Shortcode eingetragen ist.
     code: 'reel-software-check-darunter',
