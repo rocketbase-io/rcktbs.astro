@@ -38,12 +38,23 @@ export interface InstagramEintrag {
   kategorie: InstagramKategorie | null;
 }
 
+/** Heutiges Datum in Berlin als `YYYY-MM-DD` (der Build läuft in UTC). */
+function heuteInBerlin(): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+}
+
 export async function ladeInstagramEintraege(): Promise<InstagramEintrag[]> {
   const alleBeitraege = await getCollection('blog', ({ data }) =>
     import.meta.env.PROD ? data.draft !== true : true
   );
 
-  const sortiert = [...instagramPosts].sort((a, b) => b.datum.localeCompare(a.datum));
+  // Geplante Posts stehen vorab in der Liste und erscheinen erst an ihrem Tag. Die Seite
+  // ist statisch: Sichtbar wird ein Eintrag mit dem ersten Build ab seinem Datum, dafür
+  // baut netlify/functions/daily-rebuild.ts die Seite jeden Morgen neu.
+  const heute = heuteInBerlin();
+  const sortiert = instagramPosts
+    .filter((eintrag) => eintrag.datum.slice(0, 10) <= heute)
+    .sort((a, b) => b.datum.localeCompare(a.datum));
   const eintraege: InstagramEintrag[] = [];
 
   for (const eintrag of sortiert) {

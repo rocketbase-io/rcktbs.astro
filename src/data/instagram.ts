@@ -32,8 +32,10 @@ interface InstagramPostBasis {
    */
   hook: string;
   /**
-   * Erscheinungsdatum (ISO), nur für die Sortierung — neueste zuerst. Zwei Posts am
-   * selben Tag bekommen eine Uhrzeit (`2026-11-12T12:00`).
+   * Erscheinungsdatum (ISO). Sortiert die Liste (neueste zuerst) und ist zugleich
+   * "sichtbar ab": Ein Eintrag mit Datum in der Zukunft erscheint erst ab diesem Tag
+   * (Berliner Zeit), siehe `ladeInstagramEintraege`. Geplante Posts lassen sich so
+   * vorab anlegen. Zwei Posts am selben Tag bekommen eine Uhrzeit (`2026-11-12T12:00`).
    */
   datum: string;
   /**
@@ -95,6 +97,42 @@ interface InstagramPostMitUrl extends InstagramPostBasis {
 export type InstagramPost = InstagramPostMitBeitrag | InstagramPostMitUrl;
 
 export const instagramPosts: InstagramPost[] = [
+  {
+    // Reel T3-A „Zahlen kennen, durchschlafen“, geplant für den 21.12. Vorläufiger Schlüssel.
+    code: 'reel-zahlen-licht-aus',
+    url: '/f/zahlen/',
+    titel: 'Wer seine Zahlen kennt, schläft durch.',
+    text: 'Umsatz, Aufträge und Liquidität mit dem Stand von heute Morgen, in einer Software. Nicht erst, wenn die Auswertung kommt.',
+    hook: 'Wer seine Zahlen kennt, schläft durch.',
+    datum: '2026-12-21',
+  },
+  {
+    // Reel T4-A „Größe Standard“, geplant für den 16.12. Vorläufiger Schlüssel.
+    code: 'reel-groesse-standard',
+    url: '/f/eigene-software/',
+    titel: 'Von der Stange?',
+    text: 'Standardsoftware passt jedem ein bisschen und keinem richtig. Wie Software aussieht, die nach eurem Ablauf gebaut ist.',
+    hook: 'Von der Stange?',
+    datum: '2026-12-16',
+  },
+  {
+    // Reel T5-A „Erst prüfen, dann abheben“, geplant für den 14.12. Vorläufiger Schlüssel.
+    code: 'reel-erst-pruefen-dann-abheben',
+    url: '/f/software-check-ki/',
+    titel: 'Erst prüfen, dann abheben.',
+    text: 'Wer darf was, gibt es ein Backup, was passiert beim nächsten Update? Wir prüfen eure selbst gebaute Software für euch.',
+    hook: 'Erst prüfen, dann abheben.',
+    datum: '2026-12-14',
+  },
+  {
+    // Reel T1-A „Excel sagt das eine“ (2026-12-09). Vorläufiger Schlüssel.
+    code: 'reel-excel-sagt-das-eine',
+    url: '/angebote/',
+    titel: 'Welche Zahl stimmt?',
+    text: 'Excel sagt das eine, das Angebot das andere. Mit dem Angebotsbaustein rechnet das Angebot selbst, und es gibt nur noch eine Zahl.',
+    hook: 'Excel sagt das eine. Das Angebot das andere.',
+    datum: '2026-12-09',
+  },
   {
     // Reel T2-B „7 Uhr. Einer krank.“ Vorläufiger Schlüssel, bis der echte Shortcode eingetragen ist.
     code: 'reel-7-uhr-einer-krank',
