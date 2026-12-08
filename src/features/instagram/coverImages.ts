@@ -12,6 +12,7 @@ import quartalsberichtExcel from '@/assets/instagram/quartalsbericht-excel.jpg';
 import serverSchrankRechenzentrum from '@/assets/instagram/server-schrank-rechenzentrum.jpg';
 import softwareCheckErstPruefen from '@/assets/instagram/software-check-erst-pruefen.jpg';
 import softwareCheckKarussell from '@/assets/instagram/software-check-karussell.jpg';
+import softwareCheckMarten from '@/assets/instagram/software-check-marten.jpg';
 import softwareCheckReel from '@/assets/instagram/software-check-reel.jpg';
 import toolsNullUeberblick from '@/assets/instagram/tools-null-ueberblick.jpg';
 import zahlenCockpit from '@/assets/instagram/zahlen-cockpit.jpg';
@@ -48,6 +49,7 @@ export const instagramCovers: Record<string, ImageMetadata> = {
   'reel-groesse-standard': eigeneSoftwareGroesseStandard,
   'reel-erst-pruefen-dann-abheben': softwareCheckErstPruefen,
   'reel-excel-sagt-das-eine': angebotExcelSagtDasEine,
+  'reel-software-check-marten': softwareCheckMarten,
   'reel-7-uhr-einer-krank': einsatzEinerKrank,
   'karussell-ki-sagt-alles-sicher': kiSagtAllesSicher,
   'reel-software-check-darunter': softwareCheckReel,

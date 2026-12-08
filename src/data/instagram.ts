@@ -136,6 +136,15 @@ export const instagramPosts: InstagramPost[] = [
     datum: '2026-12-09',
   },
   {
+    // Reel mit Marten zum Software-Check (2026-12-07). Vorläufiger Schlüssel.
+    code: 'reel-software-check-marten',
+    url: '/software-check/',
+    titel: 'Hält eure Software, wenn jemand draufschaut?',
+    text: 'Marten zeigt zwei Stellen, die wir bei jedem Software-Check prüfen: Wer sieht welche Daten, und was passiert, wenn etwas ausfällt?',
+    hook: 'Hält eure Software, wenn jemand draufschaut?',
+    datum: '2026-12-07',
+  },
+  {
     // Reel T2-B „7 Uhr. Einer krank.“ Vorläufiger Schlüssel, bis der echte Shortcode eingetragen ist.
     code: 'reel-7-uhr-einer-krank',
     url: '/einsatzplanung/',
