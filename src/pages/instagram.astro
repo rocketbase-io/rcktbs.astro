@@ -17,6 +17,7 @@ import { Picture } from 'astro:assets';
 import PageLayout from '@/layouts/PageLayout.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import {
+  heuteInBerlin,
   ladeInstagramEintraege,
   ladeRubrikBeitraege,
   mitTracking,
@@ -41,9 +42,24 @@ const rubriken = await Promise.all(
   }))
 ).then((liste) => liste.filter((r) => r.eintraege.length > 0));
 
-const eintraege = alle.filter((e) => e.kategorie === null);
-const kacheln = eintraege.slice(0, KACHEL_ANZAHL);
-const weitere = eintraege.slice(KACHEL_ANZAHL);
+// Jeder Eintrag wird in beiden Formen ausgegeben, als Kachel und als Linkzeile, und eine
+// davon ist sichtbar. Geplante Posts (Datum in der Zukunft) stehen vorab in der Liste und
+// sind ausgeblendet. Der Stand hier ist der des Build-Tags; das Script am Seitenende
+// rechnet ihn beim Aufruf mit dem heutigen Datum neu, damit ein geplanter Post an seinem
+// Tag ohne neuen Build erscheint.
+const heute = heuteInBerlin();
+let sichtbare = 0;
+const eintraege = alle
+  .filter((e) => e.kategorie === null)
+  .map((eintrag) => {
+    const platz = eintrag.ab <= heute ? sichtbare++ : -1;
+    return {
+      ...eintrag,
+      alsKachel: platz >= 0 && platz < KACHEL_ANZAHL,
+      alsZeile: platz >= KACHEL_ANZAHL,
+    };
+  });
+const hatZeilen = eintraege.some((e) => e.alsZeile);
 
 const titel = 'Links aus unseren Instagram-Posts';
 const beschreibung =
@@ -59,9 +75,7 @@ const beschreibung =
 >
   <section class="border-border bg-background-secondary border-b py-14 sm:py-16">
     <div class="container max-w-5xl">
-      <p
-        class="text-brand-600 dark:text-brand-300 inline-flex items-center gap-2 text-sm font-semibold tracking-[0.22em] uppercase"
-      >
+      <p class="text-brand-600 dark:text-brand-300 inline-flex items-center gap-2 text-sm font-semibold tracking-[0.22em] uppercase">
         <Icon name="instagram" size="sm" />
         Instagram
       </p>
@@ -81,118 +95,23 @@ const beschreibung =
   <!-- Rubriken: feste Ziele, die unabhängig vom aktuellen Post erreichbar
        bleiben sollen — zuerst der Angebotsbaustein als Ziel der Angebots-Posts.
        Erster Eintrag groß (die Funnel-Seite), die Blogbeiträge darunter als schlichte Linkzeilen, damit die Seite im Fokus bleibt. -->
-  {
-    rubriken.map((rubrik) => (
-      <section class="border-border border-b py-12 sm:py-16">
-        <div class="container max-w-5xl">
-          <h2 class="text-brand-600 text-xs font-semibold tracking-[0.22em] uppercase">
-            {rubrik.titel}
-          </h2>
-          <p class="text-foreground-secondary mt-3 max-w-2xl text-sm leading-6 sm:text-base">
-            {rubrik.text}
-          </p>
-          <ul class="mt-6 grid gap-6 lg:grid-cols-2">
-            {rubrik.eintraege.map((eintrag) => (
-              <li class="lg:col-span-2">
-                <article class="group border-border bg-card hover:border-border-strong h-full overflow-hidden rounded-[2rem] border shadow-sm transition-[transform,box-shadow,border-color] duration-300 will-change-transform [backface-visibility:hidden] hover:shadow-[0_20px_45px_rgba(34,43,74,0.1)]">
-                  <a
-                    href={mitTracking(eintrag.href)}
-                    data-instagram-link
-                    class="grid h-full grid-cols-1 sm:grid-cols-[18rem_1fr]"
-                  >
-                    {eintrag.bild ? (
-                      <div class="overflow-hidden">
-                        <Picture
-                          src={eintrag.bild}
-                          alt={eintrag.bildAlt}
-                          widths={[320, 512, 640]}
-                          sizes="(min-width: 640px) 18rem, 100vw"
-                          formats={['avif', 'webp']}
-                          class="aspect-[16/10] h-full w-full object-cover object-left-top transition-transform duration-700 group-hover:scale-[1.04] sm:aspect-auto"
-                          loading="lazy"
-                        />
-                      </div>
-                    ) : (
-                      // Platzhalter, bis das Bild aus dem Instagram-Post da ist (coverImages.ts).
-                      <div class="border-brand-300/60 bg-background-secondary relative flex aspect-[4/5] flex-col items-center justify-center gap-3 overflow-hidden border-b border-dashed p-6 text-center sm:border-r sm:border-b-0">
-                        <div
-                          class="bg-grid-pattern pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_75%)] opacity-40"
-                          aria-hidden="true"
-                        />
-                        <span class="bg-brand-500/10 text-brand-600 dark:text-brand-300 relative flex h-12 w-12 items-center justify-center rounded-full">
-                          <Icon name="instagram" size="md" />
-                        </span>
-                        <p class="text-foreground-muted relative font-mono text-[11px] font-semibold tracking-[0.18em] uppercase">
-                          Bild folgt
-                        </p>
-                        <p class="text-foreground-secondary relative max-w-[13rem] text-xs leading-5">
-                          Kachel aus dem Instagram-Post zum Angebotsbaustein
-                        </p>
-                      </div>
-                    )}
-                    <div class="flex flex-col p-6 sm:p-8">
-                      <h3 class="font-display text-foreground text-xl leading-snug font-bold text-balance sm:text-2xl">
-                        {eintrag.titel}
-                      </h3>
-                      {eintrag.text && (
-                        <p class="text-foreground-secondary mt-3 text-sm leading-6 sm:text-base">
-                          {eintrag.text}
-                        </p>
-                      )}
-                      <div class="text-brand-600 mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold transition-transform duration-300 group-hover:translate-x-1">
-                        Zur Seite
-                        <Icon name="arrow-right" size="sm" />
-                      </div>
-                    </div>
-                  </a>
-                </article>
-              </li>
-            ))}
-          </ul>
-          {rubrik.beitragLinks.length > 0 && (
-            <ul class="border-border mt-6 border-t">
-              {rubrik.beitragLinks.map((beitrag) => (
-                <li class="border-border border-b">
-                  <a
-                    href={mitTracking(beitrag.href)}
-                    data-instagram-link
-                    class="group hover:bg-background-secondary flex items-baseline justify-between gap-4 py-4 transition-colors"
-                  >
-                    <span class="text-foreground group-hover:text-brand-600 text-base leading-snug font-medium transition-colors">
-                      {beitrag.titel}
-                    </span>
-                    <span class="text-foreground-muted group-hover:text-brand-600 shrink-0 transition-[color,transform] duration-300 group-hover:translate-x-1">
-                      <Icon name="arrow-right" size="sm" />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-    ))
-  }
-
-  <section class="py-12 sm:py-16">
-    <div class="container max-w-5xl">
-      {
-        rubriken.length > 0 && (
-          <h2 class="text-foreground-muted mb-6 text-xs font-semibold tracking-[0.22em] uppercase">
-            Zu den Posts
-          </h2>
-        )
-      }
-      <!-- Kacheln: Bild und Text gleich breit; ab lg zwei Kacheln nebeneinander. -->
-      <ul class="grid gap-6 lg:grid-cols-2">
-        {
-          kacheln.map((eintrag) => (
-            <li>
+  {rubriken.map((rubrik) => (
+    <section class="border-border border-b py-12 sm:py-16">
+      <div class="container max-w-5xl">
+        <h2 class="text-brand-600 text-xs font-semibold tracking-[0.22em] uppercase">
+          {rubrik.titel}
+        </h2>
+        <p class="text-foreground-secondary mt-3 max-w-2xl text-sm leading-6 sm:text-base">
+          {rubrik.text}
+        </p>
+        <ul class="mt-6 grid gap-6 lg:grid-cols-2">
+          {rubrik.eintraege.map((eintrag) => (
+            <li class="lg:col-span-2">
               <article class="group border-border bg-card hover:border-border-strong h-full overflow-hidden rounded-[2rem] border shadow-sm transition-[transform,box-shadow,border-color] duration-300 will-change-transform [backface-visibility:hidden] hover:shadow-[0_20px_45px_rgba(34,43,74,0.1)]">
                 <a
                   href={mitTracking(eintrag.href)}
                   data-instagram-link
-                  class="grid h-full grid-cols-1 sm:grid-cols-2"
+                  class="grid h-full grid-cols-1 sm:grid-cols-[18rem_1fr]"
                 >
                   {eintrag.bild ? (
                     <div class="overflow-hidden">
@@ -200,73 +119,163 @@ const beschreibung =
                         src={eintrag.bild}
                         alt={eintrag.bildAlt}
                         widths={[320, 512, 640]}
-                        sizes="(min-width: 1024px) 15rem, (min-width: 640px) 45vw, 100vw"
+                        sizes="(min-width: 640px) 18rem, 100vw"
                         formats={['avif', 'webp']}
-                        class="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        class="aspect-[16/10] h-full w-full object-cover object-left-top transition-transform duration-700 group-hover:scale-[1.04] sm:aspect-auto"
                         loading="lazy"
                       />
                     </div>
                   ) : (
-                    <div class="bg-background-secondary flex aspect-[4/5] items-center justify-center">
-                      <span class="text-brand-500/40">
-                        <Icon name="instagram" size="lg" />
+                    // Platzhalter, bis das Bild aus dem Instagram-Post da ist (coverImages.ts).
+                    <div class="border-brand-300/60 bg-background-secondary relative flex aspect-[4/5] flex-col items-center justify-center gap-3 overflow-hidden border-b border-dashed p-6 text-center sm:border-r sm:border-b-0">
+                      <div
+                        class="bg-grid-pattern pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_75%)] opacity-40"
+                        aria-hidden="true"
+                      />
+                      <span class="bg-brand-500/10 text-brand-600 dark:text-brand-300 relative flex h-12 w-12 items-center justify-center rounded-full">
+                        <Icon name="instagram" size="md" />
                       </span>
+                      <p class="text-foreground-muted relative font-mono text-[11px] font-semibold tracking-[0.18em] uppercase">
+                        Bild folgt
+                      </p>
+                      <p class="text-foreground-secondary relative max-w-[13rem] text-xs leading-5">
+                        Kachel aus dem Instagram-Post zum Angebotsbaustein
+                      </p>
                     </div>
                   )}
-
-                  <div class="flex flex-col p-6">
-                    <h2 class="font-display text-foreground text-lg leading-snug font-bold text-balance">
+                  <div class="flex flex-col p-6 sm:p-8">
+                    <h3 class="font-display text-foreground text-xl leading-snug font-bold text-balance sm:text-2xl">
                       {eintrag.titel}
-                    </h2>
+                    </h3>
                     {eintrag.text && (
-                      <p class="text-foreground-secondary mt-3 line-clamp-4 text-sm leading-6">
+                      <p class="text-foreground-secondary mt-3 text-sm leading-6 sm:text-base">
                         {eintrag.text}
                       </p>
                     )}
                     <div class="text-brand-600 mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold transition-transform duration-300 group-hover:translate-x-1">
-                      {eintrag.href.startsWith('/blog/') ? 'Zum Artikel' : 'Zur Seite'}
+                      Zur Seite
                       <Icon name="arrow-right" size="sm" />
                     </div>
                   </div>
                 </a>
               </article>
             </li>
-          ))
-        }
+          ))}
+        </ul>
+        {rubrik.beitragLinks.length > 0 && (
+          <ul class="border-border mt-6 border-t">
+            {rubrik.beitragLinks.map((beitrag) => (
+              <li class="border-border border-b">
+                <a
+                  href={mitTracking(beitrag.href)}
+                  data-instagram-link
+                  class="group hover:bg-background-secondary flex items-baseline justify-between gap-4 py-4 transition-colors"
+                >
+                  <span class="text-foreground group-hover:text-brand-600 text-base leading-snug font-medium transition-colors">
+                    {beitrag.titel}
+                  </span>
+                  <span class="text-foreground-muted group-hover:text-brand-600 shrink-0 transition-[color,transform] duration-300 group-hover:translate-x-1">
+                    <Icon name="arrow-right" size="sm" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="py-12 sm:py-16">
+    <div class="container max-w-5xl">
+      {rubriken.length > 0 && (
+        <h2 class="text-foreground-muted mb-6 text-xs font-semibold tracking-[0.22em] uppercase">
+          Zu den Posts
+        </h2>
+      )}
+      <!-- Kacheln: Bild und Text gleich breit; ab lg zwei Kacheln nebeneinander. -->
+      <ul class="grid gap-6 lg:grid-cols-2" data-instagram-kacheln={KACHEL_ANZAHL}>
+        {eintraege.map((eintrag) => (
+          <li data-instagram-kachel data-ab={eintrag.ab} hidden={!eintrag.alsKachel}>
+            <article class="group border-border bg-card hover:border-border-strong h-full overflow-hidden rounded-[2rem] border shadow-sm transition-[transform,box-shadow,border-color] duration-300 will-change-transform [backface-visibility:hidden] hover:shadow-[0_20px_45px_rgba(34,43,74,0.1)]">
+              <a
+                href={mitTracking(eintrag.href)}
+                data-instagram-link
+                class="grid h-full grid-cols-1 sm:grid-cols-2"
+              >
+                {eintrag.bild ? (
+                  <div class="overflow-hidden">
+                    <Picture
+                      src={eintrag.bild}
+                      alt={eintrag.bildAlt}
+                      widths={[320, 512, 640]}
+                      sizes="(min-width: 1024px) 15rem, (min-width: 640px) 45vw, 100vw"
+                      formats={['avif', 'webp']}
+                      class="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      loading="lazy"
+                    />
+                  </div>
+                ) : (
+                  <div class="bg-background-secondary flex aspect-[4/5] items-center justify-center">
+                    <span class="text-brand-500/40">
+                      <Icon name="instagram" size="lg" />
+                    </span>
+                  </div>
+                )}
+
+                <div class="flex flex-col p-6">
+                  <h2 class="font-display text-foreground text-lg leading-snug font-bold text-balance">
+                    {eintrag.titel}
+                  </h2>
+                  {eintrag.text && (
+                    <p class="text-foreground-secondary mt-3 line-clamp-4 text-sm leading-6">
+                      {eintrag.text}
+                    </p>
+                  )}
+                  <div class="text-brand-600 mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold transition-transform duration-300 group-hover:translate-x-1">
+                    {eintrag.href.startsWith('/blog/') ? 'Zum Artikel' : 'Zur Seite'}
+                    <Icon name="arrow-right" size="sm" />
+                  </div>
+                </div>
+              </a>
+            </article>
+          </li>
+        ))}
       </ul>
 
       <!-- Ältere Posts: nur noch Linkzeilen, ohne Bild. -->
-      {
-        weitere.length > 0 && (
-          <div class="mt-12">
-            <h2 class="text-foreground-muted text-xs font-semibold tracking-[0.22em] uppercase">
-              Früher gepostet
-            </h2>
-            <ul class="border-border mt-4 border-t">
-              {weitere.map((eintrag) => (
-                <li class="border-border border-b">
-                  <a
-                    href={mitTracking(eintrag.href)}
-                    data-instagram-link
-                    class="group hover:bg-background-secondary flex items-baseline justify-between gap-4 py-4 transition-colors"
-                  >
-                    <span class="text-foreground group-hover:text-brand-600 text-base leading-snug font-medium transition-colors">
-                      {eintrag.titel}
-                    </span>
-                    <span class="text-foreground-muted group-hover:text-brand-600 shrink-0 transition-[color,transform] duration-300 group-hover:translate-x-1">
-                      <Icon name="arrow-right" size="sm" />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
+      {eintraege.length > 0 && (
+        <div class="mt-12" data-instagram-frueher hidden={!hatZeilen}>
+          <h2 class="text-foreground-muted text-xs font-semibold tracking-[0.22em] uppercase">
+            Früher gepostet
+          </h2>
+          <ul class="border-border mt-4 border-t">
+            {eintraege.map((eintrag) => (
+              <li
+                class="border-border border-b"
+                data-instagram-zeile
+                data-ab={eintrag.ab}
+                hidden={!eintrag.alsZeile}
+              >
+                <a
+                  href={mitTracking(eintrag.href)}
+                  data-instagram-link
+                  class="group hover:bg-background-secondary flex items-baseline justify-between gap-4 py-4 transition-colors"
+                >
+                  <span class="text-foreground group-hover:text-brand-600 text-base leading-snug font-medium transition-colors">
+                    {eintrag.titel}
+                  </span>
+                  <span class="text-foreground-muted group-hover:text-brand-600 shrink-0 transition-[color,transform] duration-300 group-hover:translate-x-1">
+                    <Icon name="arrow-right" size="sm" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
-      <div
-        class="border-border text-foreground-muted mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-8 text-sm"
-      >
+      <div class="border-border text-foreground-muted mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-8 text-sm">
         <a
           href="/blog/"
           class="hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
@@ -287,6 +296,32 @@ const beschreibung =
     </div>
   </section>
 </PageLayout>
+
+<script>
+  // Geplante Posts: Die Seite ist statisch und kennt nur den Tag ihres Builds. Welche
+  // Einträge heute sichtbar sind, rechnet deshalb der Browser neu: alles mit Datum bis
+  // heute (Berliner Zeit), die neuesten als Kachel, der Rest als Linkzeile. Beide Listen
+  // stehen in derselben Reihenfolge (neueste zuerst) im Dokument.
+  const heute = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+  const liste = document.querySelector<HTMLElement>('[data-instagram-kacheln]');
+  const anzahl = Number(liste?.dataset.instagramKacheln ?? 4);
+  const kacheln = [...document.querySelectorAll<HTMLElement>('[data-instagram-kachel]')];
+  const zeilen = [...document.querySelectorAll<HTMLElement>('[data-instagram-zeile]')];
+  let platz = 0;
+  let mitZeile = false;
+  kacheln.forEach((kachel, index) => {
+    const sichtbar = (kachel.dataset.ab ?? '') <= heute;
+    const alsKachel = sichtbar && platz < anzahl;
+    const alsZeile = sichtbar && !alsKachel;
+    if (sichtbar) platz++;
+    kachel.hidden = !alsKachel;
+    const zeile = zeilen[index];
+    if (zeile) zeile.hidden = !alsZeile;
+    mitZeile ||= alsZeile;
+  });
+  const frueher = document.querySelector<HTMLElement>('[data-instagram-frueher]');
+  if (frueher) frueher.hidden = !mitZeile;
+</script>
 
 <script>
   // Tracking-Parameter, die an der Bio-URL ankommen, auf die Ziel-Links

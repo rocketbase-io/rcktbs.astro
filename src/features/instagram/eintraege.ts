@@ -34,12 +34,20 @@ export interface InstagramEintrag {
   bild: ImageMetadata | null;
   /** Alt-Text zum Bild. */
   bildAlt: string;
+  /**
+   * Tag, ab dem der Eintrag erscheint (`YYYY-MM-DD`, Berliner Zeit), aus `datum`.
+   * Geplante Posts stehen vorab in der Liste; die Seite blendet sie bis dahin aus.
+   */
+  ab: string;
   /** Feste Rubrik, siehe `InstagramKategorie` in src/data/instagram.ts. */
   kategorie: InstagramKategorie | null;
 }
 
-/** Heutiges Datum in Berlin als `YYYY-MM-DD` (der Build läuft in UTC). */
-function heuteInBerlin(): string {
+/**
+ * Heutiges Datum in Berlin als `YYYY-MM-DD`. Dieselbe Rechnung läuft im Browser
+ * (Script in src/pages/instagram.astro), dort mit dem Tag des Aufrufs.
+ */
+export function heuteInBerlin(): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
 }
 
@@ -48,13 +56,7 @@ export async function ladeInstagramEintraege(): Promise<InstagramEintrag[]> {
     import.meta.env.PROD ? data.draft !== true : true
   );
 
-  // Geplante Posts stehen vorab in der Liste und erscheinen erst an ihrem Tag. Die Seite
-  // ist statisch: Sichtbar wird ein Eintrag mit dem ersten Build ab seinem Datum, dafür
-  // baut netlify/functions/daily-rebuild.ts die Seite jeden Morgen neu.
-  const heute = heuteInBerlin();
-  const sortiert = instagramPosts
-    .filter((eintrag) => eintrag.datum.slice(0, 10) <= heute)
-    .sort((a, b) => b.datum.localeCompare(a.datum));
+  const sortiert = [...instagramPosts].sort((a, b) => b.datum.localeCompare(a.datum));
   const eintraege: InstagramEintrag[] = [];
 
   for (const eintrag of sortiert) {
@@ -68,6 +70,7 @@ export async function ladeInstagramEintraege(): Promise<InstagramEintrag[]> {
     if (eintrag.url !== undefined) {
       eintraege.push({
         code: eintrag.code,
+        ab: eintrag.datum.slice(0, 10),
         href: eintrag.url,
         titel: eintrag.titel,
         beitragTitel: eintrag.titel,
@@ -98,6 +101,7 @@ export async function ladeInstagramEintraege(): Promise<InstagramEintrag[]> {
     // seine Stelle.
     eintraege.push({
       code: eintrag.code,
+      ab: eintrag.datum.slice(0, 10),
       href: `/blog/${slug}/`,
       titel: eintrag.hook,
       beitragTitel: beitrag.data.title,

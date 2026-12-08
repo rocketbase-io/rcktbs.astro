@@ -34,8 +34,10 @@ interface InstagramPostBasis {
   /**
    * Erscheinungsdatum (ISO). Sortiert die Liste (neueste zuerst) und ist zugleich
    * "sichtbar ab": Ein Eintrag mit Datum in der Zukunft erscheint erst ab diesem Tag
-   * (Berliner Zeit), siehe `ladeInstagramEintraege`. Geplante Posts lassen sich so
-   * vorab anlegen. Zwei Posts am selben Tag bekommen eine Uhrzeit (`2026-11-12T12:00`).
+   * (Berliner Zeit). Geplante Posts lassen sich so vorab anlegen. Das prüft der Browser
+   * beim Aufruf, ein neuer Build ist dafür nicht nötig; der Eintrag steht bis dahin
+   * ausgeblendet im Quelltext. Zwei Posts am selben Tag bekommen eine Uhrzeit
+   * (`2026-11-12T12:00`).
    */
   datum: string;
   /**
