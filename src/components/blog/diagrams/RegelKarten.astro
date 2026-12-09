@@ -1,0 +1,35 @@
+---
+/** Zwei Regelkarten wie im Anhang des Toolbox-Berichts, dazu eine Frage an die Fachseite. Nur Inhalte aus dem Text. */
+const karten = [
+  {
+    titel: 'Sterbegeld und Pflegezusatz',
+    text: 'Beide Hinweise hängen an derselben Sparte. Eine Zahnzusatzversicherung unterdrückt also beide.',
+  },
+  {
+    titel: 'Krankenversicherung prüfen',
+    text: 'Die Altersgrenze ist so gesetzt, dass jemand mit genau 25 Jahren den Hinweis nie bekommt.',
+  },
+];
+---
+
+<figure class="not-prose my-10 grid gap-3 sm:grid-cols-3">
+  {
+    karten.map((k) => (
+      <div class="border-border bg-background-secondary rounded-2xl border p-5">
+        <p class="text-foreground-secondary text-xs font-semibold tracking-[0.14em] uppercase">So rechnet der Code</p>
+        <p class="font-display text-foreground mt-2 text-base font-bold">{k.titel}</p>
+        <p class="text-foreground-secondary mt-2 text-sm leading-6">{k.text}</p>
+      </div>
+    ))
+  }
+  <div class="border-brand-500/40 rounded-2xl border border-dashed p-5">
+    <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">Frage an die Fachseite</p>
+    <p class="font-display text-foreground mt-2 text-base font-bold">Woher kommen die Punkte?</p>
+    <p class="text-foreground-secondary mt-2 text-sm leading-6">
+      Die Rangfolge der Haushalte hängt an festen Punkten je Thema. Woher sie stammen, steht nirgends.
+    </p>
+  </div>
+  <figcaption class="text-foreground-muted text-xs sm:col-span-3">
+    Zwei Karten und eine Frage aus dem Anhang. Keine davon ist ein Fehler, ob eine Schwelle stimmt, entscheidet die Fachseite.
+  </figcaption>
+</figure>

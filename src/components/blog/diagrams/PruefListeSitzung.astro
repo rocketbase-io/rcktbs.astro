@@ -1,0 +1,31 @@
+---
+/** Prüfliste, die jede KI-Sitzung bei einem neuen Endpunkt mitbekommt. Fragen aus den beiden Durchsichten. */
+const fragen = [
+  'Gehört der Kunde zur eigenen Struktur, und wer prüft das auf dem Server?',
+  'Was passiert, wenn das Kernsystem nicht oder nur halb antwortet?',
+  'Gilt die Regel auf jedem Weg, auf dem eine Mail hinausgeht?',
+  'Was passiert, wenn der Lauf mittendrin abbricht und jemand neu startet?',
+  'Was steht danach im Log, und was nicht?',
+];
+---
+
+<figure class="not-prose border-border bg-background-secondary my-10 rounded-2xl border p-5 sm:p-6">
+  <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">
+    Prüfliste je neuem Endpunkt
+  </p>
+  <ol class="mt-4 space-y-3">
+    {
+      fragen.map((f, i) => (
+        <li class="flex gap-3 text-sm leading-6">
+          <span class="bg-brand-500/10 text-brand-700 dark:text-brand-300 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+            {i + 1}
+          </span>
+          <span class="text-foreground">{f}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="text-foreground-muted mt-4 text-xs">
+    In den Kontext jeder Sitzung, die etwas Neues baut. Sie hätte die zwei Lösungen für dieselbe Aufgabe verhindert.
+  </figcaption>
+</figure>

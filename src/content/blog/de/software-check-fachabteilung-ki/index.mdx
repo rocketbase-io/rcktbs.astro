@@ -1,0 +1,101 @@
+---
+title: 'Die Fachabteilung baut mit KI selbst. Tut der Code, was sie meint?'
+seoTitle: 'Vibe-Coding prüfen: Sicherheit, Abläufe und Geschäftslogik'
+description: 'Bei blau direkt bauen Fachleute ihre Werkzeuge mit KI selbst. Zwei Software-Checks, 75 Befunde, keine Lücke von außen. Die Hauptbefunde lagen im Verhalten der Software.'
+publishedAt: 2026-12-15
+author: 'Marten Prieß'
+image: './hero.png'
+imageAlt: 'Astronaut gleicht ein Blatt in der Hand mit Regal und Werkbank ab'
+tags: ['blau-direkt', 'software-check', 'owasp', 'ki', 'vibe-coding', 'geschaeftsprozesse', 'sicherheit', 'betrieb']
+doors: ['check']
+draft: true
+locale: de
+cta:
+  headline: 'Bei euch baut die Fachabteilung selbst?'
+  body: 'Dreißig Minuten, in denen wir klären, ob ein Blick auf Sicherheit reicht oder ob ihr wissen wollt, ob der Code eure Abläufe trifft. Kostenlos, ohne Folien.'
+---
+
+import FachabteilungAufEinenBlick from '@/components/blog/diagrams/FachabteilungAufEinenBlick.astro';
+import ZweiFragenCheck from '@/components/blog/diagrams/ZweiFragenCheck.astro';
+import AbsichtGegenCode from '@/components/blog/diagrams/AbsichtGegenCode.astro';
+import RegelKarten from '@/components/blog/diagrams/RegelKarten.astro';
+import PruefListeSitzung from '@/components/blog/diagrams/PruefListeSitzung.astro';
+import MusterberichtDownload from '@/components/check/MusterberichtDownload.astro';
+
+Bei blau direkt programmieren nicht nur Entwickler. Zwei Systeme, die ich in den letzten Wochen durchgesehen habe, kommen aus der Fachabteilung. Sascha hat den Office Agent gebaut. Er verbindet die Sammelpostfächer von Maklerbüros mit gemanagten n8n-Workflows. Henri hat die Toolbox gebaut, Werkzeuge für Makler rund um das Kernsystem AMEISE, bis hin zu einem Agenten, der selbst Vertriebsmails vorschlägt. Henri programmiert nicht. Das Werkzeug ist die KI.
+
+Hannes Heilenkötter hat beide Durchsichten beauftragt. Zusammen kamen 75 Befunde heraus. Eine Lücke, über die jemand von außen an Daten kommt, war nicht dabei.
+
+Wer nur nach Sicherheit gefragt hätte, wäre hier fertig gewesen.
+
+<FachabteilungAufEinenBlick />
+
+## Zwei Fragen statt einer
+
+**Ein Sicherheitscheck fragt, ob jemand hineinkommt. Ich frage dazu, ob der Code tut, was das Haus damit vorhat.** Wer mit KI baut, beschreibt einen Ablauf. Die KI baut, was sie verstanden hat. Ob beides übereinstimmt, merkt man im Alltag selten, denn meistens funktioniert es ja.
+
+Deshalb beginnt jede Durchsicht bei mir mit Fragen an die, die gebaut haben. Wofür ist das Kontingent da? Was passiert, wenn ein Makler kündigt und zurückkommt? Wann gilt ein Kunde als raus? Danach lese ich den Code gegen diese Antworten.
+
+<ZweiFragenCheck />
+
+In der Toolbox betraf die Hälfte der schweren Befunde das Verhalten der Software. Kein Scanner meldet so etwas.
+
+## Was das Haus will, und was der Code tut
+
+<AbsichtGegenCode />
+
+Ein Fall aus jedem System zeigt, wie das aussieht.
+
+**Im Office Agent: Kündigung und Rückkehr.** Kündigt ein Makler, setzt die Verwaltung ein Häkchen. Kommt er zurück, soll sie es wieder entfernen. Vergisst sie das, hält der Löschlauf den Makler weiter für gekündigt. Nach zwölf Monaten löscht er seine Einstellungen, und der Agent antwortet ab dann selbst in seinem Namen, auch wenn der Makler jede Antwort vorher sehen wollte. Laut Sascha war das innerhalb weniger Tage umgestellt.
+
+**In der Toolbox: das Mailkontingent.** Der Vertriebs-Agent darf je Mitarbeiter 20 Mails pro Woche schicken. Meine Frage an Henri: Schützt das den Kunden oder das Postfach? Die Antwort: das Postfach. Gezählt werden aber nur die Mails des Agenten. Zwei andere Wege schicken Mails aus demselben Postfach und zählen nicht mit. Ohne die Frage wäre das kein Befund gewesen. Die Zählung ist sauber gebaut, nur für einen anderen Zweck.
+
+Am heikelsten war die Frage, wann ein Kunde keine Werbung mehr bekommt. Henri sagt: sobald das Ende der Kundenbeziehung eingetragen ist. Der Code wartet, bis das Datum erreicht ist, und beim Versand von Hand prüft er gar nicht. Aus einer Fachfrage wird hier schnell eine für die Rechtsabteilung.
+
+## Als Microsoft ausfiel
+
+Am 5. November habe ich Sascha meine ersten Stichpunkte geschickt. Ganz oben stand ein Befund, der nach Theorie klang. Der Office Agent erneuert alle 30 Minuten den Zugang zu jedem Postfach. Dabei zählte jeder Fehler gleich, ob Microsoft ein Postfach wirklich abgelehnt hatte oder nur nicht antwortete. Nach drei Fehlversuchen trennte der Agent das Postfach und löschte die Zugangsdaten. Anderthalb Stunden Störung hätten gereicht.
+
+Getrennt heißt: Jeder Makler muss sein Postfach selbst neu verbinden. Bis dahin wertet der Agent keine eingehende Mail mehr aus. Sie bleibt im Postfach liegen, wird nicht als Vorgang in der AMEISE angelegt und nicht beantwortet. Für jedes Büro ist das ein Anruf beim Support, und jeder beginnt mit „Bei mir geht nichts mehr“.
+
+Sascha hat die Erneuerung am 6. November umgestellt. Jetzt zählt nur noch eine echte Ablehnung.
+
+Am 12. November fiel Exchange Online aus, weltweit, über Stunden. Outlook, Teams, OneDrive, alles hing. Ohne die Umstellung hätte der Office Agent an diesem Abend ein Postfach nach dem anderen getrennt. So blieben die Verbindungen stehen, und als Microsoft wieder da war, lief der Agent einfach weiter.
+
+Kein Sprachmodell stellt diese Frage von sich aus. Es baut für jeden Tag, an dem Microsoft funktioniert. Nach dem einen Tag, an dem es nicht funktioniert, fragt jemand, der so einen Tag schon erlebt hat.
+
+## Regeln, die man lesen kann
+
+**Wer nicht programmiert, braucht den Code in seiner eigenen Sprache.** Mit einem Funktionsnamen kann Henri wenig anfangen. Mit „dein Tool zeigt den 01.12., richtig wäre der 30.11.“ sehr viel.
+
+Für die Toolbox habe ich deshalb jede der 20 Regeln für Vertriebspotentiale aus dem Code zurückgelesen und als Karte in den Bericht gestellt: wann ein Hinweis erscheint, mit welchen Punkten, ob ein Test ihn absichert.
+
+<RegelKarten />
+
+Keine dieser Karten ist ein Fehler. Ob eine Grenze richtig liegt, entscheidet die Fachseite. Im Abschlusstermin waren die Karten trotzdem der beste Einstieg. Henri sah zum ersten Mal, wie sein Werkzeug rechnet, und konnte es mit dem vergleichen, was gemeint war.
+
+Dazu kommt eine zweite Liste: Stellen, an denen die Dokumentation etwas anderes sagt als der Code. Im Office Agent waren es zwölf, in der Toolbox 17. An diesen Dokumenten hängt die Übergabe an die IT, und die nächste KI-Sitzung hält sie für wahr.
+
+## Sicherheit und Auslieferung
+
+**Die klassischen Stellen hielten in beiden Systemen.** Anmeldung, Datenbankzugriffe, keine Passwörter im Code. Der Office Agent hatte über 3.000 automatische Tests, die Toolbox fast tausend. Das ist mehr, als viele Dienstleister abliefern.
+
+Zwei Muster fielen trotzdem auf. In der Toolbox schicken zwei Werkzeuge am Ende denselben Auftrag an die AMEISE. Das eine prüft vorher, ob der Kunde zum eigenen Bestand gehört. Das andere prüft das nur in einem von zwei Fällen. Beide sind in verschiedenen KI-Sitzungen entstanden, und jede Sitzung hat die Aufgabe für sich gelöst. Ein Entwickler, der seit Jahren im selben Code arbeitet, hätte sich an die erste Lösung erinnert. Eine neue Sitzung erinnert sich an nichts.
+
+Das zweite Muster ist der Weg nach draußen. In beiden Systemen lag ein schwerer Befund darin, wie neue Versionen live gehen: ohne Tests, und bei der Toolbox mit einem Zugangsschlüssel, der versehentlich mit ausgeliefert wurde. Henri hat das am Tag des Abschlusstermins bestätigt und noch am selben Tag angegangen.
+
+## Was ich daraus mitnehme
+
+**Erstens: Die Fachabteilung kann bauen.** Die Grundlagen waren solide, und die Befunde wurden schnell aufgegriffen. Beim Office Agent waren die wichtigsten laut Fachabteilung umgesetzt, bevor der Bericht fertig war.
+
+**Zweitens: Ein Sicherheitscheck beantwortet die halbe Frage.** Die Befunde, die Kunden und Abrechnung direkt treffen, findet nur, wer fragt, was die Software tun soll, und den Code dagegen liest.
+
+**Drittens: Was fehlt, ist das Gedächtnis zwischen den Sitzungen.** Eine feste Prüfliste, die jede Sitzung mitbekommt, hätte die zwei Lösungen für dieselbe Aufgabe verhindert. Fünf Fragen reichen für den Anfang:
+
+<PruefListeSitzung />
+
+Wenn bei euch die Fachabteilung mit KI baut: Lasst sie bauen. Und lasst einmal jemanden draufschauen, der nicht nur fragt, ob es sicher ist, sondern auch, ob es tut, was ihr meint.
+
+Wie so ein Bericht im Ganzen aussieht, zeigt ein Muster mit einem ausgedachten Betrieb.
+
+<MusterberichtDownload ort="blog" />
