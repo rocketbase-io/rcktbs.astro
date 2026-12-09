@@ -17,7 +17,9 @@ cta:
 
 import FachabteilungAufEinenBlick from '@/components/blog/diagrams/FachabteilungAufEinenBlick.astro';
 import ZweiFragenCheck from '@/components/blog/diagrams/ZweiFragenCheck.astro';
-import AbsichtGegenCode from '@/components/blog/diagrams/AbsichtGegenCode.astro';
+import Figure from '@/components/blog/Figure.astro';
+import absichtGegenCode from './absicht-gegen-code.png';
+import absichtGegenCodeMobil from './absicht-gegen-code-mobil.png';
 import RegelKarten from '@/components/blog/diagrams/RegelKarten.astro';
 import PruefListeSitzung from '@/components/blog/diagrams/PruefListeSitzung.astro';
 import MusterberichtDownload from '@/components/check/MusterberichtDownload.astro';
@@ -42,7 +44,13 @@ In der Toolbox betraf die Hälfte der schweren Befunde das Verhalten der Softwar
 
 ## Was das Haus will, und was der Code tut
 
-<AbsichtGegenCode />
+<Figure
+  src={absichtGegenCode}
+  srcMobile={absichtGegenCodeMobil}
+  alt="Links ein Befund aus dem Bericht mit den Feldern Gewollt, Im Code, Folge und Lösung, rechts eine Liste der Fälle, in denen Absicht und Code auseinanderliefen"
+  caption="Links ein Ablauf-Befund, wie er im Bericht steht: was die Fachabteilung will, was der Code tut, was daraus folgt. Rechts die übrigen Fälle aus beiden Systemen."
+  source="Bericht Toolbox, Darstellung vereinfacht"
+/>
 
 Ein Fall aus jedem System zeigt, wie das aussieht.
 
