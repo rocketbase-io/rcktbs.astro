@@ -1,17 +1,17 @@
 ---
-/** Prüfliste, die jede KI-Sitzung bei einem neuen Endpunkt mitbekommt. Fragen aus den beiden Durchsichten. */
+/** Prüfliste, die die KI bei jeder neuen Funktion mitbekommt. Fragen aus den beiden Checks. */
 const fragen = [
-  'Gehört der Kunde zur eigenen Struktur, und wer prüft das auf dem Server?',
-  'Was passiert, wenn das Kernsystem nicht oder nur halb antwortet?',
+  'Darf dieser Nutzer diesen Kunden überhaupt sehen, und wo wird das geprüft?',
+  'Was passiert, wenn ein angebundenes System nicht oder nur halb antwortet?',
   'Gilt die Regel auf jedem Weg, auf dem eine Mail hinausgeht?',
   'Was passiert, wenn der Lauf mittendrin abbricht und jemand neu startet?',
-  'Was steht danach im Log, und was nicht?',
+  'Was wird protokolliert, und was nicht?',
 ];
 ---
 
 <figure class="not-prose border-border bg-background-secondary my-10 rounded-2xl border p-5 sm:p-6">
   <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">
-    Prüfliste je neuem Endpunkt
+    Prüfliste für jede neue Funktion
   </p>
   <ol class="mt-4 space-y-3">
     {
@@ -26,6 +26,6 @@ const fragen = [
     }
   </ol>
   <figcaption class="text-foreground-muted mt-4 text-xs">
-    In den Kontext jeder Sitzung, die etwas Neues baut. Sie hätte die zwei Lösungen für dieselbe Aufgabe verhindert.
+    Gehört in jede Anweisung an die KI, wenn etwas Neues gebaut wird.
   </figcaption>
 </figure>
