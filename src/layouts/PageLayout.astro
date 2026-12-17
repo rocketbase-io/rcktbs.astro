@@ -10,6 +10,7 @@
  * - Is intended for content pages like About, Contact, etc.
  */
 import BaseLayout from './BaseLayout.astro';
+import ChatDock from '@/components/chat/ChatDock';
 import Navbar from '@/components/landing/Navbar.astro';
 import LandingFooter from '@/components/landing/LandingFooter.astro';
 import { type Locale, defaultLocale } from '@/i18n/config';
@@ -63,6 +64,9 @@ const {
   <main class="min-h-screen pt-16">
     <slot />
   </main>
+
+  <!-- Mitwanderndes Chatfenster; erscheint nur, wenn im Tab schon gefragt wurde. -->
+  <ChatDock client:idle />
 
   <LandingFooter slot="footer" locale={lang} />
 </BaseLayout>

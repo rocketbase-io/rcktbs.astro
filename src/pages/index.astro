@@ -1,5 +1,6 @@
 ---
-import SeitenHero from '@/components/landing/SeitenHero.astro';
+import Blueprint from '@/components/hero-backgrounds/Blueprint.astro';
+import HeroChat from '@/components/chat/HeroChat';
 import kundenstandorte from '@/assets/references/kundenstandorte-uebersicht-demo-1920.png';
 import auftragsplanung from '@/assets/references/auftragsplanung-demo-1920.png';
 import cockpit from '@/assets/references/cockpit-demo-1920.png';
@@ -31,7 +32,6 @@ import {
 } from '@/data/rocketbase';
 
 const locale = defaultLocale;
-const servicesUrl = getLocalizedPath('services', locale);
 const contactUrl = getLocalizedPath('contact', locale);
 const workUrl = getLocalizedPath('work', locale);
 const referencesUrl = '/referenzen/';
@@ -194,9 +194,63 @@ const getBlogPostUrl = (postId: string) => '/blog/' + postId.replace(locale + '/
   lang={locale}
   routeId="home"
 >
-  <SeitenHero eyebrow="Eigene Software für den Mittelstand" titel="Software für Betriebe," titelFarbe="die nicht in Standardlösungen passen." text="Was euer ERP oder eure Branchensoftware nicht kann, läuft heute daneben in Excel. Wir bauen die Software dafür, nach euren Regeln." zweiterKnopf={{ text: 'Leistungen ansehen', href: servicesUrl }}>
-    <BildWechsler bilder={heroBilder} />
-  </SeitenHero>
+  <!-- HERO: volle Höhe, mittig. Botschaft und das Chatfeld (Prototyp KI-Chat, 2026-12). -->
+  <section class="relative flex min-h-[100svh] flex-col overflow-x-clip">
+    <Blueprint />
+    <div
+      class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_60%_55%_at_50%_42%,var(--color-background)_0%,transparent_75%)] opacity-80"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pt-28 pb-12 text-center sm:px-8 sm:pt-32"
+    >
+      <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">
+        Eigene Software für den Mittelstand
+      </p>
+      <h1
+        lang="de"
+        class="font-display text-foreground mt-4 text-[2.1rem] leading-[1.1] font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.08] lg:text-[3.4rem]"
+      >
+        Software für Betriebe,
+        <span class="text-brand-500 block">die nicht in Standard&shy;lösungen passen.</span>
+      </h1>
+
+      <div class="mt-9 w-full sm:mt-11">
+        <HeroChat client:load />
+      </div>
+
+      <a
+        href={contactLinks.cal}
+        target="_blank"
+        rel="noopener"
+        class="group mt-8 hidden items-center gap-3 text-left sm:flex"
+      >
+        <Picture
+          src={founderImage}
+          alt=""
+          widths={[88, 176]}
+          sizes="2.75rem"
+          formats={['avif', 'webp']}
+          class="ring-background h-11 w-11 rounded-full object-cover object-[center_22%] shadow-sm ring-2"
+          pictureAttributes={{ class: 'shrink-0' }}
+          loading="eager"
+        />
+        <span class="text-foreground-muted text-sm leading-5">
+          <span class="text-foreground font-semibold group-hover:underline">Lieber gleich mit Marten sprechen?</span>
+          <br />
+          30 Minuten, online, kostenlos.
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Die Screenshots standen bis zum Chat-Prototyp rechts im Hero. -->
+  <section class="pt-14 sm:pt-20">
+    <div class="mx-auto w-full max-w-4xl px-5 sm:px-8">
+      <BildWechsler bilder={heroBilder} />
+    </div>
+  </section>
 
   <div id="hero-next" class="scroll-mt-24" aria-hidden="true" />
 

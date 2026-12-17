@@ -6,6 +6,7 @@
  * Uses Header shape="floating" for a distinctive visual identity
  */
 import BaseLayout from './BaseLayout.astro';
+import ChatDock from '@/components/chat/ChatDock';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 
@@ -60,6 +61,9 @@ const {
   />
 
   <slot />
+
+  <!-- Mitwanderndes Chatfenster; erscheint nur, wenn im Tab schon gefragt wurde. -->
+  <ChatDock client:idle />
 
   <Footer slot="footer" layout="simple" background="secondary" showCopyright={false} />
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import BaseLayout from './BaseLayout.astro';
+import ChatDock from '@/components/chat/ChatDock';
 import Navbar from '@/components/landing/Navbar.astro';
 import LandingFooter from '@/components/landing/LandingFooter.astro';
 import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
@@ -190,6 +191,9 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
       maxPosts={3}
     />
   </div>
+
+  <!-- Mitwanderndes Chatfenster; erscheint nur, wenn im Tab schon gefragt wurde. -->
+  <ChatDock client:idle />
 
   <LandingFooter slot="footer" />
 </BaseLayout>
