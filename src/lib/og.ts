@@ -101,7 +101,7 @@ export async function generateOGImage(options: OGImageOptions): Promise<Buffer> 
   const badgeLabel = type === 'article' ? 'Artikel' : 'Seite';
 
   const markup = decodeEntities(html`
-    <div style="height: 100%; width: 100%; display: flex; flex-direction: column; background: linear-gradient(135deg, #0d0f14 0%, #161a24 50%, #0d0f14 100%); padding: 60px 80px; font-family: 'Inter'; position: relative;">
+    <div style="box-sizing: border-box; height: 100%; width: 100%; display: flex; flex-direction: column; background: linear-gradient(135deg, #0d0f14 0%, #161a24 50%, #0d0f14 100%); padding: 60px 80px; font-family: 'Inter'; position: relative;">
       <!-- Left accent bar -->
       <div style="display: flex; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: linear-gradient(180deg, #6372A5 0%, #8b9bd4 50%, #6372A5 100%);"></div>
       <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding-left: 20px;">
@@ -177,7 +177,7 @@ export async function generateCaseOGImage(options: CaseOGImageOptions): Promise<
 
   // 2. Foreground: gradient overlay + text via satori SVG.
   const markup = decodeEntities(html`
-    <div style="height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 60px 80px; font-family: 'Inter'; background: linear-gradient(135deg, rgba(13,15,20,0.82) 0%, rgba(22,26,36,0.55) 55%, rgba(13,15,20,0.82) 100%); position: relative;">
+    <div style="box-sizing: border-box; height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 60px 80px; font-family: 'Inter'; background: linear-gradient(135deg, rgba(13,15,20,0.82) 0%, rgba(22,26,36,0.55) 55%, rgba(13,15,20,0.82) 100%); position: relative;">
       <!-- Left accent bar -->
       <div style="display: flex; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: linear-gradient(180deg, #6372A5 0%, #8b9bd4 50%, #6372A5 100%);"></div>
 
@@ -250,7 +250,7 @@ export async function generateBlogOGImage(options: BlogOGImageOptions): Promise<
     .toBuffer();
 
   const markup = decodeEntities(html`
-    <div style="height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 60px 80px; font-family: 'Inter'; background: linear-gradient(135deg, rgba(13,15,20,0.82) 0%, rgba(22,26,36,0.55) 55%, rgba(13,15,20,0.82) 100%); position: relative;">
+    <div style="box-sizing: border-box; height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 60px 80px; font-family: 'Inter'; background: linear-gradient(135deg, rgba(13,15,20,0.82) 0%, rgba(22,26,36,0.55) 55%, rgba(13,15,20,0.82) 100%); position: relative;">
       <div style="display: flex; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: linear-gradient(180deg, #6372A5 0%, #8b9bd4 50%, #6372A5 100%);"></div>
 
       <div style="display: flex; align-items: center;">
