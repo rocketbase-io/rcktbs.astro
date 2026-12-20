@@ -41,14 +41,14 @@
     </g>
 
     <!-- Konstruktions-/Maßlinien (gestrichelt) -->
-    <g stroke="var(--bp-construct)" stroke-width="1.2" stroke-dasharray="8 6" fill="none" opacity="0.7">
+    <g class="bp-deko" stroke="var(--bp-construct)" stroke-width="1.2" stroke-dasharray="8 6" fill="none" opacity="0.7">
       <path d="M 200 540 L 200 200 L 620 200" />
       <path d="M 620 200 L 620 420 L 1040 420" />
       <path d="M 1040 420 L 1040 160 L 1300 160" />
     </g>
 
     <!-- Annotations-Knoten an den Eckpunkten -->
-    <g>
+    <g class="bp-deko">
       <circle cx="200" cy="200" r="6" fill="none" stroke="var(--bp-node)" stroke-width="1.6" class="hero-blueprint-pulse bp-p1" />
       <circle cx="620" cy="200" r="6" fill="none" stroke="var(--bp-node)" stroke-width="1.6" class="hero-blueprint-pulse bp-p2" />
       <circle cx="620" cy="420" r="6" fill="none" stroke="var(--bp-node)" stroke-width="1.6" class="hero-blueprint-pulse bp-p3" />
@@ -57,7 +57,7 @@
     </g>
 
     <!-- Markierungspunkte (gefüllt) -->
-    <g fill="var(--bp-node)">
+    <g class="bp-deko" fill="var(--bp-node)">
       <circle cx="200" cy="200" r="2.4" />
       <circle cx="620" cy="420" r="2.4" />
       <circle cx="1040" cy="160" r="2.4" />
@@ -86,9 +86,10 @@
     --bp-grid-main: oklch(72% 0.05 274 / 0.1);
     --bp-construct: oklch(78% 0.13 274 / 0.55);
     --bp-node: oklch(85% 0.1 274 / 0.95);
-    --bp-bg-top: oklch(22% 0.02 274);
-    --bp-bg-mid: oklch(16% 0.016 274);
-    --bp-bg-bottom: oklch(13% 0.012 274);
+    --bp-bg-top: oklch(23% 0.03 268);
+    --bp-bg-mid: oklch(19% 0.024 264);
+    /* endet im Grund der Seite (--background), sonst bleibt unter dem Hero eine schwarze Kante */
+    --bp-bg-bottom: oklch(17% 0.018 262);
   }
 
   .hero-blueprint-backdrop {

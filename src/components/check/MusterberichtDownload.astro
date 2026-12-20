@@ -1,0 +1,79 @@
+---
+/**
+ * Download des Musterberichts zum Software-Check. Dieselbe Karte im Blogbeitrag und auf der
+ * Tür-Seite /software-check/, damit Text und Datei an beiden Stellen gleich bleiben.
+ *
+ * Bewusst ohne E-Mail-Abfrage: Der Bericht ist Beleg, kein Köder. Gezählt wird der Klick als
+ * Plausible-Event „musterbericht_download“ mit der Eigenschaft `ort` (blog, check, …). Das Ziel
+ * muss in Plausible einmal unter Goals angelegt werden, sonst taucht es nicht in der Auswertung auf.
+ *
+ * Kein `download`-Attribut: Die Browser der Facebook- und Instagram-App ignorieren es, auf dem
+ * iPhone passierte dann nichts. Ein neuer Tab zeigt die PDF direkt, die Landing bleibt offen.
+ *
+ * Der Bericht ist ein Muster mit fiktivem Betrieb und hat nichts mit einem Kundenbericht zu tun.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+
+interface Props {
+  /** Wo die Karte steht, landet als Event-Eigenschaft in Plausible. */
+  ort: string;
+  /**
+   * Kurzfassung für Anzeigen-Landings: ein Satz statt neun Zeilen, Knopf umrandet statt schwarz,
+   * damit er nicht mit dem Haupt-Knopf „Gespräch anfragen“ konkurriert.
+   */
+  kurz?: boolean;
+}
+
+const { ort, kurz = false } = Astro.props;
+const href = '/downloads/musterbericht-software-check.pdf';
+---
+
+<aside class="not-prose border-brand-300/60 bg-brand-500/5 my-10 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+  <span class="bg-background border-border text-brand-600 dark:text-brand-300 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border">
+    <Icon name="file-text" size="lg" />
+  </span>
+  <div class="min-w-0 flex-1">
+    <p class="font-display text-foreground font-bold">Musterbericht zum Software-Check</p>
+    {kurz ? (
+      <p class="text-foreground-secondary mt-1 max-w-2xl text-sm leading-6">
+        So sieht euer Bericht am Ende aus: Zusammenfassung für die Geschäftsführung, jeder Fund mit Fundstelle,
+        Einstufung und Empfehlung. Betrieb und Befunde sind ausgedacht.
+      </p>
+    ) : (
+    <p class="text-foreground-secondary mt-1 max-w-2xl text-sm leading-6">
+      So sieht aus, was ihr am Ende bekommt: Ablauf in wenigen Tagen, eine Zusammenfassung für die Geschäftsführung, was wir
+      prüfen und wie wir einstufen, Befunde mit Fundstelle und Empfehlung, die Reihenfolge, Hinweise für den laufenden Betrieb
+      und Fragen an eure Dienstleister. Betrieb und Befunde sind ausgedacht, es ist kein Bericht eines Kunden.
+    </p>
+    )}
+  </div>
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener"
+    data-musterbericht={ort}
+    class:list={[
+      kurz
+        ? 'border-border-strong bg-background text-foreground hover:bg-background-secondary border'
+        : 'bg-foreground text-background hover:bg-foreground/85',
+      'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md px-4 py-3 text-sm font-semibold transition-colors',
+    ]}
+  >
+    <Icon name="download" size="sm" />
+    PDF, 10 Seiten
+  </a>
+</aside>
+
+<script>
+  import { trackPlausible } from '@/lib/leadTracking';
+
+  // Einmal pro Seite registrieren, auch wenn die Karte mehrfach eingebunden ist.
+  if (!(window as unknown as { __musterbericht?: boolean }).__musterbericht) {
+    (window as unknown as { __musterbericht?: boolean }).__musterbericht = true;
+    document.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('[data-musterbericht]') : null;
+      if (!link) return;
+      trackPlausible('musterbericht_download', { ort: link.getAttribute('data-musterbericht') || 'unbekannt' });
+    });
+  }
+</script>

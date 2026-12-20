@@ -21,9 +21,13 @@ interface Props {
    * angeboten wird.
    */
   headerNote?: string;
+  /** Knopf „Erstgespräch anfragen“ im Header ab lg, springt zu #quiz. */
+  headerCta?: boolean;
+  /** Beschriftung von Header-Knopf und Leiste unten, z. B. „Rückruf anfordern“ beim Software-Check. */
+  ctaLabel?: string;
 }
 
-const { title, description, headerNote = 'Kostenlose Ersteinschätzung' } = Astro.props;
+const { title, description, headerNote = 'Kostenlose Ersteinschätzung', headerCta = false, ctaLabel = 'Erstgespräch anfragen' } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -44,17 +48,25 @@ const year = new Date().getFullYear();
         loading="eager"
         fetchpriority="high"
       />
-      <span class="text-foreground-muted hidden text-xs font-semibold tracking-[0.18em] uppercase sm:block">
-        {headerNote}
-      </span>
+      {
+        headerCta ? (
+          <Button size="sm" href="#quiz" class="hidden whitespace-nowrap lg:inline-flex">
+            {ctaLabel}
+          </Button>
+        ) : (
+          <span class="text-foreground-muted hidden text-xs font-semibold tracking-[0.18em] uppercase sm:block">
+            {headerNote}
+          </span>
+        )
+      }
     </div>
   </header>
 
   <slot />
 
   <!-- Leiste unten, nur unterhalb von lg und nur, wenn die Seite ein #quiz hat: erscheint,
-       sobald das Quiz im Hero nach oben aus dem Bild ist, und springt dorthin zurück. Auf dem
-       Handy zeigt der Funnel das zweite Quiz am Seitenende nicht. -->
+       sobald [data-leiste-start] (sonst das Quiz) nach oben aus dem Bild ist, und springt zum
+       Quiz. Steht das Quiz selbst im Bild, fährt sie wieder ein. -->
   <div
     data-funnel-leiste
     class="border-border bg-background/95 fixed inset-x-0 bottom-0 z-30 translate-y-full border-t backdrop-blur-md transition-transform duration-300 ease-out lg:hidden"
@@ -64,8 +76,8 @@ const year = new Date().getFullYear();
       class="container flex items-center justify-between gap-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]"
     >
       <img src={rocketbaseLogo.src} alt="" class="h-5 w-auto dark:invert" width="72" height="20" loading="lazy" />
-      <Button size="md" href="#quiz" class="whitespace-nowrap">
-        Erstgespräch anfragen
+      <Button size="lg" href="#quiz" class="whitespace-nowrap">
+        {ctaLabel}
         <Icon name="arrow-up-right" size="sm" />
       </Button>
     </div>
@@ -81,7 +93,7 @@ const year = new Date().getFullYear();
       <p class="text-foreground-muted text-sm">
         © {year} {siteConfig.name}
       </p>
-      <nav class="flex items-center gap-6">
+      <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 [&>*]:whitespace-nowrap">
         <!-- Einziger Weg zur Hauptseite: bewusst nur im Footer und in neuem Tab,
              damit der Funnel oben ablenkungsfrei bleibt und offen stehen bleibt. -->
         <a
@@ -116,6 +128,11 @@ const year = new Date().getFullYear();
   // ans Sales-Backend nur mit `?r=`-Kennung. Siehe src/lib/engagement.ts.
   import { meldeSeitenaufruf, streckeAusPfad } from '@/lib/funnelTracking';
   import { verfolgeEngagement } from '@/lib/engagement';
+  import { sammleAttribution } from '@/lib/leadTracking';
+
+  // Herkunft gleich beim Einstieg merken, nicht erst wenn das Formular lädt: Wer die Seite
+  // ohne Query neu öffnet, schickte sonst einen Lead ohne utm und fbclid.
+  sammleAttribution();
 
   // Der Name kommt aus dem Pfad, nicht aus der `funnel`-Prop: Sonst trägt jede Stelle
   // ihren eigenen, und Öffnung und Abgabe stehen im Board unter zwei Strecken.
@@ -137,11 +154,17 @@ const year = new Date().getFullYear();
     body:has([data-funnel-leiste]:not([hidden])) .funnel-footer {
       padding-bottom: calc(2rem + var(--leiste-h, 3.75rem));
     }
+    /* Ist die Erstgespräch-Leiste eingefahren, sitzt das eingeklappte Cookie-Symbol darüber
+       statt auf ihrem Knopf. */
+    body:has([data-funnel-leiste]:not([hidden]):not(.translate-y-full)) {
+      --consent-mini-ueber: var(--leiste-h, 3.75rem);
+    }
   }
 </style>
 
 <script>
-  // Leiste unten: sichtbar, solange das Hero-Quiz oberhalb des Bildausschnitts liegt.
+  // Leiste unten: sichtbar, sobald der Start oberhalb des Bildausschnitts liegt und das Quiz
+  // nicht im Bild ist. Beim Quiz im Hero sind Start und Quiz dasselbe Element.
   function leisteEinrichten() {
     const leiste = document.querySelector<HTMLElement>('[data-funnel-leiste]');
     const quiz = document.getElementById('quiz');
@@ -159,13 +182,21 @@ const year = new Date().getFullYear();
     hoeheMelden();
     if ('ResizeObserver' in window) new ResizeObserver(hoeheMelden).observe(leiste);
     window.addEventListener('resize', hoeheMelden);
+    const start = document.querySelector<HTMLElement>('[data-leiste-start]') ?? quiz;
+    let vorbei = false;
+    let quizImBild = false;
     const beobachter = new IntersectionObserver(
-      ([eintrag]) => {
-        const vorbei = !eintrag.isIntersecting && eintrag.boundingClientRect.bottom < 0;
-        leiste.classList.toggle('translate-y-full', !vorbei);
+      (eintraege) => {
+        for (const eintrag of eintraege) {
+          if (eintrag.target === start)
+            vorbei = !eintrag.isIntersecting && eintrag.boundingClientRect.bottom < 0;
+          if (eintrag.target === quiz) quizImBild = eintrag.isIntersecting;
+        }
+        leiste.classList.toggle('translate-y-full', !vorbei || quizImBild);
       },
       { threshold: 0 }
     );
+    beobachter.observe(start);
     beobachter.observe(quiz);
   }
   leisteEinrichten();

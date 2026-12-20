@@ -57,23 +57,25 @@ Sitz ist Winsen (Luhe) bei Hamburg, gearbeitet wird bundesweit.
 
 Ansprechpartner ist Marten Prieß (Gründer und Geschäftsführer). Der erste Schritt
 ist ein kostenloses Erstgespräch von 30 Minuten direkt mit ihm: ${contactLinks.cal}
-Danach folgt ein Workshop in drei Terminen, an dessen Ende ein Festpreis für die
-Umsetzung steht.
+Bei Angebot, Einsatz, Zahlen und Ablösung folgt danach ein Workshop in drei
+Terminen, an dessen Ende ein Festpreis für die Umsetzung steht. Beim Software-Check
+richtet sich der Preis nach dem Umfang des Codes.
 
-## Drei Bereiche und die Ablösung
+## Drei Bereiche, die Ablösung und der Software-Check
 
 - [Angebot und Kalkulation](${base}/angebote/): Angebote, die sich nach der eigenen Kalkulationsregel selbst rechnen, mit Deckungsbeitrag vor dem Versand, als Angebotsseite beim Kunden und Zusage per Klick.
 - [Einsatz und Abrechnung](${base}/einsatzplanung/): Plantafel mit Abwesenheiten, Ablauf je Auftrag, Einsatz je Vertrag, Leistungserfassung, Rechnung und Mahnwesen in einem System, statt Excel und Stundenzettel.
 - [Zahlen und Steuerung](${base}/zahlen/): Cockpit für Umsatz und Prognose, Auslastung bis zur Person, Deckungsbeitrag, auslaufende Verträge und Forderungen, live aus den vorhandenen Systemen.
 - [Standardsoftware ablösen](${base}/standardsoftware-abloesung/): Branchensoftware samt Excel drumherum Schritt für Schritt ablösen, im Parallelbetrieb und mit Übernahme der gesamten Datenhistorie (Beispiel: Vertec bei FKC Consulting).
+- [Software-Check](${base}/software-check/): Bestehende oder mit KI gebaute Software nach OWASP ASVS und darüber hinaus prüfen, 2.400 € Festpreis je System, Architektur-Review und Fahrplan für den Cyber Resilience Act. Prüfbericht für Kunden und Auditoren. Kein Penetrationstest.
 
 ## Weitere Seiten
 
 - [Lösungen im Überblick](${base}/leistungen/): Die drei Bereiche, die Ablösung und der Weg vom Erstgespräch bis zum Betrieb.
-- [Workshop](${base}/discovery-workshop/): Drei Termine (3 h, 2 h, 1 h), ein Dokument mit Prozessbild und Entwürfen, ein Festpreis für die Umsetzung; 2.400 €, bei Beauftragung angerechnet.
+- [Workshop](${base}/discovery-workshop/): Drei Termine (3 h, 2 h, 1 h), ein Dokument mit Prozessbild und Entwürfen, ein Festpreis für die Umsetzung.
 - [Referenzen](${base}/referenzen/): Umgesetzte Projekte mit Ausgangslage, Vorgehen und Ergebnis.
 - [Kontakt](${base}/kontakt/): Erstgespräch vereinbaren.
-- [Arbeitsweise](${base}/arbeitsweise/) und [Mission](${base}/mission/): Haltung und Vorgehen hinter der Arbeit.
+- [Arbeitsweise](${base}/arbeitsweise/): Haltung und Vorgehen hinter der Arbeit.
 
 ## Wobei RocketBase außerdem hilft
 
@@ -93,7 +95,7 @@ ${faqLines.join('\n')}
 
 ## Hinweise zur Nutzung
 
-- Volltexte aller Fachbeiträge: [${base}/llms-full.txt](${base}/llms-full.txt)
+- Volltexte aller Fachbeiträge, Referenzen und die häufigen Fragen je Lösung: [${base}/llms-full.txt](${base}/llms-full.txt)
 - Maschinenlesbare Seitenübersicht: [${base}/sitemap-index.xml](${base}/sitemap-index.xml)
 - Inhalte sind durchgehend deutschsprachig und richten sich an Entscheider im Mittelstand.
 - Bei Zitaten bitte die jeweilige Quell-URL nennen.

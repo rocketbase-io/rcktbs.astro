@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CalendarClock, Check, Loader2, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { buttonVariants } from '@/components/ui/form/Button/button.variants';
@@ -14,6 +14,8 @@ import {
 } from '@/lib/leadTracking';
 import { meldeEreignis, streckeAusPfad, type FunnelEreignis } from '@/lib/funnelTracking';
 import { leseBriefRef } from '@/lib/briefRef';
+import { einordnungFuer, type EinordnungsStrecke } from '@/lib/quizEinordnung';
+import { rechnungFuer, type RechnungsStrecke } from '@/lib/quizRechnung';
 
 interface FunnelQuizProps {
   /**
@@ -23,6 +25,7 @@ interface FunnelQuizProps {
    * dasselbe, und genau das ist der Normalfall.
    */
   funnel?: string;
+  /** Leer: nur das Kontaktformular, ohne Fortschrittsbalken und Schrittzähler. */
   questions: FunnelQuizQuestion[];
   contact: { heading: string; text: string };
   success: { heading: string; text: string; calUrl?: string; calLabel?: string };
@@ -30,10 +33,6 @@ interface FunnelQuizProps {
   endpoint?: string;
   /** Text des Absende-Knopfs. */
   submitLabel?: string;
-  /** Telefon als Pflichtfeld (der Endpoint prüft das je Funnel mit). */
-  phoneRequired?: boolean;
-  /** Firma optional statt Pflicht (der Endpoint prüft das je Funnel mit). */
-  companyOptional?: boolean;
   /** Hinweis unter dem Telefonfeld. */
   phoneHint?: string;
   /** Eigener dataLayer-Event für den Lead, zusätzlich als Plausible-Event „Lead“. */
@@ -45,6 +44,25 @@ interface FunnelQuizProps {
   compact?: boolean;
   /** Pflichtfelder mit Sternchen markieren, dazu der Hinweis „* Pflichtfeld“. */
   markRequired?: boolean;
+  /**
+   * Zeigt im Kontaktschritt über dem Formular eine Schnell-Einschätzung aus den Antworten: die
+   * Überschrift der passenden Aussage aus `src/data/quizEinordnung.json`, den Rest klärt das
+   * Gespräch. Kein eigener Schritt und kein Absatz Text: Jeder Klick und jede Zeile mehr kurz
+   * vor dem Abschicken kostet Leute.
+   */
+  einordnung?: EinordnungsStrecke;
+  /**
+   * Zeigt im Kontaktschritt die Stunden-Rechnung aus den Antworten (`src/lib/quizRechnung.ts`).
+   * Hat Vorrang vor `einordnung`.
+   */
+  rechnung?: RechnungsStrecke;
+  /** Wer zurückruft: Foto, Name und Erfahrung direkt über den Formularfeldern. */
+  kontaktPerson?: { bild: string; name: string; rolle: string };
+  /**
+   * Telefon freiwillig, E-Mail Pflicht. Reihenfolge dann Name, E-Mail, Telefon, mobil untereinander.
+   * Software-Check, 2026-11-24: In Welle 3 sahen 35 das Formular, 4 fingen an, keiner kam an.
+   */
+  phoneOptional?: boolean;
 }
 
 interface QuizAnswer {
@@ -67,6 +85,13 @@ interface QuizAnswer {
  * Was das CRM braucht, sind zwei Tatsachen: Die Firma hat den Link geöffnet (`page_view`,
  * gemeldet vom `FunnelLayout`) und sie hat abgeschickt (`quiz_lead`, hier).
  */
+/**
+ * Pflicht sind Name, Telefon und E-Mail, auf jeder Strecke gleich: Marten ruft zurück, und wen
+ * er nicht erreicht, dem schreibt er. `netlify/functions/funnel-lead.ts` prüft dasselbe.
+ * Diese Felder bekommen eigenes Tracking, so zeigt `formular_feld`, an welchem jemand aufhört.
+ */
+const PFLICHTFELDER = new Set(['name', 'phone', 'email']);
+
 const BACKEND_EVENTS: Record<string, FunnelEreignis> = {
   funnel_lead: 'quiz_lead',
 };
@@ -79,12 +104,14 @@ export function FunnelQuiz({
   privacyUrl = '/datenschutz/',
   endpoint = '/api/funnel-lead',
   submitLabel = 'Ersteinschätzung anfordern',
-  phoneRequired = false,
-  companyOptional = false,
   phoneHint = 'Für eine kurze Rückfrage - wir rufen nur an, wenn es hilft.',
   leadEvent,
   compact = false,
   markRequired = false,
+  einordnung: einordnungsStrecke,
+  rechnung: rechnungsStrecke,
+  kontaktPerson,
+  phoneOptional = false,
 }: FunnelQuizProps) {
   // Schritte: 0..questions.length-1 = Fragen, questions.length = Kontakt
   const [step, setStep] = useState(0);
@@ -94,6 +121,14 @@ export function FunnelQuiz({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  // Fehler je Pflichtfeld, sichtbar unter dem Feld. Die Prüfung bleibt die des Browsers (`required`,
+  // `type=email`), nur seine Sprechblase wird unterdrückt: Im Browser der Facebook- und Instagram-App
+  // ist sie kaum zu sehen, der Klick auf Absenden wirkte dort wie ohne Reaktion.
+  const [feldFehler, setFeldFehler] = useState<Record<string, string>>({});
+  // Bis React übernommen hat, bleibt der Absende-Knopf gesperrt: Ein Absenden davor lief als
+  // GET an die Seite selbst, der Lead ging verloren und Name, Telefon, E-Mail standen in der URL.
+  const [bereit, setBereit] = useState(false);
+  useEffect(() => setBereit(true), []);
   const startedRef = useRef(false);
   const utmRef = useRef<Record<string, string>>({});
   // Die `?r=`-Kennung aus Brief oder persoenlicher Mail. Einmal beim Mount gelesen und in
@@ -111,6 +146,12 @@ export function FunnelQuiz({
   const progress = submitted ? 100 : Math.round((step / totalSteps) * 100);
   const contactStep = step === questions.length;
   const currentQuestion = contactStep ? null : questions[step];
+  const rechnung =
+    contactStep && rechnungsStrecke ? rechnungFuer(rechnungsStrecke, answers) : null;
+  const einordnung =
+    contactStep && einordnungsStrecke && !rechnung
+      ? einordnungFuer(einordnungsStrecke, answers)
+      : null;
 
   useEffect(() => {
     utmRef.current = sammleAttribution();
@@ -146,6 +187,60 @@ export function FunnelQuiz({
     melde('funnel_quiz_start');
   }
 
+  // Was im Kontaktformular passiert, ohne Inhalte: angefangen, Pflichtfeld gefüllt oder leer
+  // verlassen, Absenden versucht, vom Browser blockiert. Ohne das ist "Kontaktschritt
+  // erreicht, nicht abgeschickt" eine Blackbox: Wer vor dem Telefonfeld aufhört, wer
+  // ausfüllt und am Knopf zögert und wen die Browser-Prüfung stoppt, sieht gleich aus.
+  // Server- und Netzfehler meldet `funnel_fehler` in `handleSubmit`. Jedes Ereignis
+  // einmal je Feld und Aktion.
+  const formularRef = useRef<Set<string>>(new Set());
+  function meldeFormular(event: string, props: Record<string, string> = {}) {
+    const key = [event, ...Object.values(props)].join(':');
+    if (formularRef.current.has(key)) return;
+    formularRef.current.add(key);
+    melde(event, props);
+  }
+  function feldVerlassen(ev: FocusEvent<HTMLFormElement>) {
+    const feld = ev.target as unknown as HTMLInputElement;
+    if (!PFLICHTFELDER.has(feld.name)) return;
+    // Ein leer gelassenes freiwilliges Telefon ist kein Abbruch.
+    if (phoneOptional && feld.name === 'phone' && !feld.value.trim()) return;
+    meldeFormular('formular_feld', {
+      feld: feld.name,
+      aktion: feld.value.trim() ? 'ausgefuellt' : 'leer_verlassen',
+    });
+  }
+  function feldUngueltig(ev: FormEvent<HTMLFormElement>) {
+    const feld = ev.target as unknown as HTMLInputElement;
+    if (feld.name) meldeFormular('formular_ungueltig', { feld: feld.name });
+    // Nur die Anzeige ändert sich: Das Absenden bleibt blockiert, `handleSubmit` läuft weiter erst
+    // mit gültigen Feldern, und das Tracking oben ist dasselbe wie vorher.
+    ev.preventDefault();
+    if (!feld.name) return;
+    const erstes = Object.keys(feldFehlerRef.current).length === 0;
+    feldFehlerRef.current[feld.name] = fehlertextFuer(feld);
+    setFeldFehler({ ...feldFehlerRef.current });
+    if (erstes) {
+      feld.focus({ preventScroll: true });
+      feld.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  // Sammelt die Fehler eines Absende-Versuchs: Der Browser feuert `invalid` je Feld nacheinander.
+  const feldFehlerRef = useRef<Record<string, string>>({});
+  function absendenVersucht() {
+    feldFehlerRef.current = {};
+    melde('formular_absenden_versucht');
+  }
+  // Sobald ein Feld gültig ist, verschwindet sein Fehler, nicht erst beim nächsten Absenden.
+  function feldGeaendert(ev: FormEvent<HTMLFormElement>) {
+    const feld = ev.target as unknown as HTMLInputElement;
+    if (!feld.name || !feldFehler[feld.name] || !feld.validity.valid) return;
+    const rest = { ...feldFehler };
+    delete rest[feld.name];
+    delete feldFehlerRef.current[feld.name];
+    setFeldFehler(rest);
+  }
+
   // Erreichte Schritte als eigene Ereignisse: Plausible zeigt pro Ereignis
   // eindeutige Besucher, damit liest sich der Abbruch direkt als Differenz
   // zwischen "Schritt 2 erreicht" und "Schritt 3 erreicht". Der Kontaktschritt
@@ -155,10 +250,30 @@ export function FunnelQuiz({
   useEffect(() => {
     if (erreichtRef.current.has(step)) return;
     erreichtRef.current.add(step);
-    if (step === 0) return; // Schritt 1 ist der Seitenaufruf, den zählt Plausible selbst
+    // Schritt 1 ist der Seitenaufruf, den zählt Plausible selbst.
+    if (step === 0 && !contactStep) return;
+    // Ohne Fragen ist Schritt 1 schon das Formular. Die Insel hydriert mit `client:idle` beim
+    // Laden, nicht im Bild; ohne Beobachter hieß „Kontaktschritt erreicht“ also nur
+    // „Seite mit JavaScript geöffnet“ (Review 2026-11-24). Jetzt erst, wenn die Karte sichtbar ist.
+    if (questions.length === 0 && cardRef.current && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (eintraege) => {
+          if (!eintraege.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          melde('funnel_kontakt_erreicht', { step: 1 });
+        },
+        { threshold: 0.3 }
+      );
+      io.observe(cardRef.current);
+      return () => io.disconnect();
+    }
     melde(contactStep ? 'funnel_kontakt_erreicht' : 'funnel_schritt_erreicht', {
       step: step + 1,
       ...(currentQuestion ? { question: currentQuestion.id } : {}),
+      // Welche Einschätzung jemand gesehen hat: In Plausible lässt sich damit je Kombination
+      // ablesen, wie viele danach abschicken (`funnel_lead`).
+      ...(einordnung ? { einordnung: `${einordnung.antwortA}|${einordnung.antwortB}` } : {}),
+      ...(rechnung ? { stunden: rechnung.stunden } : {}),
     });
   }, [step]);
 
@@ -176,6 +291,15 @@ export function FunnelQuiz({
     setStep(next);
     setTextMode(false);
     setFreeText('');
+    // Mobil rückt die Karte ab der ersten Antwort ganz nach oben: So sind alle Antworten und
+    // am Ende Formular und Knopf ohne Scrollen im Bild.
+    if (kontaktPerson && window.innerWidth < 1024) {
+      window.setTimeout(
+        () => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+        50
+      );
+      return;
+    }
     scrollToCard();
   }
 
@@ -253,7 +377,16 @@ export function FunnelQuiz({
 
     try {
       const response = await fetch(endpoint, { method: 'POST', body: formData });
-      const data = await response.json();
+      // Läuft die Function in ihr Zeitlimit, kommt HTML statt JSON. Der Lead liegt dann oft
+      // schon im Blob; deshalb kein „prüft eure Verbindung“, sondern ein eigener Fehler mit Status.
+      const data = await response.json().catch(() => null);
+      if (!data) {
+        setFormError(
+          'Das hat gerade nicht geklappt. Bitte versucht es in einer Minute noch einmal oder schreibt an marten@rocketbase.io.'
+        );
+        melde('funnel_fehler', { art: String(response.status), feld: 'antwort' });
+        return;
+      }
 
       if (data.success) {
         setSubmitted(true);
@@ -269,14 +402,33 @@ export function FunnelQuiz({
         trackMetaLead(eventId);
         scrollToCard();
       } else {
-        const errors = data.errors
-          ? (Object.values(data.errors).flat().join(' ') as string)
-          : 'Etwas ist schiefgelaufen. Bitte versucht es erneut.';
-        setFormError(errors);
-        melde('funnel_fehler', { art: 'validierung' });
+        // Fehler zu einem Feld stehen unter dem Feld, der Rest über dem Knopf.
+        const errors = (data.errors ?? {}) as Record<string, string[] | string>;
+        const jeFeld: Record<string, string> = {};
+        const rest: string[] = [];
+        for (const [feld, meldung] of Object.entries(errors)) {
+          const text = ([] as string[]).concat(meldung).join(' ');
+          if (['name', 'phone', 'email'].includes(feld)) jeFeld[feld] = text;
+          else rest.push(text);
+        }
+        feldFehlerRef.current = jeFeld;
+        setFeldFehler(jeFeld);
+        const erstesFeld = Object.keys(jeFeld)[0];
+        if (erstesFeld) {
+          const el = form.elements.namedItem(erstesFeld) as HTMLInputElement | null;
+          el?.focus({ preventScroll: true });
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        setFormError(
+          rest.length || !erstesFeld
+            ? rest.join(' ') || 'Etwas ist schiefgelaufen. Bitte versucht es erneut.'
+            : null
+        );
+        melde('funnel_fehler', { art: String(response.status), feld: Object.keys(errors).join(',') || 'keins' });
       }
     } catch {
       setFormError('Senden fehlgeschlagen. Bitte prüft eure Verbindung und versucht es erneut.');
+      form.querySelector('[role="alert"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       melde('funnel_fehler', { art: 'netz' });
     } finally {
       setSubmitting(false);
@@ -286,15 +438,17 @@ export function FunnelQuiz({
   const selectedOptionId = currentQuestion ? answers[currentQuestion.id]?.optionId : undefined;
 
   return (
-    <div ref={cardRef} className="scroll-mt-24">
+    <div ref={cardRef} className="scroll-mt-3 sm:scroll-mt-24">
       <div className="border-border bg-card overflow-hidden rounded-3xl border shadow-lg">
-        {/* Fortschritt */}
-        <div className="bg-background-secondary h-1.5 w-full">
-          <div
-            className="bg-brand-500 h-full transition-all duration-500 ease-out"
-            style={{ width: `${Math.max(progress, 4)}%` }}
-          />
-        </div>
+        {/* Fortschritt, nur mit Fragen */}
+        {questions.length > 0 && (
+          <div className="bg-background-secondary h-1.5 w-full">
+            <div
+              className="bg-brand-500 h-full transition-all duration-500 ease-out"
+              style={{ width: `${Math.max(progress, 4)}%` }}
+            />
+          </div>
+        )}
 
         <div className={compact ? 'p-5 sm:p-6' : 'p-5 sm:p-8'}>
           {submitted ? (
@@ -327,26 +481,85 @@ export function FunnelQuiz({
             </div>
           ) : contactStep ? (
             <div>
-              <StepHeader
-                step={step}
-                totalSteps={totalSteps}
-                onBack={() => goToStep(step - 1)}
-              />
+              {questions.length > 0 && (
+                <StepHeader
+                  step={step}
+                  totalSteps={totalSteps}
+                  onBack={() => goToStep(step - 1)}
+                />
+              )}
+              {rechnung && (
+                <div className="bg-brand-500/5 mt-1 rounded-2xl px-4 py-3">
+                  <p className="font-display text-foreground text-xl leading-6 font-bold tracking-tight">
+                    Rund {rechnung.stunden.toLocaleString('de-DE')} Stunden im Monat
+                  </p>
+                  <p className="text-foreground-secondary mt-1 text-sm leading-5">
+                    {rechnung.wofuer} Das sind etwa {rechnung.euroJahr.toLocaleString('de-DE')} €
+                    Arbeitszeit im Jahr.
+                  </p>
+                  <p className="text-foreground-muted mt-1 text-xs leading-4">
+                    {rechnung.weg}, 30 € je Stunde.
+                  </p>
+                </div>
+              )}
+              {einordnung && (
+                <div className="bg-brand-500/5 mt-3 rounded-2xl px-4 py-3">
+                  <p className="text-brand-600 dark:text-brand-300 font-mono text-[0.6875rem] font-semibold tracking-[0.18em] uppercase">
+                    Erste Schnell-Einschätzung
+                  </p>
+                  <p className="font-display text-foreground mt-1.5 text-base leading-6 font-bold text-balance">
+                    {einordnung.titel}
+                  </p>
+                  {!kontaktPerson && (
+                    <p className="text-foreground-secondary mt-1 text-sm leading-6">
+                      Genaueres klärt ihr mit Marten im Gespräch.
+                    </p>
+                  )}
+                </div>
+              )}
+              {kontaktPerson && (
+                <div className={cn('flex items-center gap-3', questions.length > 0 && 'mt-3')}>
+                  <img
+                    src={kontaktPerson.bild}
+                    alt={kontaktPerson.name}
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    className="h-12 w-12 shrink-0 rounded-full object-cover object-[center_22%]"
+                  />
+                  <p className="text-sm leading-5">
+                    <span className="text-foreground font-semibold sm:block">
+                      {rechnung
+                        ? 'Marten zeigt euch im Gespräch, wie viel davon ihr sparen könnt.'
+                        : 'Genaueres klärt ihr mit Marten im Gespräch.'}
+                    </span>{' '}
+                    <span className="text-foreground-secondary">{kontaktPerson.rolle}.</span>
+                  </p>
+                </div>
+              )}
               <h2
                 className={cn(
-                  'font-display text-foreground text-xl font-bold tracking-tight sm:text-2xl',
-                  compact ? 'mt-3' : 'mt-4'
+                  'font-display text-foreground font-bold tracking-tight',
+                  kontaktPerson ? 'mt-3 text-lg' : 'text-xl sm:text-2xl',
+                  !kontaktPerson && (einordnung || rechnung ? 'mt-5' : compact ? 'mt-3' : 'mt-4')
                 )}
               >
                 {contact.heading}
               </h2>
-              <p className="text-foreground-secondary mt-2 text-sm leading-6 sm:text-base">
-                {contact.text}
-              </p>
+              {contact.text && (
+                <p className="text-foreground-secondary mt-2 text-sm leading-6 sm:text-base">
+                  {contact.text}
+                </p>
+              )}
 
               <form
                 onSubmit={handleSubmit}
-                className={compact ? 'mt-5 space-y-4' : 'mt-6 space-y-4'}
+                onFocus={() => meldeFormular('formular_angefangen')}
+                onBlur={feldVerlassen}
+                onInvalidCapture={feldUngueltig}
+                onInputCapture={feldGeaendert}
+                className={kontaktPerson ? 'mt-2 space-y-3' : compact ? 'mt-5 space-y-4' : 'mt-6 space-y-4'}
+                method="post"
                 noValidate={false}
               >
                 {compact ? (
@@ -356,71 +569,105 @@ export function FunnelQuiz({
                       Schrift, und unter 16 px zoomt iOS Safari beim Fokus die ganze
                       Seite. Betrifft das wichtigste Formular der Funnel-Seiten.
                     */}
-                    <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-                      <Input label="Name" name="name" type="text" size="lg" required autoComplete="name" requiredMark={markRequired} />
+                    {/* Mit Kontaktperson auch mobil zu zweit: Name, Telefon und Knopf sollen auf
+                        einen Bildschirm passen, sonst sieht man nur Rechnung und Foto. */}
+                    {phoneOptional ? (
+                      // Telefon freiwillig: E-Mail rückt vor, eine Spalte auf jeder Breite. Zu zweit
+                      // waren die Felder in der Karte schmal, und Fehlertexte brachen um.
+                      <div className="grid gap-y-3">
+                        <Input label="Name" name="name" type="text" size="lg" required minLength={2} autoComplete="name" error={feldFehler.name} />
+                        <Input
+                          label="E-Mail"
+                          name="email"
+                          type="email"
+                          size="lg"
+                          required
+                         
+                          autoComplete="email"
+                          inputMode="email"
+                          pattern={EMAIL_MUSTER}
+                          error={feldFehler.email}
+                        />
+                        <Input
+                          label="Telefon (optional)"
+                          name="phone"
+                          type="tel"
+                          size="lg"
+                          autoComplete="tel"
+                          inputMode="tel"
+                          minLength={5}
+                          maxLength={50}
+                          hint={phoneHint}
+                          error={feldFehler.phone}
+                        />
+                      </div>
+                    ) : (
+                    <div
+                      className={cn(
+                        'grid gap-x-3 gap-y-2',
+                        kontaktPerson ? 'grid-cols-2' : 'sm:grid-cols-2'
+                      )}
+                    >
+                      <Input label="Name" name="name" type="text" size="lg" required minLength={2} autoComplete="name" requiredMark={markRequired} error={feldFehler.name} />
+                      <Input
+                        label="Telefon"
+                        name="phone"
+                        type="tel"
+                        size="lg"
+                        required
+                        autoComplete="tel"
+                        inputMode="tel"
+                        minLength={5}
+                        maxLength={50}
+                        requiredMark={markRequired}
+                        error={feldFehler.phone}
+                      />
                       <Input
                         label="E-Mail"
                         name="email"
                         type="email"
                         size="lg"
                         required
+                        requiredMark={markRequired}
+                        className={kontaktPerson ? 'col-span-2' : 'sm:col-span-2'}
                         autoComplete="email"
                         inputMode="email"
-                        requiredMark={markRequired}
-                      />
-                      <Input
-                        label={phoneRequired || markRequired ? 'Telefon' : 'Telefon (optional)'}
-                        name="phone"
-                        type="tel"
-                        size="lg"
-                        required={phoneRequired}
-                        autoComplete="tel"
-                        inputMode="tel"
-                        requiredMark={markRequired}
-                      />
-                      <Input
-                        label={companyOptional && !markRequired ? 'Firma (optional)' : 'Firma'}
-                        name="company"
-                        type="text"
-                        size="lg"
-                        required={!companyOptional}
-                        autoComplete="organization"
-                        requiredMark={markRequired}
+                        pattern={EMAIL_MUSTER}
+                        error={feldFehler.email}
                       />
                     </div>
-                    {(phoneHint || markRequired) && (
-                      <p className="text-foreground-muted text-xs leading-5">
+                    )}
+                    {/* Mit freiwilligem Telefon ist nur dieses Feld markiert („optional“), Sternchen
+                        und „* Pflichtfeld“ entfallen: beides zugleich war doppelt (2026-11-24). */}
+                    {!phoneOptional && (phoneHint || markRequired) && (
+                      <p className="text-foreground-muted text-[0.8125rem] leading-5">
                         {markRequired && (
                           <>
                             <span className="text-brand-500">*</span> Pflichtfeld.{' '}
                           </>
                         )}
-                        {phoneHint}
+                        {/* Bei freiwilligem Telefon steht der Hinweis am Feld selbst. */}
+                        {!phoneOptional && phoneHint}
                       </p>
                     )}
                   </>
                 ) : (
                   <>
+                    <Input label="Name" name="name" type="text" required minLength={2} autoComplete="name" size="lg" error={feldFehler.name} />
                     <Input
-                      label={companyOptional ? 'Firma (optional)' : 'Firma'}
-                      name="company"
-                      type="text"
-                      required={!companyOptional}
-                      autoComplete="organization"
-                      size="lg"
-                    />
-                    <Input label="Name" name="name" type="text" required autoComplete="name" size="lg" />
-                    <Input label="E-Mail" name="email" type="email" required autoComplete="email" inputMode="email" size="lg" />
-                    <Input
-                      label={phoneRequired ? 'Telefon' : 'Telefon (optional)'}
+                      label="Telefon"
                       name="phone"
                       type="tel"
-                      required={phoneRequired}
+                      required
                       autoComplete="tel"
                       inputMode="tel"
+                      minLength={5}
+                        maxLength={50}
                       size="lg"
                       hint={phoneHint}
+                      error={feldFehler.phone}
                     />
+                    <Input label="E-Mail" name="email" type="email" required autoComplete="email" inputMode="email" pattern={EMAIL_MUSTER} size="lg" error={feldFehler.email} />
                   </>
                 )}
 
@@ -430,14 +677,15 @@ export function FunnelQuiz({
                 </div>
 
                 {formError && (
-                  <p className="text-destructive text-sm" role="alert">
+                  <p className="text-error text-sm" role="alert">
                     {formError}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || !bereit}
+                  onClick={absendenVersucht}
                   className={cn(buttonVariants({ size: 'lg', fullWidth: true }))}
                 >
                   {submitting ? (
@@ -453,7 +701,7 @@ export function FunnelQuiz({
                   )}
                 </button>
 
-                <p className="text-foreground-muted flex items-start gap-2 text-xs leading-5">
+                <p className="text-foreground-muted flex items-start gap-2 text-[0.8125rem] leading-5">
                   <ShieldCheck className="text-brand-500 mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     Eure Daten nutzen wir ausschließlich zur Bearbeitung eurer Anfrage. Details in
@@ -600,6 +848,29 @@ function StepHeader({
       </span>
     </div>
   );
+}
+
+/**
+ * Dieselben Grenzen wie das Schema in `netlify/functions/funnel-lead.ts`: Was der Browser
+ * durchlässt, darf der Server nicht ablehnen. Name ab 2, Telefon ab 5 Zeichen (minLength an den
+ * Feldern), E-Mail mit Punkt in der Domain, sonst lehnt zod `.email()` sie ab. Das Muster läuft
+ * im Browser mit dem `v`-Flag, deshalb nur Zeichen, die dort in Klassen erlaubt sind.
+ */
+const EMAIL_MUSTER = '[^@\\s]*[^@\\s.]@[^@\\s]+\\.[A-Za-z]{2,}';
+
+/** Was unter einem ungültigen Pflichtfeld steht: sagt, was fehlt und wofür. */
+function fehlertextFuer(feld: HTMLInputElement): string {
+  const leer = feld.validity.valueMissing;
+  switch (feld.name) {
+    case 'name':
+      return leer ? 'Bitte euren Namen eintragen.' : 'Bitte mindestens 2 Zeichen.';
+    case 'phone':
+      return leer ? 'Bitte eure Nummer für den Rückruf.' : 'Bitte prüft die Nummer, mindestens 5 Zeichen.';
+    case 'email':
+      return leer ? 'Bitte eure E-Mail eintragen.' : 'Bitte prüft die E-Mail, etwa name@firma.de.';
+    default:
+      return 'Bitte ausfüllen.';
+  }
 }
 
 export default FunnelQuiz;

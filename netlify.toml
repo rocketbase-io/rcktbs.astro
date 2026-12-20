@@ -60,6 +60,28 @@
   to = "/f/eigene-software/"
   status = 301
 
+# Alte Startseite, auf die noch ein Link von itsteps.de zeigt.
+[[redirects]]
+  from = "/de"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/de/"
+  to = "/"
+  status = 301
+
+# Mission ist seit dem 31.10.2026 Teil von /arbeitsweise/.
+[[redirects]]
+  from = "/mission"
+  to = "/arbeitsweise/"
+  status = 301
+
+[[redirects]]
+  from = "/mission/"
+  to = "/arbeitsweise/"
+  status = 301
+
 [[redirects]]
   from = "/imprint"
   to = "/impressum/"
@@ -132,6 +154,37 @@
   to = "/arbeitsweise/"
   status = 301
 
+# Kurzadressen der Beispielangebote aus den Briefen (rcktbs-sales, offerletter): gedruckt wird
+# rocketbase.io/angebot/<slug>, /a/ und /Angebot/ führen für Vertipper ebenso hin. 302 statt 301,
+# damit das Ziel umziehen kann, ohne dass Browser die alte Weiterleitung behalten; die gedruckten
+# QR-Codes bleiben so gültig. www und http leitet Netlify vorher schon samt Pfad um.
+# Nicht /angebote/*: das ist eine eigene Seite.
+[[redirects]]
+  from = "/angebot"
+  to = "/angebote/"
+  status = 302
+
+[[redirects]]
+  from = "/angebot/"
+  to = "/angebote/"
+  status = 302
+
+[[redirects]]
+  from = "/angebot/*"
+  to = "https://offer.rocketbase.io/:splat"
+  status = 302
+
+[[redirects]]
+  from = "/Angebot/*"
+  to = "https://offer.rocketbase.io/:splat"
+  status = 302
+
+[[redirects]]
+  from = "/a/*"
+  to = "https://offer.rocketbase.io/:splat"
+  status = 302
+
+# Muss die letzte Regel bleiben: Netlify nimmt die erste passende, alles darunter greift nie.
 # Catch-all: unknown routes redirect to landing page
 [[redirects]]
   from = "/*"
