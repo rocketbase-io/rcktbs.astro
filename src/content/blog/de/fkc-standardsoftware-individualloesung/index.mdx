@@ -2,7 +2,7 @@
 title: 'Nach drei Jahren Branchenlösung zurück zur eigenen Software'
 seoTitle: 'Von der Branchenlösung zur Individuallösung'
 description: 'Ein Beratungshaus mit mehr als 700 betreuten Kunden wechselte von der Eigenentwicklung zur Branchenlösung und drei Jahre später zurück. Der Geschäftsführer erzählt, woran es lag.'
-publishedAt: 2026-09-29
+publishedAt: 2026-12-22
 author: 'Marten Prieß'
 image: './hero.png'
 imageAlt: 'Astronaut ordnet Pläne auf einem Tisch — Überblick verschaffen, bevor entschieden wird'
@@ -18,7 +18,7 @@ tags:
   ]
 doors: ['abloesung']
 featured: false
-draft: true
+draft: false
 locale: de
 cta:
   eyebrow: 'Bestandsaufnahme'
@@ -27,7 +27,9 @@ cta:
 ---
 
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import { Image } from 'astro:assets';
 import Testimonial from '@/components/ui/marketing/Testimonial/Testimonial.astro';
+import portraitFrankenfeld from '@/assets/testimonials/frankenfeld.jpeg';
 
 Die meisten Betriebe merken nicht, was ihre Software sie kostet. Sie kennen es ja nicht anders: Der Termin steht im Kalender, der Auftrag ist erfasst, die Rechnung geht raus. Was fehlt, fällt nicht auf, weil es nie da war.
 
@@ -70,7 +72,7 @@ Diese Reihenfolge kommt selten vor, und genau sie macht seine Erfahrung wertvoll
 <div className="border-border bg-background shadow-md my-12 rounded-2xl border p-6 sm:p-7">
   <div className="flex items-center gap-4">
     <span className="border-border bg-background flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border">
-      <span className="text-foreground-muted text-base font-bold">JF</span>
+      <Image src={portraitFrankenfeld} alt="Jörg Frankenfeld" width={112} height={112} className="h-full w-full object-cover" />
     </span>
     <div className="min-w-0">
       <p className="text-brand-600 text-xs font-bold tracking-[0.18em] uppercase">Das Gespräch</p>
@@ -79,9 +81,11 @@ Diese Reihenfolge kommt selten vor, und genau sie macht seine Erfahrung wertvoll
     </div>
   </div>
   <p className="text-foreground-secondary mt-5 text-[0.9375rem] leading-7">
-    Im Sommer 2026 haben wir eine Stunde lang über diesen Weg gesprochen. Alle eingerückten Zitate
-    auf dieser Seite stammen aus dem Gespräch. Die Branchenlösung nennen wir nicht beim Namen; es
-    geht um die Bauart, nicht um ein Produkt.
+    Im Sommer 2026 haben wir eine Stunde lang über diesen Weg gesprochen. Vor der
+    Veröffentlichung hat Jörg Frankenfeld den Text gelesen und schriftlich Beispiele aus dem Alltag
+    ergänzt. Alle Zitate stammen aus dem Gespräch oder aus dieser Rückmeldung, die Zeitangaben zum
+    Tagesgeschäft sind seine. Die Branchenlösung nennen wir nicht beim Namen; es geht um die Bauart,
+    nicht um ein Produkt.
   </p>
 </div>
 
@@ -89,7 +93,7 @@ Diese Reihenfolge kommt selten vor, und genau sie macht seine Erfahrung wertvoll
 
 *2023 sprach vieles für den Standard.*
 
-Der Wechsel zur Branchenlösung war gut begründet. Die Eigenentwicklung hatte den Betrieb lange getragen, doch sie lief auf einer Technik, die nicht mehr weiterentwickelt wurde, und das Wissen über das System lag bei einem einzigen Entwickler. Fällt der aus, steht der Betrieb. Dieses Risiko war Frankenfeld zu groß geworden.
+Der Wechsel zur Branchenlösung war gut begründet. Die Eigenentwicklung hatte den Betrieb lange getragen, doch sie lief auf einer Technik, die nicht mehr weiterentwickelt wurde, und das Wissen über das System lag bei einem einzigen Entwickler. Fällt der aus, steht der Betrieb. Dieses Risiko war Jörg Frankenfeld zu groß geworden.
 
 Also Standard. Er hatte sich vier bis fünf Jahre lang umgesehen, Workshops gemacht, verglichen. Die Rechnung schien einfach: Ein Auftrag kommt herein, wird eingetaktet, hat einen Umfang. Start, Ende, Dauerläufer. Das kann jede Software.
 
@@ -99,7 +103,7 @@ Was dann kam, beschreibt er so:
   „Du kommst in ein sehr starkes Korsett. Müssen die auch — die müssen updatefähig bleiben für alle anderen. Die modifizieren schon noch für dich, aber die können auch nur ein Müh verändern."
 </blockquote>
 
-FKC ließ die Branchenlösung so weit anpassen, wie es ging — am Ende war die eigene Installation so weit vom Standard entfernt, dass nur noch ein einziger Entwickler sie kannte. Frankenfeld stand damit wieder an der Stelle, von der er weggewollt hatte: „Wir hatten wieder einen einzigen Entwickler, der unsere Software kannte. Der aber nicht wirklich erreichbar war für uns."
+FKC ließ die Branchenlösung so weit anpassen, wie es ging — am Ende war die eigene Installation so weit vom Standard entfernt, dass nur noch ein einziger Entwickler sie kannte. Herr Frankenfeld stand damit wieder an der Stelle, von der er weggewollt hatte: „Wir hatten wieder einen einzigen Entwickler, der unsere Software kannte. Der aber nicht wirklich erreichbar war für uns."
 
 ## 02 · Wo es kippte
 
@@ -109,15 +113,13 @@ Den Ausschlag gab der Betrieb selbst. FKC wuchs, die Projekte wurden mehr und kl
 
 Die Berater trugen Leistungen in falsche Projekte ein, weil bei der Menge niemand mehr überblickte, welches Projekt in welchem Jahr das richtige war. Die Team-Assistenz fing das auf, bis es nicht mehr ging.
 
-<blockquote className="border-border text-foreground-secondary my-7 border-l-2 py-1 pl-5 text-[1.0625rem] leading-7 italic sm:text-lg sm:leading-8">
-  „Irgendwann war ich dann da unten, und eine meiner Team-Assistentinnen fing an zu weinen, weil sie keinen Überblick mehr hatte."
-</blockquote>
+Irgendwann stand Jörg Frankenfeld selbst unten bei der Team-Assistenz. Eine seiner Mitarbeiterinnen war verzweifelt, weil sie keinen Überblick mehr hatte.
 
 Was dabei verloren ging, lässt sich an einer einzelnen Funktion zeigen. Die alte Eigenentwicklung konnte durchspielen, was passiert, wenn Kunden auf einen anderen Berater übergehen. Die Simulation zeigte das Ergebnis, ein Klick schrieb es fest. „Das gab's in der neuen Software nicht."
 
-Ein Handgriff war zu vielen Handgriffen geworden. In einem Betrieb dieser Größe wechseln Zuständigkeiten regelmäßig: bei Neueinstellungen, bei Umverteilung, bei der üblichen Fluktuation. Was Stunden gedauert hatte, band nun Tage.
+Ein Handgriff war zu vielen Handgriffen geworden. In einem Betrieb dieser Größe wechseln Zuständigkeiten regelmäßig: bei Neueinstellungen, bei Umverteilung, bei der üblichen Fluktuation. Also wurden Excel-Listen gezogen und Projekte hin- und hergeschoben, bis wieder eine sinnvolle Verteilung stand. Was Stunden gedauert hatte, band nun Tage.
 
-Dazu kam eine Rechnung, die viele erst hinterher aufmachen. Das Controlling-Modul der Branchenlösung wurde nach Köpfen im Betrieb lizenziert, nicht nach den Leuten, die es öffnen. „Das musste ich für 55 Leute kaufen", sagt Frankenfeld.
+Dazu kam eine Rechnung, die viele erst hinterher aufmachen. Das Controlling-Modul der Branchenlösung wurde nach Köpfen im Betrieb lizenziert, nicht nach den Leuten, die es öffnen. „Das musste ich für 55 Leute kaufen", sagt Jörg Frankenfeld.
 
 <div className="border-border bg-background shadow-md my-10 grid gap-px overflow-hidden rounded-2xl border sm:grid-cols-2">
   <div className="bg-background p-6 sm:p-7">
@@ -140,17 +142,17 @@ Das ist keine Eigenheit dieses Anbieters, sondern die Bauart: Ein Modul, das fü
 
 *Die Frage, die weder Software noch BWA beantwortet.*
 
-Frankenfelds eigentlicher Einwand hat mit Klicks wenig zu tun. Er betrifft etwas, das die meisten Betriebe gar nicht vermissen, weil sie es nie hatten: den Blick nach vorn.
+Der eigentliche Einwand von Jörg Frankenfeld hat mit Klicks wenig zu tun. Er betrifft etwas, das die meisten Betriebe gar nicht vermissen, weil sie es nie hatten: den Blick nach vorn.
 
-Eine Software bildet den Tag und die Woche ab. Der Termin steht, der Auftrag ist erfasst, die Rechnung ist raus. Offen bleiben die Fragen, die einen Geschäftsführer täglich beschäftigen. Trägt dieser Vertrag über seine Laufzeit noch? Wie viel Volumen läuft im nächsten Jahr aus? Ist das Team im dritten Quartal ausgelastet, und was passiert, wenn jemand kündigt?
+Eine Software bildet den Tag und die Woche ab. Der Termin steht, der Auftrag ist erfasst, die Rechnung ist raus. Offen bleiben die Fragen, die einen Geschäftsführer täglich beschäftigen. Trägt dieser Vertrag über seine Laufzeit noch? Wie viel Volumen läuft im nächsten Jahr aus? Ist das Team im dritten Quartal ausgelastet, und was passiert, wenn jemand kündigt? „Ich wollte wissen, was in drei, sechs oder zwölf Monaten auf mich zukommt", schreibt er.
 
 <blockquote className="border-border text-foreground-secondary my-7 border-l-2 py-1 pl-5 text-[1.0625rem] leading-7 italic sm:text-lg sm:leading-8">
   „Ich brauche eine gute Vogelperspektive zur Steuerung. Ein Unternehmer in dieser Größe muss wissen, wo er steht."
 </blockquote>
 
-Wer diese Fragen beantworten will, greift meist zur BWA und bekommt eine Antwort, die zu spät kommt. Frankenfeld hält das für einen der teuersten Fehler im Mittelstand. Die betriebswirtschaftliche Auswertung ist eine Nachbetrachtung, sie zeigt ein Quartal, das vorbei ist. Eine Jahresplanung, vorweg gerechnet, lässt Raum zum Gegensteuern, solange es noch etwas zu steuern gibt — „dann kannst du das Schiff einfach besser steuern". Nur machen das die wenigsten.
+Wer diese Fragen beantworten will, greift meist zur BWA und bekommt eine Antwort, die zu spät kommt. Herr Frankenfeld hält das für einen der teuersten Fehler im Mittelstand. Die betriebswirtschaftliche Auswertung ist eine Nachbetrachtung, sie zeigt ein Quartal, das vorbei ist. Eine Jahresplanung, vorweg gerechnet, lässt Raum zum Gegensteuern, solange es noch etwas zu steuern gibt — „dann kannst du das Schiff einfach besser steuern". Nur machen das die wenigsten.
 
-Der naheliegende Ausweg wäre, bei der Branchenlösung ein Modul dazuzukaufen: Finance, Controlling, was der Hersteller eben anbietet. Genau daran glaubt Frankenfeld nicht. Ein Baustein von der Stange rechnet nach der Logik des Herstellers. Er würde Zahlen liefern, aber nicht seine.
+Der naheliegende Ausweg wäre, bei der Branchenlösung ein Modul dazuzukaufen: Finance, Controlling, was der Hersteller eben anbietet. Genau daran glaubt er nicht. Ein Baustein von der Stange rechnet nach der Logik des Herstellers. Er würde Zahlen liefern, aber nicht seine.
 
 <blockquote className="border-border text-foreground-secondary my-7 border-l-2 py-1 pl-5 text-[1.0625rem] leading-7 italic sm:text-lg sm:leading-8">
   „Ich hätte nie meine Lösung gefunden. Das bietet dir keine standardisierte Software — die bietet dir immer nur einen Prozess."
@@ -187,15 +189,15 @@ Ein vergleichbares Projekt würden wir heute in vier bis sechs Monaten umsetzen.
 
 Heute läuft der gesamte Betrieb darüber: vier Geschäftsbereiche mit mehreren Dutzend Produkten, über tausend laufende Kundenprojekte, jedes mit Vertragswert, Auftragswert und Deckungsbeitrag.
 
-Was sich für Frankenfeld geändert hat, sagt er in einem Satz:
+Was sich für Jörg Frankenfeld geändert hat, sagt er in einem Satz:
 
 <blockquote className="border-brand-600 bg-background-secondary text-foreground my-8 rounded-r-2xl border-l-[3px] py-6 pr-6 pl-6">
   <span className="block text-xl leading-8 font-medium sm:text-2xl sm:leading-9">
     „Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe."
   </span>
   <span className="border-border mt-4 flex items-center gap-3 border-t pt-4">
-    <span className="border-border bg-background flex h-9 w-9 shrink-0 items-center justify-center rounded-full border">
-      <span className="text-foreground-muted text-xs font-semibold">J</span>
+    <span className="border-border bg-background flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border">
+      <Image src={portraitFrankenfeld} alt="" width={72} height={72} className="h-full w-full object-cover" />
     </span>
     <span className="text-foreground-muted text-sm">Jörg Frankenfeld · Geschäftsführer FKC Consult</span>
   </span>
@@ -242,8 +244,26 @@ Heute stehen dieselben Grundlagen in Reports, Cockpits und Simulationen. FKC kan
 
 Dazu zwei Beobachtungen aus dem Tagesgeschäft. Ein Angebot entsteht spürbar schneller, weil die Kalkulation aus den Stammdaten und der hinterlegten Regel rechnet statt aus einer Excel daneben. Früher ging das Angebot dann als PDF in den Anhang, heute kommt es als eigene Seite im Browser an — und die Kunden sagen genau das zurück: Es wirkt professioneller als vorher.
 
-{/* TODO Freigabe: Wenn Jörg Frankenfeld eine Zahl nennt (Stunden je Angebot vorher/heute, weggefallene
-    Lizenzkosten im Jahr), hier einsetzen. Eine belegte Zahl trägt diesen Abschnitt. */}
+Am deutlichsten ist der Unterschied am Monatsende.
+
+<div className="border-border bg-background shadow-md my-10 grid gap-px overflow-hidden rounded-2xl border sm:grid-cols-2">
+  <div className="bg-background p-6 sm:p-7">
+    <p className="text-foreground text-4xl font-bold tabular-nums sm:text-5xl">5 Tage</p>
+    <p className="text-foreground-secondary mt-2 text-sm leading-6">
+      Früher: rund fünf Arbeitstage für alle Monatsrechnungen, mit drei Assistentinnen
+    </p>
+  </div>
+  <div className="border-border bg-background border-t p-6 sm:border-t-0 sm:border-l sm:p-7">
+    <p className="text-brand-600 text-4xl font-bold tabular-nums sm:text-5xl">1 Tag</p>
+    <p className="text-foreground-secondary mt-2 text-sm leading-6">
+      Heute: ein Arbeitstag, mit einer Assistenz
+    </p>
+  </div>
+</div>
+
+Auch das Umplanen geht wieder in der Software. Scheidet ein Berater aus oder sollen neue Kollegen Bestandsprojekte übernehmen, simuliert die Assistenz mehrere Zuordnungen von Kunden und Beratern und bespricht sie mit der Teamleitung. Die Variante, auf die sich beide einigen, wird per Knopfdruck umgesetzt.
+
+Jörg Frankenfeld selbst schaut vor allem auf die künftige Auslastung, je Team und je Berater. Weil er weiß, wie lange FKC braucht, um eine Stelle zu besetzen, rechnet er von dort zurück: Die Suche beginnt, bevor die bestehende Mannschaft überlastet ist.
 
 Bleibt die Investition. Bis zur lauffähigen Plattform war es ein niedriger sechsstelliger Betrag, verteilt über die elf Monate Umbau. Seitdem wächst das System in kleineren, einzeln beauftragten Schritten weiter. Dagegen stehen Lizenzkosten, die jedes Jahr wieder angefallen wären, und Arbeit, die heute niemand mehr von Hand zusammenträgt.
 
@@ -253,13 +273,19 @@ Zwei Dinge sind ihm dabei wichtig. Das eine ist die Kostenrechnung, die er ander
   „Viele glauben, Individualsoftware sei nicht bezahlbar. Dabei ist der Berg nach der Erstprogrammierung geschafft — und du hast keine Lizenzgebühren mehr, egal ob dreißig drauf zugreifen oder achtzig."
 </blockquote>
 
-Das andere ist die Zusammenarbeit selbst. Ihm war wichtig, weder bei einem Zwei-Mann-Betrieb zu landen noch bei einem Haus mit achtzig Leuten, „wo du einen riesigen Wasserkopf mitfinanzierst und den, der das Projekt gestartet hat, nie wiedersiehst".
+Das andere ist die Zusammenarbeit selbst. Ihm war wichtig, weder bei einem Zwei-Mann-Betrieb zu landen noch bei einem Haus mit achtzig Leuten, „wo du einen riesigen Wasserkopf mitfinanzierst und den, der das Projekt gestartet hat, nie wiedersiehst". Dazu gehört etwas, das in keinem Angebot steht: seine eigene Zeit.
+
+<blockquote className="border-border text-foreground-secondary my-7 border-l-2 py-1 pl-5 text-[1.0625rem] leading-7 italic sm:text-lg sm:leading-8">
+  „Ich glaube, wir beide haben mittlerweile viele, viele Stunden miteinander verbracht, in denen wir uns über Prozesse, Abläufe und auch über Dinge unterhalten haben, die es vielleicht erst in zwei oder drei Jahren bei uns geben wird."
+</blockquote>
+
+Wer individuell bauen lässt, sollte diese Stunden einplanen. Sie sind der Preis dafür, dass die Software nach dem eigenen Betrieb geht und nicht nach dem Durchschnitt aller Kunden eines Herstellers.
 
 ## 06 · Was jetzt möglich ist
 
 *Die Plattform als Ausgangspunkt, nicht als Ziel.*
 
-Für Frankenfeld ist die neue Plattform kein Endzustand. Sie ist die Grundlage für die nächsten Ausbaustufen, und zwei davon sind schon konkret.
+Für Jörg Frankenfeld ist die neue Plattform kein Endzustand. Sie ist die Grundlage für die nächsten Ausbaustufen, und zwei davon sind schon konkret.
 
 Die eine ist die Einsatzplanung: Routen und Termine soll künftig die Software optimieren. Bei mehr als 700 betreuten Betrieben steckt in jeder Fahrt und jedem Terminfenster Zeit, die sich von Hand nicht mehr herausholen lässt. Die andere führt Zeiterfassung und Leistungserfassung zu einem Schritt zusammen: Was ein Berater beim Kunden erfasst, ist damit auch gebucht und abrechenbar.
 
@@ -275,7 +301,7 @@ Heute entscheidet das der Betrieb. Was gebaut wird, entsteht aus einem Gespräch
 
 *Beide haben den Anfang übersprungen — aus unterschiedlichen Gründen.*
 
-Eine Sache würden wir heute anders anfangen, und Frankenfeld sieht das genauso: Zwischen den ersten Gesprächen und dem Startschuss fehlte eine Bestandsaufnahme. Wie ein Auftrag hereinkommt, wie er nachgehalten wird, wie daraus ein geplanter Termin wird, zu dem ein Berater rausfährt — einmal Schritt für Schritt durchgegangen, in beiden Systemen, mit Vor- und Nachteilen.
+Eine Sache würden wir heute anders anfangen, und Jörg Frankenfeld sieht das genauso: Zwischen den ersten Gesprächen und dem Startschuss fehlte eine Bestandsaufnahme. Wie ein Auftrag hereinkommt, wie er nachgehalten wird, wie daraus ein geplanter Termin wird, zu dem ein Berater rausfährt — einmal Schritt für Schritt durchgegangen, in beiden Systemen, mit Vor- und Nachteilen.
 
 Mockups und erste Prozessideen waren schnell da. Rückblickend gingen sie nicht tief genug und brachten eine Unschärfe mit, die wir unterschätzt haben; zugleich war auf FKC-Seite noch nicht ausgesprochen, was künftig wieder einfacher werden sollte. Über die Monate hat sich beides angeglichen.
 
