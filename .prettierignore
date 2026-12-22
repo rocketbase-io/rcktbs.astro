@@ -3,3 +3,5 @@ node_modules/
 .astro/
 public/pagefind/
 pnpm-lock.yaml
+# Prettier zerlegt MDX-Kommentare ({/* … */} wird zu {/_ … _/}) und bricht damit den Build
+*.mdx
