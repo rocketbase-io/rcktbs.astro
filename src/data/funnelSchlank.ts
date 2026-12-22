@@ -423,8 +423,8 @@ export const softwareCheck: SchlankTor = {
   einordnung: 'software-check',
   fuerWen: 'Für Betriebe, die Software selbst gebaut haben',
   headline: 'Mit KI gebaute Software prüfen lassen, bevor ein Kunde nachfragt',
-  lead: 'Erfahrene Entwickler schauen von außen drauf, nach dem Standard OWASP ASVS und darüber hinaus: Geschäftslogik, Ausfälle, Betrieb. Ihr bekommt einen Prüfbericht, den ihr Kunden und Auditoren zeigen könnt, und zu jedem Befund einen Vorschlag.',
-  leadMobil: 'Geprüft nach OWASP ASVS und darüber hinaus. Ihr bekommt einen Bericht für Kunden und Auditoren.',
+  lead: 'Erfahrene Entwickler fragen zuerst, was eure Software tun soll, und prüfen dann, ob der Code das auch tut. Dazu die Sicherheit nach dem Standard OWASP ASVS. Ihr bekommt einen Prüfbericht, den ihr Kunden und Auditoren zeigen könnt, und zu jedem Befund einen Vorschlag.',
+  leadMobil: 'Wir prüfen, ob der Code tut, was ihr meint, und die Sicherheit nach OWASP ASVS. Mit Bericht für Kunden und Auditoren.',
   fakten: ['2.400 € Festpreis je System', 'Bericht nach 4 bis 5 Werktagen', 'Nach OWASP ASVS und darüber hinaus', 'Für Kunden und Auditoren'],
   logos: [
     { key: 'delta-sport_logo', name: 'Delta-Sport', hoch: true },
@@ -435,11 +435,11 @@ export const softwareCheck: SchlankTor = {
   ],
   wasEsIst: {
     titel: 'Ein Prüfbericht von Leuten, die selbst Software bauen',
-    text: 'Erfahrene Entwickler schauen von außen auf eure Software. Jeder Fund ist eingestuft und hat einen Vorschlag, mit dem eure KI direkt weiterarbeiten kann.',
+    text: 'Erfahrene Entwickler schauen von außen auf eure Software. Nicht nur, ob jemand hineinkommt, sondern auch, ob sie tut, was ihr damit vorhabt. Jeder Fund ist eingestuft und hat einen Vorschlag, mit dem eure KI direkt weiterarbeiten kann.',
     schritte: [
-      { titel: 'Prüfen', text: 'Automatisch und von Hand: Rechte, Anmeldung, Geschäftslogik und was passiert, wenn etwas ausfällt.' },
-      { titel: 'Aufschreiben', text: 'Ihr bekommt einen Bericht, den ihr Kunden und Auditoren zeigen könnt.' },
-      { titel: 'Besprechen', text: 'Wir gehen ihn durch: Was ist kritisch, was kann warten?' },
+      { titel: 'Fragen', text: 'Was soll die Software tun? Das fragen wir die, die sie gebaut haben.' },
+      { titel: 'Prüfen', text: 'Automatisch und von Hand: ob der Code das tut, wer welche Daten sieht und was passiert, wenn etwas ausfällt.' },
+      { titel: 'Besprechen', text: 'Ihr bekommt einen Bericht für Kunden und Auditoren, und wir gehen ihn durch: Was ist kritisch, was kann warten?' },
     ],
   },
   beweis: { hinweis: '' },
@@ -448,13 +448,14 @@ export const softwareCheck: SchlankTor = {
     ['Die Software läuft, von außen hat sie keiner gesehen', 'Jemand mit Erfahrung hat sie geprüft'],
     ['Ihr wisst nicht, ob Nutzer A die Daten von Nutzer B sieht', 'Rechte, Anmeldung und Schlüssel sind geprüft'],
     ['Ein Kunde fragt nach einem Nachweis', 'Ihr schickt den Prüfbericht'],
+    ['Ob das Tool rechnet, was ihr meint, hat keiner nachgelesen', 'Abläufe und Regeln sind gegen eure Absicht geprüft'],
     ['Unklar, was zuerst zu tun ist', 'Ihr wisst, was kritisch ist und was warten kann'],
   ],
   telefonat: '15 Minuten',
   ablaufTitel: 'In 4 bis 5 Werktagen habt ihr den Bericht',
   ablauf: [
     { wann: 'Kostenlos, 15 Minuten', titel: 'Marten ruft euch zurück', text: 'Ihr erzählt, was gebaut ist und was ansteht. Passt es in einen Check, machen wir den Termin zum Zeigen mit eurem Entwickler aus.' },
-    { wann: 'Tag 1 bis 4', titel: 'Zeigen und prüfen', text: 'Euer Entwickler zeigt uns die Software. Dann lesen und messen wir: Rechte, Anmeldung, Geschäftslogik, Ausfälle.' },
+    { wann: 'Tag 1 bis 4', titel: 'Zeigen und prüfen', text: 'Wer gebaut hat, zeigt uns die Software und erzählt, was sie tun soll. Dann lesen und messen wir: Tut der Code das? Dazu Rechte, Anmeldung, Ausfälle.' },
     { wann: '1,5 Stunden', titel: 'Bericht durchgehen', text: 'Was kritisch ist, was warten kann. Die wichtigsten Befunde führen wir live vor.' },
   ],
   fragenUndAntworten: [

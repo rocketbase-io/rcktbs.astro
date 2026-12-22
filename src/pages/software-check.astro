@@ -28,7 +28,7 @@ const pakete: { titel: string; text: string; ergebnis: string[]; dauer: string; 
   },
   {
     titel: 'Software-Check',
-    text: 'Vor dem Go-Live oder für Software, die läuft. Nach OWASP ASVS und darüber hinaus.',
+    text: 'Vor dem Go-Live oder für Software, die läuft. Sicherheit nach OWASP ASVS, und ob der Code tut, was ihr meint.',
     ergebnis: ['Management-Summary und Bericht mit Fundstellen', 'Jeder Befund eingestuft, mit Vorschlag für eure KI', 'Die wichtigsten Befunde live vorgeführt'],
     dauer: '4 bis 5 Werktage',
     preis: '2.400 € netto, Festpreis je System',
@@ -54,7 +54,7 @@ const serviceSchema = createServiceSchema({
 
 <LandingLayout
   title="Software-Check: KI-Code prüfen lassen"
-  description="Erfahrene Entwickler prüfen eure Software nach OWASP ASVS und darüber hinaus. 2.400 € Festpreis je System, Prüfbericht für Kunden und Auditoren."
+  description="Erfahrene Entwickler prüfen, ob eure Software tut, was ihr meint, und ihre Sicherheit nach OWASP ASVS. 2.400 € Festpreis je System, Prüfbericht für Kunden und Auditoren."
   lang="de"
   extraSchemas={[serviceSchema, faqSchema]}
 >

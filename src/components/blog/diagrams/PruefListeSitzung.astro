@@ -1,0 +1,31 @@
+---
+/** Prüfliste, die die KI bei jeder neuen Funktion mitbekommt. Fragen aus den beiden Checks. */
+const fragen = [
+  'Darf dieser Nutzer diesen Kunden überhaupt sehen, und wo wird das geprüft?',
+  'Was passiert, wenn ein angebundenes System nicht oder nur halb antwortet?',
+  'Gilt die Regel auf jedem Weg, auf dem eine Mail hinausgeht?',
+  'Was passiert, wenn der Lauf mittendrin abbricht und jemand neu startet?',
+  'Was wird protokolliert, und was nicht?',
+];
+---
+
+<figure class="not-prose border-border bg-background-secondary my-10 rounded-2xl border p-5 sm:p-6">
+  <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold tracking-[0.14em] uppercase">
+    Prüfliste für jede neue Funktion
+  </p>
+  <ol class="mt-4 space-y-3">
+    {
+      fragen.map((f, i) => (
+        <li class="flex gap-3 text-sm leading-6">
+          <span class="bg-brand-500/10 text-brand-700 dark:text-brand-300 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+            {i + 1}
+          </span>
+          <span class="text-foreground">{f}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="text-foreground-muted mt-4 text-xs">
+    Gehört in jede Anweisung an die KI, wenn etwas Neues gebaut wird.
+  </figcaption>
+</figure>
