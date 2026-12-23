@@ -41,7 +41,8 @@ const { kurz = false } = Astro.props;
       <img class="ck-logo" src={fkcLogo.src} alt="FKC CONSULT GmbH" width="150" height="26" />
       <blockquote>„Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“</blockquote>
       <figcaption><Image src={portraet} alt="" width={128} height={128} /><span><b>Jörg Frankenfeld</b>Geschäftsführer FKC CONSULT GmbH</span></figcaption>
-      <a {...(kurz ? { target: '_blank', rel: 'noopener' } : {})} href={fkcBeitrag} class="ck-link">Die ganze Geschichte lesen<Icon name="arrow-right" size="sm" /></a>
+      {/* Auf der Anzeigen-Landing (kurz) führt nichts von der Seite weg, darum dort kein Link zum Beitrag. */}
+      {!kurz && <a href={fkcBeitrag} class="ck-link">Die ganze Geschichte lesen<Icon name="arrow-right" size="sm" /></a>}
     </figure>
   </div>
   <ul class="ck-zahlen">
