@@ -189,22 +189,22 @@ const casesRaw = [
     title: 'Von der Vertec-Welt zur individuellen Beratungsplattform',
     heading: 'Vertec abgelöst durch eine Software, die zum Beratungsgeschäft passt',
     description:
-      'Vertec passte an entscheidenden Stellen nicht zu FKC. RocketBase löste es ab, migrierte die Daten und baute den Weg von der Pipeline zur Rechnung neu.',
+      'FKC hat Vertec durch eine eigene Plattform ersetzt: Monatsrechnungen an einem Tag statt an fünf, über 20 Jahre Kundenhistorie in einer Anwendung.',
     kicker:
-      'Die Standardsoftware war sauber gebaut, aber für alle gedacht. Für das, worauf es bei FKC ankam, fehlte der Platz. Die neue Anwendung arbeitet so, wie FKC berät.',
+      'Über zwanzig Jahre eigene Software, drei Jahre Branchenlösung, dann zurück. Seit Februar 2026 läuft der ganze Betrieb auf einer Plattform, die so arbeitet, wie FKC berät.',
     highlights: [
-      'Eine Standardsoftware ersetzt, die nicht zu den Abläufen passte',
-      'Alte Daten aus Vertec und älteren Systemen übernommen und bereinigt',
-      'Angebot, Kalkulation und Rechnung folgen dem echten Ablauf',
+      'Monatsrechnungen an einem Arbeitstag statt an fünf',
+      'Über 20 Jahre Kundenhistorie aus Vertec und älteren Systemen übernommen',
+      'Angebot, Einsatz, Leistung und Rechnung in einer Anwendung',
     ],
     challenge:
-      'Eine etablierte Standardsoftware sollte das Beratungsgeschäft tragen. Binnen weniger Jahre wurde sie eher zur Last. Der eigene Angebots- und Projektablauf passte nur über Umwege hinein, und das Team fing immer mehr von Hand auf. Für Steuerung und Prognosen fehlten die Auswertungen im nötigen Detail. Gleichzeitig steckten wertvolle Daten in Strukturen, aus denen sie erst herausgelöst werden mussten.',
+      'FKC betreut mit über fünfzig Mitarbeitern mehr als 700 Kunden. Die Branchensoftware trug das nur über Umwege. Der eigene Angebots- und Projektablauf passte nicht hinein, das Büro fing immer mehr von Hand auf, und für Steuerung und Prognosen fehlten die Auswertungen. Wechselte ein Kunde den Berater, wurden Excel-Listen gezogen.',
     approach:
-      'RocketBase arbeitete sich in das alte System ein und schrieb auf, wie FKC wirklich arbeitet. Darauf baute die Planung des Datenumzugs auf. In Vertec lagen nur die letzten drei Jahre, Projekte und Rechnungen davor steckten in älteren Systemen. Beides wurde eingelesen und bereinigt, sodass heute über 20 Jahre Kundenhistorie in einer Anwendung liegen. Darauf entstand eine eigene Anwendung für das Beratungsgeschäft. Der Vertrieb läuft auf einer Tafel mit Karten (Kanban-Board), das Angebot rechnet sich automatisch, Termine sind eingebaut, und die Rechnung geht direkt aus dem System raus. Angebot und Durchführung sind getrennt, damit sich Plan und Ergebnis vergleichen lassen.',
+      'Wir haben uns in das alte System eingearbeitet und aufgeschrieben, wie FKC wirklich arbeitet. Darauf baute der Datenumzug auf: In Vertec lagen nur die letzten drei Jahre, Projekte und Rechnungen davor steckten in älteren Systemen. Beides wurde eingelesen und bereinigt. Darüber entstand die Plattform für das Beratungsgeschäft, vom Vertrieb als Tafel mit Karten über Angebote, die sich selbst rechnen, bis zur Rechnung aus dem System. Der Umbau lief bei laufendem Betrieb.',
     impact:
-      'Viele inhabergeführte Beratungen kennen das: Die Standardsoftware soll entlasten und bindet am Ende Personal. Beratungszeit ist das Produkt, also geht jede Stunde, die ins Auffangen statt in Kundenarbeit fließt, direkt von der Marge ab. Der zweite Effekt zeigt sich beim Kunden. FKC hat die eigenen Wettbewerber verglichen: Alle verschicken Angebote als Word oder PDF und klären Rückfragen per Mail. FKC schickt heute eine Web-Seite, auf der der Kunde Optionen an- und abwählt und die Summe mitläuft. Fehlende Angaben holt FKC über ein vorbefülltes Formular und sieht, wann das Angebot geöffnet wurde. Verwaltet eure Software mehr, als sie euch trägt, kennt ihr dieses Muster.',
+      'Alle Monatsrechnungen entstehen heute an einem Arbeitstag mit einer Assistenz. Früher waren es rund fünf Tage mit drei Assistentinnen. Scheidet ein Berater aus, spielt das Büro mehrere Verteilungen der Kunden durch und setzt die gewählte per Knopfdruck um. Die Geschäftsführung sieht die Auslastung je Team und das Vertragsvolumen, das im nächsten Jahr ausläuft. Beim Kunden kommt das Angebot als Web-Seite an, auf der er Optionen an- und abwählt und die Summe mitläuft. Die Wettbewerber, die FKC verglichen hat, schicken Word oder PDF.',
     processFocus:
-      'Der Kernablauf der Beratung vom Angebot über die Projektdurchführung bis zur Rechnung. In der Standardsoftware waren Angebot und Durchführung so verwoben, dass sich Plan und Ergebnis kaum noch vergleichen ließen.',
+      'Der Kernablauf der Beratung vom Angebot über die Projektdurchführung bis zur Rechnung.',
     outcomes: [
       'Alle Monatsrechnungen an einem Arbeitstag mit einer Assistenz. Früher waren es rund fünf Arbeitstage mit drei Assistentinnen.',
       'Über 20 Jahre Projekte und Rechnungen an einem Ort. Erstmals ist sichtbar, was ein Kunde über die ganze Zeit eingebracht hat.',
@@ -253,15 +253,20 @@ const casesRaw = [
       {
         title: 'Plan gegen Ergebnis auswertbar',
         benefit:
-          'Angebot und Durchführung sind getrennt, so lassen sich Kalkulation und Wirklichkeit vergleichen.',
+          'Angebot und Durchführung sind eigene Datensätze und miteinander verknüpft, so lassen sich Kalkulation und Wirklichkeit vergleichen.',
       },
     ],
     screenshots: [
-      { key: 'fkc-sales-kanban', alt: 'Sales-Pipeline im Kanban-Board' },
-      { key: 'fkc-proposal-calculate', alt: 'Angebotskalkulation' },
-      { key: 'fkc-poroposal-presentation', alt: 'Angebotspräsentation' },
-      { key: 'fkc-invoice', alt: 'Rechnungsansicht' },
+      // Das Cockpit steht im Kopf der Seite: Es ist das Bild zu „Ich weiß, wo ich stehe“.
+      { key: 'cockpit-umsatz-plan-ist', alt: 'Cockpit der Geschäftsführung mit Umsatz, Deckungsbeitrag und Auslastung je Team, nachgestellt mit Demo-Daten' },
+      { key: 'fkc-angebote-laptop', alt: 'Alle Angebote auf einen Blick, nach Stand sortiert' },
+      { key: 'angebot-kalkulation', alt: 'Angebot aus Bausteinen mit Kalkulation und Deckungsbeitrag, nachgestellt mit Demo-Daten' },
+      { key: 'fkc-poroposal-presentation', alt: 'Angebot als Web-Seite, wie der Kunde es sieht' },
+      { key: 'fkc-invoice', alt: 'Rechnung direkt aus dem System' },
     ],
+    // Bewusst vorhandene, schon anonymisierte Aufnahmen (Ablöse-Seite, Blogartikel) statt neuer.
+    screenshotHinweis:
+      'Aus Datenschutzgründen zeigen wir keine echten Kundendaten. Die Aufnahmen stammen zum Teil aus einer angepassten Demo-Fassung, in der wir die Funktionen mit erfundenen Daten nachgestellt haben.',
     fakten: [
       { label: 'Branche', wert: 'Arbeitsschutz und Beratung' },
       { label: 'Betrieb', wert: 'Über 50 Mitarbeiter, mehr als 700 Kunden' },
@@ -270,9 +275,6 @@ const casesRaw = [
     fallstudie: '/blog/fkc-standardsoftware-individualloesung/',
     testimonial: {
       quote: 'Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.',
-      // Zweites Zitat aus der freigegebenen Fallstudie, für die Kundenstimmen auf der Startseite.
-      homeQuote:
-        'Viele glauben, Individualsoftware sei nicht bezahlbar. Dabei ist der Berg nach der Erstprogrammierung geschafft — und du hast keine Lizenzgebühren mehr, egal ob dreißig drauf zugreifen oder achtzig.',
       author: 'Jörg Frankenfeld',
       position: 'Geschäftsführer',
       portraitKey: 'frankenfeld',

@@ -718,7 +718,7 @@ export const abloesungSeite: SchlankTor = {
     { key: 'stage_logo', name: 'Stage Entertainment' },
     { key: 'mavox_logo', name: 'MAVOX Winterdienst' },
   ],
-  fakten: ['Erster Bereich nach 5 bis 8 Wochen', 'Fester Preis, bevor wir anfangen', 'Alle Daten ziehen mit', 'Das alte Programm läuft weiter'],
+  fakten: ['Erster Bereich nach 4 bis 6 Wochen', 'Fester Preis, bevor wir anfangen', 'Alle Daten ziehen mit', 'Das alte Programm läuft weiter'],
   probleme: korsett,
   wasEsIst: {
     kicker: 'So lösen wir ab',

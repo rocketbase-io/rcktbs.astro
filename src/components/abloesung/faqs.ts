@@ -1,7 +1,7 @@
 /** FAQs der Ablösungs-Seite, auch fürs FAQ-Schema in pages/standardsoftware-abloesung.astro. */
 export const abloesungFaqs = [
   {
-    q: 'Gibt es eine Alternative zu Vertec oder Centric?',
+    q: 'Gibt es eine Alternative zu Vertec?',
     a: 'Ja, zwei. Eine andere Branchenlösung passt, wenn euer Ablauf branchenüblich ist. Eine eigene Software passt, wenn ihr anders rechnet, plant oder abrechnet als der Standard. Vertec haben wir schon durch eine eigene Software abgelöst, bei laufendem Betrieb und mit allen Daten.',
   },
   {
@@ -14,7 +14,7 @@ export const abloesungFaqs = [
   },
   {
     q: 'Wie lange dauert es, Branchensoftware abzulösen?',
-    a: 'Der erste Bereich läuft nach fünf bis acht Wochen. Darin sind ein bis zwei Wochen, in denen wir euren Ablauf aufschreiben. Jeder weitere Bereich dauert ein bis drei Monate. Bei drei Bereichen seid ihr nach vier bis sechs Monaten fertig.',
+    a: 'Der erste Bereich läuft vier bis sechs Wochen nach dem Workshop. Jeder weitere Bereich dauert ein bis drei Monate. Bei drei Bereichen seid ihr nach vier bis sechs Monaten fertig.',
   },
   {
     q: 'Was ist der Unterschied zwischen Individualsoftware und Standardsoftware?',

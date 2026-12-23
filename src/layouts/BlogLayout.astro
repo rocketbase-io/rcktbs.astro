@@ -11,6 +11,7 @@ import ShareButtons from '@/components/blog/ShareButtons.astro';
 import RelatedPosts from '@/components/blog/RelatedPosts.astro';
 import PassendeLoesung from '@/components/blog/PassendeLoesung.astro';
 import type { TuerId } from '@/data/tueren';
+import { cases, additionalCases } from '@/data/rocketbase';
 import { defaultLocale, type Locale } from '@/i18n/config';
 import { useTranslations } from '@/i18n/index';
 import { createBlogPostSchema, createBreadcrumbSchema } from '@/lib/schema';
@@ -57,6 +58,10 @@ const {
 } = Astro.props;
 
 const t = useTranslations(locale);
+
+// Gegenstück zu `fallstudie` in data/rocketbase.ts: Gehört der Artikel zu einer Referenz, verlinkt er dorthin.
+const pfad = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const referenz = [...cases, ...additionalCases].find((c) => 'fallstudie' in c && c.fallstudie === pfad);
 // Prefer the generated OG composite (hero image + branded overlay) over the raw hero.
 // Falls back to the raw image.src only if the generated route is unavailable.
 // Blog OGs render as JPEG (photographic hero) — extension matches the real format.
@@ -167,6 +172,16 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
       </footer>
 
       <!-- Passende Lösung: Brücke vom Artikel zur Tür (Frontmatter `doors`) -->
+      {referenz && (
+        <a href={`/referenzen/${referenz.slug}/`} class="not-prose border-border bg-card hover:border-brand-400 group mt-12 flex items-center gap-4 rounded-2xl border p-5 no-underline shadow-sm transition-colors">
+          <span class="min-w-0 flex-1">
+            <span class="text-foreground-muted block text-xs font-semibold tracking-[0.2em] uppercase">Das Projekt im Überblick</span>
+            <span class="font-display text-foreground mt-2 block text-base font-bold tracking-tight">Referenz {referenz.client}: was gebaut wurde, mit Bildschirmfotos</span>
+          </span>
+          <span class="text-brand-600 shrink-0 text-sm font-semibold transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+        </a>
+      )}
+
       <PassendeLoesung doors={doors} class="mt-12" />
 
       <!-- Author bio -->

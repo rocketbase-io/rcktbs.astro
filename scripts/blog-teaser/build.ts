@@ -129,6 +129,11 @@ async function rendern(s: Spec): Promise<Buffer> {
 /** Quadrat fürs Blog-Menü (dort 56 px): nur das große Element, ohne Schild und Fuß. */
 async function thumb(s: Spec): Promise<Buffer> {
   const K = 224;
+  if (s.maske === 'zitat' && s.logo) {
+    // Logo auf weißer Kachel, mit Rand, damit es im Menü nicht an die Kante stößt.
+    const logoBild = await sharp(readFileSync(resolve(wurzel, s.logo)), { density: 300 }).resize(K - 28, K - 28, { fit: 'inside' }).png().toBuffer();
+    return sharp({ create: { width: K, height: K, channels: 4, background: '#f1f3f8' } }).composite([{ input: logoBild, gravity: 'centre' }]).png().toBuffer();
+  }
   if (s.maske === 'zitat') return sharp(readFileSync(resolve(wurzel, s.portrait))).resize(K, K, { fit: 'cover' }).png().toBuffer();
   if (s.maske === 'bild') return sharp(readFileSync(resolve(wurzel, s.bild))).resize(K * 3, null).extract({ left: 0, top: 0, width: K, height: K }).png().toBuffer();
   const wort = s.maske === 'zahl' ? (s.kurz ?? s.zahl) : s.namen[0];

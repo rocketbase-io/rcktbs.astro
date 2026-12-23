@@ -5,7 +5,7 @@
  * man zitieren kann. Die drei Wege in drei Sätzen, darunter der Vergleich als zwei Karten mit je
  * einer kleinen Grafik pro Thema.
  *
- * Über Vertec, Centric und andere steht hier nur, was für jede Branchenlösung gilt (für viele
+ * Über Vertec und andere Branchenlösungen steht hier nur, was für jede Branchenlösung gilt (für viele
  * Kunden gebaut, updatefähig, Roadmap beim Hersteller), und dass wir Vertec schon abgelöst haben
  * (steht so in der Referenz). Keine Aussagen über einzelne Funktionen oder Preise fremder Produkte.
  */
@@ -22,7 +22,7 @@ interface Props {
 const { stark = false } = Astro.props;
 const n = (zahl: number) => Array.from({ length: zahl }, (_, i) => i);
 ---
-<section id="vertec-centric" class="ab-sek ab-hauch scroll-mt-16">
+<section id="vergleich" class="ab-sek ab-hauch scroll-mt-16">
   <div class="container soe">
     {stark ? (
       <div class="soe-stark">
@@ -39,7 +39,7 @@ const n = (zahl: number) => Array.from({ length: zahl }, (_, i) => i);
       </div>
     ) : (
       <div class="soe-kopf">
-        <h2>Vertec, Centric und andere: bleiben, wechseln oder ablösen?</h2>
+        <h2>Vertec und andere Branchensoftware: bleiben, wechseln oder ablösen?</h2>
         <dl class="soe-wege">
           <div><dt>Bleiben</dt><dd>wenn nur Kleinigkeiten fehlen</dd></div>
           <div><dt>Wechseln</dt><dd>wenn ihr arbeitet wie die meisten</dd></div>
@@ -47,7 +47,7 @@ const n = (zahl: number) => Array.from({ length: zahl }, (_, i) => i);
         </dl>
       </div>
     )}
-    {stark ? <h3 class="soe-zwischen">Was eine eigene Software besser macht als Vertec, Centric und andere</h3> : <h3 class="sr-only">Branchensoftware und eigene Software im Vergleich</h3>}
+    {stark ? <h3 class="soe-zwischen">Branchensoftware und eigene Software im Vergleich</h3> : <h3 class="sr-only">Branchensoftware und eigene Software im Vergleich</h3>}
     <div class="sv">
       {seiten.map((seite) => (
         <section class:list={['sv-karte', seite.art]}>

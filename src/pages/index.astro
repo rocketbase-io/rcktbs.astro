@@ -74,7 +74,7 @@ const ladderSteps = [
     title: 'Umsetzung',
     price: 'Festpreis, inkl. Betrieb im ersten Jahr',
     description:
-      'In Wochen live, wo wir auf laufenden Bausteinen aus unseren Projekten aufsetzen. Individuell, wo euer Prozess besonders ist. Hosting, Updates und Betrieb im ersten Jahr sind drin.',
+      'Nach 4 bis 6 Wochen läuft der erste Bereich, aufgesetzt auf Bausteinen, die in unseren Projekten schon laufen. Individuell, wo euer Prozess besonders ist. Hosting, Updates und Betrieb im ersten Jahr sind drin.',
   },
   {
     title: 'Betrieb',
@@ -241,10 +241,13 @@ const getBlogPostUrl = (postId: string) => '/blog/' + postId.replace(locale + '/
   {/* Beleg direkt unter dem Hero: Zitat aus der freigegebenen FKC-Fallstudie, mit Link dorthin. */}
   <section class="border-border bg-background-secondary border-b py-8 lg:py-10">
     <a href="/blog/fkc-standardsoftware-individualloesung/" class="group container flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-      <p class="font-display text-foreground flex-1 text-lg leading-snug font-bold tracking-tight text-balance sm:text-xl">
-        „Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“
-        <span class="text-foreground-secondary mt-1 block text-sm font-normal tracking-normal">
-          Jörg Frankenfeld, Geschäftsführer FKC CONSULT GmbH, nach drei Jahren Branchenlösung
+      <p class="font-display text-foreground flex-1 text-base leading-snug font-bold tracking-tight text-pretty sm:text-lg">
+        „Viele glauben, Individualsoftware sei nicht bezahlbar. Dabei ist der Berg nach der Erstprogrammierung geschafft — und du hast keine Lizenzgebühren mehr, egal ob dreißig drauf zugreifen oder achtzig.“
+        <span class="text-foreground-secondary mt-3 flex items-center gap-3 text-sm font-normal tracking-normal">
+          <span class="block h-10 w-10 shrink-0 overflow-hidden rounded-full">
+            <Picture src={portraitMap.frankenfeld} alt="" widths={[80, 160]} sizes="40px" formats={['avif', 'webp']} class="h-full w-full origin-[50%_22%] scale-[1.9] object-cover" loading="lazy" />
+          </span>
+          <span>Jörg Frankenfeld, Geschäftsführer FKC CONSULT GmbH, nach drei Jahren Branchenlösung</span>
         </span>
       </p>
       <span class="text-brand-600 inline-flex shrink-0 items-center gap-2 text-sm font-semibold transition-transform duration-300 group-hover:translate-x-1">

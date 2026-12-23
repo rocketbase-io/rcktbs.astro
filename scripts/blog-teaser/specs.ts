@@ -30,7 +30,7 @@ interface Basis {
 
 export type Spec = Basis &
   (
-    | { maske: 'zitat'; zitat: string; name: string; rolle: string; portrait: string }
+    | { maske: 'zitat'; zitat: string; name: string; rolle: string; portrait: string; /** Kundenlogo fürs Vorschaubild im Menü. Das Menü steht auf jeder Seite, dort kein Gesicht (Marten, 2026-12-25). Fehlt es, steht dort das Porträt. */ logo?: string }
     | { maske: 'zahl'; zahl: string; text: string; quelle?: string; /** Fürs quadratische Vorschaubild im Menü, höchstens fünf Zeichen. Fehlt es, steht dort `zahl`. */ kurz?: string }
     | { maske: 'bild'; bild: string; zeile: string; unterzeile?: string }
     | { maske: 'namen'; namen: string[]; zeile: string }
@@ -46,6 +46,7 @@ export const specs: Spec[] = [
     name: 'Jörg Frankenfeld',
     rolle: 'Geschäftsführer · FKC CONSULT GmbH',
     portrait: 'src/assets/testimonials/frankenfeld.jpeg',
+    logo: 'src/assets/client-logos/fkc_logo.svg',
     alt: 'Jörg Frankenfeld, Geschäftsführer der FKC CONSULT GmbH: „Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“',
   },
   {
