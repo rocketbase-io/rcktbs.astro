@@ -1,0 +1,102 @@
+---
+/**
+ * Das Problem als Bild: Der Standard ist ein fester Rahmen für alle Kunden. Was an eurem Betrieb
+ * eigen ist, passt nicht hinein und hängt draußen. Beim ersten Hinsehen zieht sich der Rahmen
+ * einmal zu, danach schaltet nur noch der Klick. Ohne JavaScript steht das Problem da.
+ */
+import { Image } from 'astro:assets';
+import portraet from '@/assets/testimonials/frankenfeld.jpeg';
+const reihen: { bereich: string; eures: string; fest: string; eigen: string }[] = [
+  { bereich: 'Vertrieb', eures: 'Wer heute dran ist', fest: 'steht nur im Kopf', eigen: 'steht auf eurer Tafel' },
+  { bereich: 'Angebot', eures: 'Euer Preis', fest: 'rechnet ihr in Excel', eigen: 'rechnet sich selbst' },
+  { bereich: 'Planung', eures: 'Einer fällt aus', fest: 'ihr plant tagelang um', eigen: 'neu geplant per Klick' },
+  { bereich: 'Rechnung', eures: 'Eure Stunden', fest: 'tippt das Büro ab', eigen: 'füllen die Rechnung' },
+  { bereich: 'Auswertung', eures: 'Eure Zahlen', fest: 'sehen nur wenige', eigen: 'für jede Rolle passend' },
+];
+---
+<div class="ks" data-korsett data-weg="fest">
+  <div class="ks-schalter" role="group" aria-label="Zeigen, wie es passt mit">
+    <button type="button" data-zu="fest" aria-pressed="true">Branchensoftware</button>
+    <button type="button" data-zu="eigen" aria-pressed="false">Eure Software</button>
+  </div>
+  <div class="ks-bild">
+    <p class="ks-titel"><span class="f">Für alle Kunden gleich</span><span class="e">Für euch gebaut</span></p>
+    <div class="ks-form">
+      <div class="ks-rahmen" aria-hidden="true"><i /><i /></div>
+      <ul>
+        {reihen.map((r, i) => (
+          <li class:list={[i % 2 === 1 && 'links']} style={`--i:${i}`}>
+            <span class="ks-leer" aria-hidden="true" />
+            <span class="ks-kern">{r.bereich}</span>
+            <span class="ks-teil"><b>{r.eures}</b><span class="ks-was"><span class="f">{r.fest}</span><span class="e">{r.eigen}</span></span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="ks-n" aria-live="polite">
+    <p class="f">Was euren Betrieb besonders macht, hat im Standard keinen Platz.</p>
+    <p class="e">Die Software ist so groß wie euer Betrieb. Nichts hängt mehr draußen.</p>
+  </div>
+  <figure class="ks-zitat">
+    <blockquote>„Du kommst in ein sehr starkes Korsett. […] Die modifizieren schon noch für dich, aber die können auch nur ein Müh verändern.“</blockquote>
+    <figcaption><Image src={portraet} alt="" width={96} height={96} /><span><b>Jörg Frankenfeld</b>FKC Consult, drei Jahre mit einer Branchenlösung</span></figcaption>
+  </figure>
+</div>
+<style is:global>
+  .ks { --w: 8.2rem; --rand: 0.7rem; --zeit: 0.75s cubic-bezier(0.6, 0, 0.2, 1); }
+  .ks-schalter { display: grid; width: 100%; max-width: 25rem; grid-template-columns: 1fr 1fr; border-radius: 99px; background: color-mix(in oklab, var(--color-foreground) 9%, transparent); padding: 0.25rem; }
+  .ks-schalter button { min-height: 2.75rem; cursor: pointer; border-radius: 99px; font-size: 0.95rem; font-weight: 600; transition: background-color 0.3s, color 0.3s; } .ks-schalter [aria-pressed='true'] { background: var(--color-foreground); color: var(--color-background); } .ks-schalter button:focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 2px; }
+  .ks-bild { margin-top: 2rem; }
+  .ks-titel { display: grid; margin-bottom: 0.8rem; font-weight: 600; color: var(--color-foreground-secondary); } .ks-titel > *, .ks-was > *, .ks-n > * { grid-area: 1 / 1; transition: opacity 0.35s, visibility 0.35s; }
+  .ks[data-weg='fest'] .e, .ks[data-weg='eigen'] .f { visibility: hidden; opacity: 0; }
+  .ks-form { position: relative; padding: calc(var(--rand) + 0.6rem) var(--rand); }
+  /* Der Rahmen: zwei Schienen aus Stahl, oben und unten verschraubt */
+  .ks-rahmen { position: absolute; z-index: 2; inset: 0 calc(100% - var(--w) - 2 * var(--rand)) 0 0; pointer-events: none; border: var(--rand) solid oklch(72% 0.02 262); border-radius: 0.9rem; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), inset 0 0 0 1px rgb(0 0 0 / 0.2), 0 30px 50px -24px oklch(30% 0.08 262 / 0.6); transition: inset var(--zeit), border-color 0.6s; }
+  .ks-rahmen i { position: absolute; top: 0.6rem; bottom: 0.6rem; width: 0.3rem; background: radial-gradient(circle, oklch(35% 0.03 262) 55%, transparent 60%) center top / 0.3rem 1.6rem repeat-y; transition: opacity 0.4s; } .ks-rahmen i:first-child { left: calc(var(--rand) / -2 - 0.15rem); } .ks-rahmen i:last-child { right: calc(var(--rand) / -2 - 0.15rem); }
+  .ks[data-weg='eigen'] .ks-rahmen { inset: 0; border-color: #5b8fd0; } .ks[data-weg='eigen'] .ks-rahmen i { opacity: 0; }
+  .ks ul { position: relative; display: grid; gap: 1.1rem; } .ks li { position: relative; display: flex; }
+  .ks-leer { display: none; }
+  .ks-kern { position: relative; display: grid; flex: 0 0 var(--w); min-height: 4.2rem; place-items: center; background: oklch(33% 0.045 262); color: #fff; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; transition: flex var(--zeit), background-color 0.6s; }
+  /* Schnürung zwischen den Reihen */
+  .ks li:not(:last-child) .ks-kern::after { content: ''; position: absolute; top: 100%; left: calc(50% - 1.7rem); width: 3.4rem; height: 1.1rem; background: linear-gradient(to top right, transparent calc(50% - 1.5px), oklch(62% 0.03 262) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1.5px)), linear-gradient(to bottom right, transparent calc(50% - 1.5px), oklch(62% 0.03 262) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1.5px)); transition: opacity 0.4s; }
+  .ks[data-weg='eigen'] li .ks-kern::after { opacity: 0; } .ks[data-weg='eigen'] .ks-kern { background: #3f72b4; }
+  .ks-teil { display: flex; min-width: 0; flex: 1 1 0; flex-direction: column; justify-content: center; margin-left: calc(var(--rand) + 0.5rem); margin-right: calc(var(--rand) * -1); border: 2px dashed var(--c2); border-radius: 0.8rem; background: color-mix(in oklab, var(--c2) 17%, var(--color-card)); padding: 0.55rem 0.8rem; line-height: 1.3rem; rotate: 1.2deg; transition: margin var(--zeit), rotate var(--zeit), background-color 0.6s, border-color 0.6s, border-radius 0.6s; }
+  .ks[data-weg='fest'] li.links .ks-teil { rotate: -1.4deg; }
+  .ks-teil b { font-weight: 600; } .ks-was { display: grid; font-size: 0.92rem; color: color-mix(in oklab, var(--c2) 55%, var(--color-foreground)); transition: color 0.5s; } .ks[data-weg='eigen'] .ks-was { color: oklch(93% 0.03 257); }
+  .ks[data-weg='eigen'] .ks-teil { margin-inline: 0; border-color: transparent; border-radius: 0; background: #34639f; color: #fff; rotate: 0deg; }
+  .ks-n { display: grid; margin-top: 2rem; font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.35; font-weight: 600; text-wrap: balance; }
+  .ks-zitat { display: grid; gap: 1.1rem; max-width: 46rem; margin: clamp(2rem, 4vw, 3rem) auto 0; border-radius: var(--r); background: var(--hauch); padding: clamp(1.3rem, 3vw, 2rem); } .ks-zitat blockquote { margin: 0; font-size: 1.12rem; line-height: 1.75rem; } .ks-zitat figcaption { display: flex; align-items: center; gap: 0.8rem; font-size: 0.92rem; line-height: 1.35rem; color: var(--color-foreground-muted); } .ks-zitat b { display: block; color: var(--color-foreground); } .ks-zitat img { width: 3rem; height: 3rem; border-radius: 99px; object-fit: cover; }
+  @media (min-width: 700px) {
+    .ks { --w: 13rem; } .ks-schalter { margin-inline: auto; } .ks-titel, .ks-n { text-align: center; } .ks-bild { margin-top: 2.5rem; }
+    .ks-rahmen { inset: 0 calc(50% - var(--w) / 2 - var(--rand)); }
+    .ks li.links { flex-direction: row-reverse; } .ks-leer { display: block; flex: 0 0 calc((100% - var(--w)) / 2); transition: flex var(--zeit); } .ks[data-weg='eigen'] .ks-leer { flex-basis: 0%; }
+    .ks-kern { min-height: 4.8rem; font-size: 1.3rem; } .ks[data-weg='eigen'] .ks-kern { flex-basis: 40%; }
+    .ks-teil { margin-left: calc(var(--rand) + 1.1rem); margin-right: 0; padding: 0.6rem 1.4rem; } .ks-teil b { font-size: 1.12rem; line-height: 1.5rem; } .ks-was { font-size: 1rem; }
+    .ks li.links .ks-teil { margin-left: 0; margin-right: calc(var(--rand) + 1.1rem); text-align: right; } .ks[data-weg='eigen'] li.links .ks-teil { margin-right: 0; }
+  }
+  @media (min-width: 1024px) { .ks { --w: 17rem; --rand: 0.9rem; } }
+  @media (prefers-reduced-motion: reduce) { .ks * { transition: none !important; } }
+</style>
+<script>
+  import { jeElement, ruhig } from '../werkzeuge/start';
+  jeElement('[data-korsett]', (root) => {
+    const knoepfe = [...root.querySelectorAll<HTMLButtonElement>('[data-zu]')];
+    let beruehrt = false;
+    const zeigen = (weg: string) => {
+      root.dataset.weg = weg;
+      knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.zu === weg)));
+    };
+    knoepfe.forEach((k) => k.addEventListener('click', () => { beruehrt = true; zeigen(k.dataset.zu!); }));
+    const bild = root.querySelector('.ks-form');
+    if (ruhig() || !bild || bild.getBoundingClientRect().top < window.innerHeight) return;
+    // Erst passt alles, dann zieht sich der Rahmen zu.
+    zeigen('eigen');
+    const auge = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      auge.disconnect();
+      setTimeout(() => { if (!beruehrt) zeigen('fest'); }, 700);
+    }, { threshold: 0.45 });
+    auge.observe(bild);
+  });
+</script>

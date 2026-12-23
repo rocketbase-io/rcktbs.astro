@@ -1,0 +1,90 @@
+---
+/**
+ * Cockpit je Rolle, nach dem Vorbild der laufenden Kundenlösung (dort gibt es
+ * Geschäftsführung, Vertrieb, Team, Finanzen und weitere). Alle Werte sind Beispiele.
+ */
+import Fenster from './Fenster.astro';
+import { auslastungHeute, monate } from './rechnen';
+type Kachel = [string, string, string];
+const umsatz = [310, 285, 340, 372, 355, 390, 402, 348, 415, 430, 405, 380];
+const plan = [300, 300, 330, 350, 360, 380, 390, 360, 400, 410, 420, 400];
+const rollen: { id: string; t: string; kacheln: Kachel[]; bild: { t: string; werte: number[]; einheit: string; max: number; soll?: number[]; ab?: number; linie?: number }; liste: { t: string; reihen: [string, number, string, boolean?][] } }[] = [
+  { id: 'chef', t: 'Geschäftsführung', kacheln: [['Umsatz bis heute', '3,65 Mio. €', '5 % mehr als im Vorjahr'], ['Bleibt übrig', '27 %', '2 Punkte mehr'], ['Team ausgelastet', '86 %', 'nächster Monat 90 %'], ['Noch nicht bezahlt', '96.400 €', 'davon 8.700 € zu spät']],
+    bild: { t: 'Umsatz im Monat, in Tausend Euro', werte: umsatz, soll: plan, ab: 10, einheit: 'Tsd. €', max: 460 },
+    liste: { t: 'Ziele in diesem Jahr', reihen: [['Betreuung', 97, '97 %'], ['Schulungen', 88, '88 %'], ['Beratung', 64, '64 %', true]] } },
+  { id: 'vertrieb', t: 'Vertrieb', kacheln: [['Offene Angebote', '41', 'zusammen 386.000 €'], ['Davon zugesagt', '38 %', '4 Punkte mehr'], ['Bis zur Zusage', '19 Tage', '3 Tage schneller'], ['Heute nachfassen', '5', '2 davon haben gerade gelesen']],
+    bild: { t: 'Gewonnene Aufträge im Monat', werte: [6, 5, 8, 9, 7, 10, 11, 7, 12, 13, 9, 8], ab: 11, einheit: 'Aufträge', max: 14 },
+    liste: { t: 'Woher die Zusagen kommen', reihen: [['Bestehende Kunden', 58, '58 %'], ['Empfehlung', 27, '27 %'], ['Webseite', 15, '15 %']] } },
+  { id: 'team', t: 'Teamleitung', kacheln: [['Team ausgelastet', '86 %', 'Ziel sind 85 %'], ['Heute nicht da', '3', '2 im Urlaub, 1 krank'], ['Noch einzuplanen', '34 Tage', 'aus laufenden Verträgen'], ['Wird bald frei', 'Aylin', 'ab 18. Januar']],
+    bild: { t: 'Auslastung in den nächsten zwölf Monaten, in Prozent', werte: auslastungHeute, einheit: '%', max: 115, linie: 100 },
+    liste: { t: 'Diese Woche', reihen: [['Lea', 96, '96 %'], ['Tom', 88, '88 %'], ['Ben', 71, '71 %']] } },
+  { id: 'geld', t: 'Buchhaltung', kacheln: [['Noch nicht bezahlt', '96.400 €', '23 Rechnungen'], ['Zu spät', '8.700 €', '3 Rechnungen'], ['Kunden zahlen nach', '16 Tagen', '14 Tage sind vereinbart'], ['Noch zu schreiben', '12', 'zum Monatsende']],
+    bild: { t: 'Zahlungen im Monat, in Tausend Euro', werte: [290, 305, 300, 338, 361, 349, 384, 372, 366, 408, 395, 370], ab: 11, einheit: 'Tsd. €', max: 440 },
+    liste: { t: 'Offene Rechnungen', reihen: [['Noch Zeit', 91, '87.700 €'], ['Bis 30 Tage zu spät', 6, '5.900 €', true], ['Länger zu spät', 3, '2.800 €', true]] } },
+];
+const zeigen = rollen.map((r) => ({
+  ...r,
+  saeulen: r.bild.werte.map((v, m) => ({
+    kommt: m >= (r.bild.ab ?? 12),
+    tip: `${monate[m]}: ${v} ${r.bild.einheit}${m >= (r.bild.ab ?? 12) ? ' erwartet' : ''}`,
+    stil: `height:${(v / r.bild.max) * 100}%`,
+  })),
+  linie: r.bild.soll?.map((v, m) => `${((m + 0.5) / 12) * 100},${100 - (v / r.bild.max) * 100}`).join(' '),
+}));
+---
+<Fenster aktiv="cockpit" titel="Cockpit">
+  <div data-cockpit>
+    <div class="co-rollen" role="tablist" aria-label="Cockpit für">{rollen.map((r, i) => <button type="button" role="tab" id={`co-t-${r.id}`} aria-controls={`co-p-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{r.t}</button>)}</div>
+    <div class="grid">
+      {zeigen.map((r, i) => (
+        <div class="co-panel" role="tabpanel" id={`co-p-${r.id}`} aria-labelledby={`co-t-${r.id}`} hidden={i > 0}>
+          <div class="co-kacheln">{r.kacheln.map(([t, z, n]) => <div class="k"><p class="k-t">{t}</p><p class="k-z mt-1">{z}</p><p class="k-n mt-0.5">{n}</p></div>)}</div>
+          <div class="co-unten">
+            <div class="k"><p class="flex flex-wrap items-baseline justify-between gap-2"><span class="k-t">{r.bild.t}</span>{r.bild.ab && <span class="k-n co-leg">{r.linie && <span class="plan">geplant</span>}<span class="kommt">erwartet</span></span>}</p>
+              <div class="saeulen mt-5" style="--h:clamp(9rem, 17vw, 12.5rem)" role="img" aria-label={`${r.bild.t}, Januar bis Dezember`}>
+                {r.bild.linie && <p class="linie-h" style={`bottom:${(r.bild.linie / r.bild.max) * 100}%`}><b>voll, 100 %</b></p>}
+                {r.saeulen.map((x) => <span data-tip={x.tip}><i style={x.stil} class:list={[x.kommt && 'kommt']} /></span>)}
+                {r.linie && <svg class="co-linie" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={r.linie} /></svg>}
+              </div>
+              <div class="achse" aria-hidden="true">{monate.map((m) => <span>{m}</span>)}</div>
+            </div>
+            <div class="k co-liste"><p class="k-t">{r.liste.t}</p><div class="mt-5 grid gap-5">{r.liste.reihen.map(([t, p, z, rot]) => <div><p class="flex justify-between gap-3 text-sm"><span class="font-semibold">{t}</span><span>{z}</span></p><span class="mk-balken mt-2"><span style={`width:${p}%`} data-voll={rot ? '' : undefined} /></span></div>)}</div></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Fenster>
+<style is:global>
+  .co-rollen { display: flex; gap: 0.25rem; overflow-x: auto; margin-bottom: 1.1rem; border-radius: 0.8rem; background: var(--mk-flaeche); padding: 0.25rem; scrollbar-width: none; }
+  .co-rollen button { min-height: 2.75rem; flex: 1 0 auto; cursor: pointer; border-radius: 0.6rem; padding: 0 1rem; font-size: 0.92rem; font-weight: 600; color: var(--color-foreground-muted); transition: background-color 0.2s, color 0.2s; }
+  .co-rollen [aria-selected='true'] { background: var(--color-card); color: var(--color-foreground); box-shadow: 0 1px 3px oklch(30% 0.05 262 / 0.2); }
+  .co-panel { grid-area: 1 / 1; display: grid; min-width: 0; gap: 0.85rem; transition: opacity 0.35s; } .co-panel[hidden] { display: grid; visibility: hidden; opacity: 0; transition: none; }
+  .co-kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+  @media (max-width: 639px) { .co-kacheln { gap: 0.55rem; } }
+  @media (min-width: 900px) { .co-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .co-unten { display: grid; gap: 0.85rem; } @media (min-width: 760px) { .co-unten { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+  .co-linie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .co-linie polyline { fill: none; stroke: var(--color-foreground); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+  .co-leg { display: flex; gap: 1rem; } .co-leg span { display: flex; align-items: center; gap: 0.4rem; } .co-leg .plan::before { content: ''; width: 1.1rem; border-top: 2px dashed var(--color-foreground); } .co-leg .kommt::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; background: color-mix(in oklab, var(--c1) 38%, var(--color-card)); }
+</style>
+<script>
+  import { jeElement } from '../werkzeuge/start';
+  jeElement('[data-cockpit]', (root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const waehlen = (i: number, fokus = false) => tabs.forEach((t, j) => {
+      t.setAttribute('aria-selected', String(i === j));
+      t.tabIndex = i === j ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = i !== j;
+      if (i === j && fokus) t.focus();
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => waehlen(i));
+      t.addEventListener('keydown', (e) => {
+        const z = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (z === undefined) return;
+        e.preventDefault();
+        waehlen((z + tabs.length) % tabs.length, true);
+      });
+    });
+  });
+</script>

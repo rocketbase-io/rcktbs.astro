@@ -1,0 +1,50 @@
+/* Gemeinsame Formen der bedienbaren Mockups (werkzeuge/*.astro, VorherHeute, PasstNoch).
+   Farben über die Seiten-Tokens, damit Hell und Dunkel stimmen. */
+.mk {
+  --mk-gut: oklch(56% 0.13 155);
+  --mk-schlecht: oklch(56% 0.19 27);
+  --mk-blau: var(--color-brand-500);
+  --mk-flaeche: var(--color-background-secondary);
+  color: var(--color-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.dark .mk {
+  --mk-gut: oklch(74% 0.13 155);
+  --mk-schlecht: oklch(72% 0.15 27);
+  --mk-blau: oklch(66% 0.11 257);
+}
+.mk-gut { color: var(--mk-gut); }
+.mk-schlecht { color: var(--mk-schlecht); }
+.mk-label { font-size: 0.75rem; line-height: 1.1rem; font-weight: 600; color: var(--color-foreground-muted); }
+.mk-balken { position: relative; display: block; height: 0.625rem; border-radius: 99px; background: color-mix(in oklab, var(--color-foreground) 9%, transparent); }
+.mk-balken > span { display: block; height: 100%; border-radius: 99px; background: var(--mk-blau); transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s; }
+.mk-balken > span[data-voll] { background: var(--mk-schlecht); }
+
+/* Auswahlknöpfe: 44 px Tippfläche */
+.mk-wahl { min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 0.75rem; border: 1px solid var(--color-border-strong); background: var(--color-card); font-size: 0.875rem; line-height: 1.2rem; font-weight: 600; cursor: pointer; transition: border-color 0.2s, background-color 0.2s, color 0.2s; }
+.mk-wahl:hover { border-color: var(--mk-blau); }
+.mk-wahl[aria-pressed='true'] { border-color: var(--mk-blau); background: color-mix(in oklab, var(--mk-blau) 13%, var(--color-card)); box-shadow: inset 0 0 0 1px var(--mk-blau); }
+.mk-knopf { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.5rem 1.1rem; border-radius: 0.75rem; background: var(--color-brand-700, var(--color-brand-600)); color: #fff; font-size: 0.875rem; font-weight: 700; cursor: pointer; transition: filter 0.2s, transform 0.2s; }
+.mk-knopf:hover { filter: brightness(1.12); }
+.mk-knopf:active { transform: scale(0.98); }
+.mk-knopf:disabled { opacity: 0.55; cursor: default; }
+.mk :is(button, a, input, summary):focus-visible { outline: 2px solid var(--mk-blau); outline-offset: 2px; }
+
+.dark .mk input { color-scheme: dark; }
+
+/* Regler */
+.mk-regler { width: 100%; height: 2.75rem; appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
+.mk-regler::-webkit-slider-runnable-track { height: 0.375rem; border-radius: 99px; background: color-mix(in oklab, var(--mk-blau) 30%, var(--color-border)); }
+.mk-regler::-moz-range-track { height: 0.375rem; border-radius: 99px; background: color-mix(in oklab, var(--mk-blau) 30%, var(--color-border)); }
+.mk-regler::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 1.5rem; margin-top: -0.5625rem; border-radius: 99px; border: 3px solid var(--color-card); background: var(--mk-blau); box-shadow: 0 2px 8px oklch(30% 0.08 265 / 0.4); }
+.mk-regler::-moz-range-thumb { width: 1.2rem; height: 1.2rem; border-radius: 99px; border: 3px solid var(--color-card); background: var(--mk-blau); }
+
+/* Ergebniszeile unter jedem Mockup */
+.mk-ergebnis { display: flex; align-items: flex-start; gap: 0.75rem; border-radius: 0.9rem; padding: 0.8rem 1rem; background: color-mix(in oklab, var(--mk-ton, var(--mk-gut)) 11%, var(--color-card)); font-size: 0.9rem; line-height: 1.4rem; font-weight: 600; }
+.mk-ergebnis::before { content: ''; flex: none; width: 0.625rem; height: 0.625rem; margin-top: 0.4rem; border-radius: 99px; background: var(--mk-ton, var(--mk-gut)); }
+.mk-ergebnis[data-ton='schlecht'] { --mk-ton: var(--mk-schlecht); }
+.mk-ergebnis[data-ton='blau'] { --mk-ton: var(--mk-blau); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk *, .mk { transition: none !important; animation: none !important; }
+}

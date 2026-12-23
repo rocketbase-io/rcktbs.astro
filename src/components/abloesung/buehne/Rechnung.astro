@@ -1,0 +1,83 @@
+---
+/** Aus erfasster Arbeit wird die Rechnung. Haken setzen, Blatt rechnet mit, verschicken. */
+import Fenster from './Fenster.astro';
+const posten: { t: string; wer: string; w: number; an: boolean }[] = [
+  { t: 'Begehung vor Ort', wer: 'Lea, Mo und Di', w: 1480, an: true },
+  { t: 'Bericht geschrieben', wer: 'Lea, Mi', w: 720, an: true },
+  { t: 'Anfahrt', wer: 'automatisch dazu', w: 240, an: true },
+  { t: 'Telefonat, 10 Minuten', wer: 'Tom, Do', w: 90, an: false },
+];
+
+---
+<Fenster aktiv="rechnung" titel="Rechnung an Nordbau GmbH" stand="Entwurf">
+  <div class="re" data-rechnung>
+    <fieldset class="re-liste"><legend class="k-t mb-3">Was im Monat gemacht wurde</legend>
+      {posten.map((p, i) => <label class="re-zeile"><input type="checkbox" checked={p.an} data-posten={i} data-w={p.w} autocomplete="off" /><span><b>{p.t}</b><small>{p.wer}</small></span><span class="font-semibold">{p.w.toLocaleString('de-DE')} €</span></label>)}
+      <p class="k-n mt-3">Haken weg: Es kommt nicht auf die Rechnung.</p>
+    </fieldset>
+    <div class="re-buehne">
+      <div class="re-blatt" data-blatt>
+        <p class="flex justify-between text-sm"><b>Rechnung 2026-1184</b><span>Dezember</span></p>
+        <p class="mt-1 text-sm opacity-70">Nordbau GmbH</p>
+        <div class="mt-5">{posten.map((p, i) => <p class="re-pos" data-pos={i} hidden={!p.an}><span>{p.t}</span><span>{p.w.toLocaleString('de-DE')} €</span></p>)}</div>
+        <p class="re-pos mt-2 opacity-70"><span>Steuer, 19 %</span><span data-steuer /></p>
+        <p class="re-summe"><span>Zusammen</span><b data-summe /></p>
+        <span class="re-stempel" data-stempel aria-hidden="true">bezahlt</span>
+      </div>
+      <button type="button" class="mk-knopf w-full" data-senden>Rechnung verschicken</button>
+    </div>
+  </div>
+  <div class="mk-ergebnis mt-5" data-ton="blau" aria-live="polite" data-rechnungstext><span data-text>Alles, was die Leute erfasst haben, steht schon drin. Ihr prüft nur noch.</span></div>
+</Fenster>
+<style is:global>
+  .re { display: grid; gap: 1.5rem; }
+  @media (min-width: 760px) { .re { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); } }
+  .re-liste { min-width: 0; margin: 0; border: 0; padding: 0; }
+  .re-zeile { display: grid; min-height: 4rem; cursor: pointer; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; border-top: 1px solid var(--color-border); padding: 0.5rem 0.25rem; font-size: 0.95rem; }
+  .re-zeile:last-of-type { border-bottom: 1px solid var(--color-border); }
+  .re-zeile input { width: 1.35rem; height: 1.35rem; accent-color: var(--c1); } .re-zeile b { display: block; font-weight: 600; line-height: 1.3rem; } .re-zeile small { font-size: 0.8rem; color: var(--color-foreground-muted); }
+  .re-zeile:has(input:not(:checked)) > span { opacity: 0.62; }
+  .re-buehne { display: grid; align-content: space-between; gap: 1.1rem; }
+  .re-blatt { position: relative; min-height: 19rem; border-radius: 0.4rem; background: #fff; color: oklch(22% 0.03 262); padding: 1.5rem; box-shadow: 0 0 0 1px oklch(90% 0.01 262), 0 26px 44px -30px oklch(30% 0.08 262 / 0.6); transition: opacity 0.3s; }
+  .re-pos { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; font-size: 0.88rem; } .re-pos[hidden] { display: none; }
+  .re-summe { display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.4rem; border-top: 2px solid; padding-top: 0.6rem; } .re-summe b { font-family: var(--font-display); font-size: 1.6rem; }
+  .re-stempel { position: absolute; right: 1.5rem; top: 3.6rem; border: 3px solid oklch(50% 0.13 155); border-radius: 0.4rem; padding: 0.1rem 0.7rem; font-size: 1.15rem; font-weight: 800; color: oklch(50% 0.13 155); rotate: -8deg; opacity: 0; scale: 1.6; transition: opacity 0.25s, scale 0.25s; }
+  .re-stempel.an { opacity: 1; scale: 1; }
+</style>
+<script>
+  import { jeElement, ruhig } from '../werkzeuge/start';
+  import { euro } from './rechnen';
+  jeElement('[data-rechnung]', (root) => {
+    const fe = root.closest('.fe')!;
+    const haken = [...root.querySelectorAll<HTMLInputElement>('[data-posten]')];
+    const knopf = root.querySelector<HTMLButtonElement>('[data-senden]')!;
+    const stand = fe.querySelector<HTMLElement>('[data-stand]')!;
+    const text = fe.querySelector('[data-rechnungstext] [data-text]')!;
+    let s = 0;
+    const rechnen = () => {
+      const netto = haken.reduce((a, h) => a + (h.checked ? Number(h.dataset.w) : 0), 0);
+      haken.forEach((h, i) => (root.querySelector<HTMLElement>(`[data-pos="${i}"]`)!.hidden = !h.checked));
+      root.querySelector('[data-steuer]')!.textContent = euro(netto * 0.19);
+      root.querySelector('[data-summe]')!.textContent = euro(netto * 1.19);
+      knopf.disabled = netto === 0;
+    };
+    haken.forEach((h) => h.addEventListener('change', rechnen));
+    const stufen = [
+      ['Rechnung verschicken', 'Entwurf', '', 'Alles, was die Leute erfasst haben, steht schon drin. Ihr prüft nur noch.'],
+      ['Geld ist da', 'Verschickt', '', 'Per Mail beim Kunden. Zahlt er nicht, erinnert ihn die Software.'],
+      ['Von vorn', 'Bezahlt', 'gut', 'Bezahlt. Im Cockpit stimmt der Umsatz in derselben Sekunde.'],
+    ] as const;
+    knopf.addEventListener('click', () => {
+      s = (s + 1) % 3;
+      const [k, st, ton, t] = stufen[s]!;
+      knopf.textContent = k;
+      stand.textContent = st;
+      stand.dataset.ton = ton;
+      text.textContent = t;
+      haken.forEach((h) => (h.disabled = s > 0));
+      root.querySelector('[data-stempel]')!.classList.toggle('an', s === 2);
+      if (s === 1 && !ruhig()) root.querySelector('[data-blatt]')!.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(12%, -14%) rotate(5deg) scale(0.86)', opacity: 0, offset: 0.55 }, { transform: 'translateY(6%)', opacity: 0, offset: 0.56 }, { transform: 'none', opacity: 1 }], { duration: 1100, easing: 'ease-in-out' });
+    });
+    rechnen();
+  });
+</script>

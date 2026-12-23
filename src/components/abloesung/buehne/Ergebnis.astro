@@ -1,0 +1,40 @@
+---
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import { fkcBeitrag } from './beitrag';
+/**
+ * Der ganze Weg von FKC Consult in drei Abschnitten, dazu die Kosten. Die drei Zahlen stehen schon
+ * oben (CaseKurz.astro). Quelle ist die Fallstudie im Blog. Die
+ * Branchenlösung bleibt hier wie dort ohne Namen.
+ */
+const weg = [
+  { b: 20, zeit: 'über 20 Jahre', t: 'Eigene Software', n: 'Sie passte genau. Aber nur ein Entwickler kannte sie.' },
+  { b: 3, zeit: '3 Jahre', t: 'Branchenlösung', n: 'Anpassen ging nur ein kleines Stück. Umplanen lief wieder über Excel.' },
+  { b: 3, zeit: 'seit Februar 2026', t: 'Wieder eigene', n: 'Vom Angebot bis zur Rechnung läuft alles in einer Software.' },
+];
+---
+<div class="eg">
+  <h2>FKC Consult kennt beides: Branchenlösung und eigene Software</h2>
+  <p class="ab-lead">Erst eigene Software, dann drei Jahre Standard, dann wieder zurück. So kam es dazu.</p>
+  <ol class="eg-weg">{weg.map((w) => <li style={`--b:${w.b}`}><i aria-hidden="true" /><p class="eg-zeit">{w.zeit}</p><h3>{w.t}</h3><p>{w.n}</p></li>)}</ol>
+  <div class="eg-kosten">
+    <div>
+      <h3>Was es gekostet hat</h3>
+      <p>Einen niedrigen sechsstelligen Betrag, verteilt über elf Monate. Ein ähnliches Projekt dauert heute vier bis sechs Monate.</p>
+      <a href={fkcBeitrag} class="ab-link">Die ganze Geschichte lesen<Icon name="arrow-right" size="sm" /></a>
+    </div>
+    <figure>
+      <blockquote>„Viele glauben, Individualsoftware sei nicht bezahlbar. Dabei ist der Berg nach der Erstprogrammierung geschafft, und du hast keine Lizenzgebühren mehr, egal ob dreißig drauf zugreifen oder achtzig.“</blockquote>
+      <figcaption>Jörg Frankenfeld, Geschäftsführer FKC Consult</figcaption>
+    </figure>
+  </div>
+</div>
+<style is:global>
+  .eg-weg { display: grid; gap: 1.8rem; margin-top: clamp(2.2rem, 4.5vw, 3.75rem); }
+  .eg-weg > li > i { display: block; height: 0.7rem; margin-bottom: 1.1rem; border-radius: 99px; background: oklch(48% 0.04 262); } .eg-weg li:nth-child(2) > i { background: var(--c2); } .eg-weg li:nth-child(3) > i { background: #5b8fd0; }
+  .eg-zeit { font-size: 0.92rem; color: var(--color-foreground-muted); } .eg h3 { margin-top: 0.1rem; font-family: var(--font-display); font-size: 1.4rem; line-height: 1.8rem; font-weight: 600; }
+  .eg-weg li > p:last-child { max-width: 24rem; margin-top: 0.4rem; line-height: 1.6rem; color: var(--color-foreground-secondary); }
+  @media (min-width: 768px) { .eg-weg { grid-template-columns: 2fr 1fr 1fr; gap: 0.6rem; } .eg-weg li > :not(i) { padding-right: 1rem; } }
+  .eg-kosten { display: grid; gap: 2rem; margin-top: clamp(2.5rem, 5vw, 4rem); border-radius: var(--r); background: var(--nacht-2); padding: clamp(1.4rem, 3.5vw, 2.75rem); } @media (min-width: 900px) { .eg-kosten { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4rem; } }
+  .eg-kosten > div > p { margin-top: 0.5rem; line-height: 1.65rem; color: var(--color-foreground-secondary); } .eg .ab-link { color: var(--color-brand-300); }
+  .eg figure { margin: 0; } .eg blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(1.15rem, 1.9vw, 1.4rem); line-height: 1.45; font-weight: 500; } .eg figcaption { margin-top: 0.9rem; font-size: 0.92rem; color: var(--color-foreground-muted); }
+</style>

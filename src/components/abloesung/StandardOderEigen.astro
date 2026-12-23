@@ -1,0 +1,135 @@
+---
+/**
+ * Abschnitt für Suche und KI-Antworten auf der Tür-Seite /standardsoftware-abloesung/: Wer nach
+ * „Vertec Alternative“ oder „Branchensoftware ablösen“ fragt, soll hier eine Antwort finden, die
+ * man zitieren kann. Deshalb klare Sätze, eine Tabelle und die drei Wege nebeneinander.
+ *
+ * Über Vertec, Centric und andere steht hier nur, was für jede Branchenlösung gilt (für viele
+ * Kunden gebaut, updatefähig, Roadmap beim Hersteller), und dass wir Vertec schon abgelöst haben
+ * (steht so in der Referenz). Keine Aussagen über einzelne Funktionen oder Preise fremder Produkte.
+ */
+const wege = [
+  {
+    titel: 'Bleiben und anpassen lassen',
+    passt: 'Passt, wenn nur Kleinigkeiten fehlen.',
+    haken:
+      'Der Hersteller muss sein Programm für alle Kunden gleich halten. Je mehr er für euch ändert, desto weniger Leute kennen sich damit aus.',
+  },
+  {
+    titel: 'Zu einer anderen Branchenlösung wechseln',
+    passt:
+      'Passt, wenn euer Ablauf branchenüblich ist und ein anderes Produkt ihn besser abbildet.',
+    haken: 'Arbeitet ihr anders als der Durchschnitt, tauscht ihr ein Korsett gegen das nächste.',
+  },
+  {
+    titel: 'Eigene Software bauen lassen',
+    passt: 'Passt, wenn ihr anders rechnet, plant oder abrechnet als der Standard.',
+    haken:
+      'Am Anfang kostet es mehr, und ihr müsst euch Zeit für die Gespräche über eure Abläufe nehmen.',
+  },
+];
+
+const vergleich = [
+  ['Für wen gebaut', 'Für alle Kunden des Herstellers', 'Für euren Betrieb'],
+  [
+    'Anpassungen',
+    'Nur so weit, wie Updates für alle möglich bleiben',
+    'Was ihr braucht, wann ihr es braucht',
+  ],
+  [
+    'Kosten',
+    'Lizenz jedes Jahr, oft je Kopf',
+    'Einmal bauen, danach Betrieb und Ausbau in Schritten',
+  ],
+  [
+    'Auswertungen',
+    'Nach der Logik des Herstellers',
+    'Was übrig bleibt, wie voll das Team ist, was ausläuft',
+  ],
+  ['Was als Nächstes kommt', 'Entscheidet der Hersteller', 'Entscheidet ihr'],
+  ['Richtig, wenn', 'Ihr arbeitet wie die meisten', 'Ihr anders arbeitet als die meisten'],
+];
+---
+
+<section id="vertec-centric" class="ab-sek ab-hauch scroll-mt-16">
+  <div class="container">
+    <h2 class="font-display text-foreground mt-3 text-2xl font-bold tracking-tight text-balance sm:text-4xl">
+      Vertec, Centric und andere: bleiben, wechseln oder ablösen?
+    </h2>
+    <div class="text-foreground-secondary mt-4 max-w-3xl space-y-4 text-base leading-7 sm:text-lg sm:leading-8">
+      <p>
+        Vertec, Centric und ähnliche Branchenlösungen sind gut, wenn ihr arbeitet wie die meisten in
+        eurer Branche. Rechnet oder plant ihr anders, habt ihr drei Wege.
+      </p>
+    </div>
+
+    <ul class="mt-8 grid gap-4 lg:mt-10 lg:grid-cols-3 lg:gap-6">
+      {wege.map((w, i) => (
+        <li class="bg-card border-border rounded-2xl border p-5 lg:p-6">
+          <h3 class="font-display text-foreground font-bold lg:text-lg">
+            <span class="text-brand-500 mr-1.5">{i + 1}</span>
+            {w.titel}
+          </h3>
+          <p class="text-foreground mt-2 text-[0.95rem] leading-6 font-semibold">{w.passt}</p>
+          <p class="text-foreground-secondary mt-1.5 text-[0.95rem] leading-6">{w.haken}</p>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="font-display text-foreground mt-12 text-xl font-bold tracking-tight sm:text-2xl lg:mt-16">
+      Branchensoftware und eigene Software im Vergleich
+    </h3>
+    <div class="border-border bg-card mt-5 overflow-x-auto rounded-2xl border">
+      <table class="soe-tabelle w-full border-collapse text-left text-[0.95rem] leading-6">
+        <thead>
+          <tr class="bg-background-secondary">
+            <th
+              scope="col"
+              class="text-foreground-muted px-4 py-3 font-mono text-[0.7rem] font-semibold tracking-[0.14em] uppercase"
+            >
+              <span class="sr-only">Thema</span>
+            </th>
+            <th scope="col" class="font-display text-foreground px-4 py-3 font-bold">
+              Branchensoftware
+            </th>
+            <th
+              scope="col"
+              class="font-display text-brand-600 dark:text-brand-300 px-4 py-3 font-bold"
+            >
+              Eigene Software
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {vergleich.map((z) => (
+            <tr class="border-border border-t align-top">
+              <th scope="row" class="text-foreground px-4 py-3 font-semibold">
+                {z[0]}
+              </th>
+              <td class="text-foreground-secondary px-4 py-3" data-spalte="Branchensoftware">{z[1]}</td>
+              <td class="text-foreground px-4 py-3" data-spalte="Eigene Software">{z[2]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-foreground-secondary mt-6 max-w-3xl text-base leading-7">
+      Vertec haben wir schon einmal abgelöst. Alle Daten sind mit umgezogen, auch die aus den Systemen
+      davor. Ob Ablösen
+      bei euch der richtige Weg ist oder Bleiben reicht, sagen wir euch im Erstgespräch.
+    </p>
+  </div>
+</section>
+
+<style>
+  /* Mobil je Thema ein Block: Als Tabelle war die Spalte „Eigene Software“ nicht zu sehen. */
+  @media (max-width: 639px) {
+    .soe-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .soe-tabelle :is(tbody, tr, th, td) { display: block; }
+    .soe-tabelle tbody tr { padding: 0.9rem 1rem; }
+    .soe-tabelle tbody :is(th, td) { padding: 0.15rem 0; }
+    .soe-tabelle td::before { content: attr(data-spalte) ': '; font-weight: 600; }
+    .soe-tabelle td[data-spalte='Eigene Software']::before { color: var(--color-brand-600); }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+/** Mockup „Angebot“: Preis nach Regel, Gewinn vor dem Absenden, Ansicht beim Kunden (Fallstudie FKC, 05). */
+import './mockup.css';
+import { angebotRechnen, angebotRegel } from '../rechnen';
+const s = angebotRechnen({ koepfe: 80, nachlass: 0 });
+const eur = (n: number) => `${n.toLocaleString('de-DE')} €`;
+---
+
+<div class="mk grid gap-4" data-angebot>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Ansicht wählen">
+    <button type="button" class="mk-wahl max-sm:flex-1" data-ansicht="intern" aria-pressed="true">Das seht ihr</button>
+    <button type="button" class="mk-wahl max-sm:flex-1" data-ansicht="kunde" aria-pressed="false">Das sieht euer Kunde</button>
+  </div>
+  <div class="grid gap-4" data-seite="intern">
+    <div class="grid gap-x-8 sm:grid-cols-2">
+      <label class="block"><span class="flex justify-between text-sm font-semibold">Mitarbeiter beim Kunden <span data-koepfe>80</span></span>
+        <input type="range" class="mk-regler" min="20" max="200" step="10" value="80" autocomplete="off" data-regler="koepfe" /></label>
+      <label class="block"><span class="flex justify-between text-sm font-semibold">Nachlass <span data-nachlass>0 %</span></span>
+        <input type="range" class="mk-regler" min="0" max="20" value="0" aria-valuetext="0 Prozent" autocomplete="off" data-regler="nachlass" /></label>
+    </div>
+    <dl class="grid grid-cols-3 gap-2 sm:gap-3">
+      <div class="rounded-2xl bg-[var(--mk-flaeche)] p-3 sm:p-4"><dt class="mk-label">Stunden</dt><dd class="font-display mt-1 text-lg font-bold sm:text-2xl" data-stunden>{s.stunden}</dd></div>
+      <div class="rounded-2xl bg-[var(--mk-flaeche)] p-3 sm:p-4"><dt class="mk-label">Preis im Jahr</dt><dd class="font-display mt-1 text-lg font-bold sm:text-2xl" data-preis>{eur(s.preis)}</dd></div>
+      <div class="rounded-2xl bg-[var(--mk-flaeche)] p-3 sm:p-4"><dt class="mk-label">Bleibt übrig</dt><dd class="font-display mt-1 text-lg font-bold sm:text-2xl mk-gut" data-db>{eur(s.db)}</dd></div>
+    </dl>
+    <p class="mk-ergebnis" data-ergebnis aria-live="polite">{Math.floor(s.quote)} % bleiben übrig. Eure Grenze liegt bei {angebotRegel.grenze} %.</p>
+  </div>
+  <div class="an-kunde" data-seite="kunde" hidden>
+    <p class="mk-label">Euer Angebot als eigene Seite im Browser</p>
+    <p class="font-display mt-2 text-xl font-bold">Betreuung für Nordbau</p>
+    <ul class="mt-3 grid gap-2 text-sm">
+      <li class="flex justify-between gap-4"><span>Jährliche Betreuung, <span data-stunden>{s.stunden}</span> Stunden</span><strong data-preis>{eur(s.preis)}</strong></li>
+      <li><label class="flex min-h-11 cursor-pointer items-center justify-between gap-4"><span class="flex items-center gap-2.5"><input type="checkbox" autocomplete="off" class="h-5 w-5 accent-[var(--mk-blau)]" data-option />Schulung vor Ort dazu</span><strong>890 €</strong></label></li>
+    </ul>
+    <div class="border-border mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+      <p class="font-display text-2xl font-bold" data-gesamt aria-live="polite">{eur(s.preis)}</p>
+      <button type="button" class="mk-knopf" data-zusage>Angebot annehmen</button>
+    </div>
+    <p class="mk-gut mt-3 min-h-6 text-sm leading-6 font-semibold" data-danke aria-live="polite"></p>
+  </div>
+</div>
+
+<style is:global>
+  .an-kunde { border-radius: 1rem; border: 1px solid var(--color-border); background: var(--mk-flaeche); padding: 1.1rem; }
+  @media (min-width: 640px) { .an-kunde { padding: 1.5rem; } }
+</style>
+
+<script>
+  import { angebotRechnen, angebotRegel } from '../rechnen';
+  import { jeElement, wischSicher } from './start';
+  jeElement('[data-angebot]', (root) => {
+    const o = { koepfe: 80, nachlass: 0 };
+    const eur = (n: number) => `${n.toLocaleString('de-DE')} €`;
+    const alle = (sel: string, t: string) => root.querySelectorAll(sel).forEach((e) => (e.textContent = t));
+    const option = root.querySelector<HTMLInputElement>('[data-option]')!;
+    const zusage = root.querySelector<HTMLButtonElement>('[data-zusage]')!;
+    let zugesagt = false;
+    const zusagen = (ja: boolean) => {
+      zugesagt = ja;
+      zusage.textContent = ja ? 'Nochmal' : 'Angebot annehmen';
+      root.querySelector('[data-danke]')!.textContent = ja ? 'Zugesagt. Der Auftrag steht jetzt bei euch in der Software.' : '';
+    };
+    const zeigen = () => {
+      const r = angebotRechnen(o);
+      alle('[data-stunden]', r.stunden.toLocaleString('de-DE'));
+      alle('[data-preis]', eur(r.preis));
+      alle('[data-db]', eur(r.db));
+      alle('[data-koepfe]', String(o.koepfe));
+      alle('[data-nachlass]', `${o.nachlass} %`);
+      alle('[data-gesamt]', eur(r.preis + (option.checked ? 890 : 0)));
+      const db = root.querySelector('[data-db]')!;
+      db.classList.toggle('mk-gut', r.ok);
+      db.classList.toggle('mk-schlecht', !r.ok);
+      const erg = root.querySelector<HTMLElement>('[data-ergebnis]')!;
+      erg.dataset.ton = r.ok ? 'gut' : 'schlecht';
+      const q = Math.floor(r.quote);
+      erg.textContent = r.ok
+        ? `${q} % bleiben übrig. Eure Grenze liegt bei ${angebotRegel.grenze} %.`
+        : `Nur ${q} % bleiben übrig. Das liegt unter eurer Grenze von ${angebotRegel.grenze} %.`;
+      if (zugesagt) zusagen(false);
+    };
+    root.querySelectorAll<HTMLInputElement>('[data-regler]').forEach((i) =>
+      { wischSicher(i); i.addEventListener('input', () => {
+        o[i.dataset.regler as 'koepfe' | 'nachlass'] = Number(i.value);
+        if (i.dataset.regler === 'nachlass') i.setAttribute('aria-valuetext', `${i.value} Prozent`);
+        zeigen();
+      }); }
+    );
+    option.addEventListener('change', zeigen);
+    zusage.addEventListener('click', () => zusagen(!zugesagt));
+    root.querySelectorAll<HTMLButtonElement>('[data-ansicht]').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.querySelectorAll('[data-ansicht]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        root.querySelectorAll<HTMLElement>('[data-seite]').forEach((s) => (s.hidden = s.dataset.seite !== b.dataset.ansicht));
+      })
+    );
+  });
+</script>

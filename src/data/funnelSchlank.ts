@@ -28,6 +28,8 @@ export interface SchlankTor {
    * ersten Bildschirm (Message-Match). Ohne Treffer bleiben `headline` und `lead`.
    */
   varianten?: { utm: string; headline: string; lead: string; leadMobil: string }[];
+  /** Anzeigen-Landing: Knopf auch mobil im ersten Bildschirm, das Bild rückt darunter. */
+  ctaOben?: boolean;
   /** Zeile neben Martens Foto im Hero, zwei Zeilen. Fehlt sie, steht dort, dass er anruft. */
   martenZeile?: [string, string];
   lead: string;
@@ -73,13 +75,15 @@ export interface SchlankTor {
     /** Zweiter Teil der Überschrift, farbig abgesetzt. */
     akzent?: string;
     /** `szene`: kleine Illustration oben in der Karte (ProblemSzene.astro). */
-    karten: { icon: string; sorge: string; text: string; pruefen: string; szene?: 'leck' | 'ausfall' | 'rechnung' }[];
+    karten: { icon: string; sorge: string; text: string; pruefen: string; szene?: 'leck' | 'ausfall' | 'rechnung' | 'korsett' | 'lizenz' | 'nebel' }[];
     /**
      * Werkzeuge als Chips unter den Karten. `logo` ist der Exportname aus simple-icons (z. B.
      * `siCursor`); sonst sucht die Seite `src/assets/check/werkzeuge/<name klein>.svg`, und erst ohne
      * beides steht ein Monogramm. `weitere`: Chip am Ende, dass die Liste nicht abschließend ist.
      */
     werkzeuge?: { text: string; namen: string[]; logos?: Record<string, string>; weitere?: string };
+    /** Kleine Überschrift im farbigen Feld jeder Karte. Standard: „Wir prüfen“ (Software-Check). */
+    pruefenLabel?: string;
     /** Kleine Zeile unter den Karten: Die drei Sorgen sind Beispiele, geprüft wird mehr. */
     mehr?: string;
   };
@@ -649,5 +653,149 @@ export const softwareCheckFunnelKi: SchlankTor = {
     { wann: 'Kostenlos, 15 Minuten', titel: 'Marten meldet sich bei euch', text: 'Per Anruf oder per E-Mail mit Terminvorschlägen. Ihr erzählt, was gebaut ist und was ansteht.' },
     { wann: 'Tag 1 bis 4', titel: 'Ihr zeigt uns eure Software', text: 'Ihr selbst oder wer sie gebaut hat, etwa 3 Stunden von euch. Danach prüfen wir sie für euch.' },
     { wann: 'Tag 5', titel: 'Ihr bekommt den Prüfbericht', text: 'Wir erklären euch, was dringend ist und was warten kann.' },
+  ],
+};
+
+/**
+ * Branchensoftware ablösen, erzählt am Fall FKC Consult (Fallstudie „Nach drei Jahren
+ * Branchenlösung zurück zur eigenen Software“ im Blog). Jede Zahl und jedes Zitat
+ * hier steht so in der Fallstudie: 55 Lizenzen und 3 Nutzer, 5 Tage und 1 Tag für die
+ * Monatsrechnungen, elf Monate Umbau, über 50 Mitarbeiter, über 700 Kunden. Nichts dazuerfinden.
+ * Die Fallstudie nennt die Branchenlösung nicht beim Namen, deshalb steht in diesen Texten
+ * „Branchenlösung“ und nie ein Produkt. Produktnamen stehen nur im eigenen Abschnitt der Tür-Seite
+ * (components/abloesung/StandardOderEigen.astro) und in deren FAQ.
+ *
+ * Zwei Fassungen aus denselben Bausteinen: `abloesungSeite` für die indexierte Tür
+ * /standardsoftware-abloesung/ (wird gesucht und zitiert, deshalb vollständig) und
+ * `branchensoftware` für die Anzeigen-Landing /f/branchensoftware/ (kalte Besucher, deshalb kurz
+ * und mit dem Hook der Anzeige oben). /f/eigene-software/ bleibt bei `eigeneSoftware`.
+ */
+const korsett: NonNullable<SchlankTor['probleme']> = {
+  kicker: 'Kommt euch das bekannt vor?',
+  titel: 'Die Branchensoftware läuft,',
+  akzent: 'aber ihr braucht Excel und Zettel daneben.',
+  pruefenLabel: 'So war es bei FKC',
+  karten: [
+    {
+      icon: 'shield',
+      szene: 'korsett',
+      sorge: 'Der Hersteller ändert für euch nur ganz wenig',
+      text: 'Seine Software muss für alle Kunden funktionieren. Für euch ändert er nur ein kleines Stück.',
+      pruefen: 'Am Ende kannte nur noch ein Entwickler die angepasste Software.',
+    },
+    {
+      icon: 'users',
+      szene: 'lizenz',
+      sorge: 'Ihr zahlt für alle, es nutzen aber wenige',
+      text: 'Bezahlt wird oft nach Köpfen im Betrieb. Wie viele das Modul wirklich öffnen, zählt nicht.',
+      pruefen: '55 Lizenzen bezahlt. Geöffnet haben es 3 Leute.',
+    },
+    {
+      icon: 'eye-off',
+      szene: 'nebel',
+      sorge: 'Ihr seht heute, aber nicht nächstes Jahr',
+      text: 'Termin, Auftrag und Rechnung stehen drin. Ob das Team in sechs Monaten zu viel zu tun hat, sagt euch niemand.',
+      pruefen: 'Antworten gab nur die BWA, und die kam zu spät.',
+    },
+  ],
+};
+
+const fkcAblauf = [
+  { wann: 'Tag 1', titel: 'Erstgespräch', text: '30 Minuten, kostenlos. Ihr erzählt, wo die Branchensoftware nicht passt. Wir sagen euch, wenn Bleiben besser ist.' },
+  { wann: 'Woche 1 bis 2', titel: 'Bestandsaufnahme', text: 'Wir schreiben euren Ablauf Schritt für Schritt auf, mit den Stellen, an denen Zeit verloren geht. Das Dokument behaltet ihr, auch wenn ihr euch gegen uns entscheidet. Was dieser Schritt kostet, sagt euch Marten vorher. Danach bekommt ihr einen festen Preis.' },
+  { wann: 'Danach, 4 bis 6 Wochen', titel: 'Der erste Abschnitt läuft', text: 'Mit euren Daten darin und dem alten Programm daneben. Jeder weitere Bereich dauert ein bis drei Monate.' },
+];
+
+export const abloesungSeite: SchlankTor = {
+  ...eigeneSoftware,
+  fuerWen: 'Für Betriebe ab etwa 30 Leuten mit Branchensoftware',
+  headline: 'Branchensoftware ablösen,|wenn sie zum Korsett wird',
+  lead: 'Eure Leute arbeiten um die Software herum, mit Excel und Zetteln? Wir bauen euch eine eigene, Stück für Stück. Das alte Programm läuft weiter, bis das neue alles kann.',
+  leadMobil: 'Wir bauen euch eine eigene, Stück für Stück. Das alte Programm läuft weiter, bis das neue alles kann.',
+  logos: [
+    { key: 'statista-logo', name: 'Statista' },
+    { key: 'bonprix_logo', name: 'bonprix' },
+    { key: 'stage_logo', name: 'Stage Entertainment' },
+    { key: 'mavox_logo', name: 'MAVOX Winterdienst' },
+  ],
+  fakten: ['Erster Bereich nach 5 bis 8 Wochen', 'Fester Preis, bevor wir anfangen', 'Alle Daten ziehen mit', 'Das alte Programm läuft weiter'],
+  probleme: korsett,
+  wasEsIst: {
+    kicker: 'So lösen wir ab',
+    titel: 'Ein Bereich nach dem anderen zieht um',
+    text: 'Wir fangen mit dem an, was euch am meisten Zeit kostet. Eure Daten ziehen mit. Die alte Lizenz kündigt ihr erst, wenn alles läuft.',
+    schritte: [],
+  },
+  ohneVergleich: true,
+  vergleichTitel: '',
+  vergleich: [],
+  ablaufTitel: 'Erst der Ablauf, dann die Software',
+  ablauf: fkcAblauf,
+  schlussTitel: 'Erstgespräch vereinbaren',
+  schlussText: 'Erzählt uns, wo eure Branchensoftware nicht passt. Wir sagen, ob sich Ablösen lohnt und womit man anfängt.',
+};
+
+export const branchensoftware: SchlankTor = {
+  ...abloesungSeite,
+  leadEvent: 'abloesung_lead',
+  ctaOben: true,
+  martenZeile: ['Marten Prieß ruft euch selbst an.', '30 Minuten, kostenlos, ohne Vorbereitung.'],
+  headline: 'Branchensoftware passt nicht mehr?|Löst sie Stück für Stück ab.',
+  lead: 'Wir bauen euch eine eigene Software, einen Bereich nach dem anderen. Das alte Programm läuft so lange weiter. Bei FKC Consult, einem Betrieb für Arbeitsschutz, dauern die Monatsrechnungen damit einen Tag statt fünf.',
+  leadMobil: 'Wir bauen euch eine eigene Software. Bei FKC Consult dauern die Monatsrechnungen damit einen Tag statt fünf.',
+  // Je Anzeige die passende Überschrift oben (utm_content enthält den Code). Reihenfolge egal,
+  // kein Code steckt in einem anderen.
+  varianten: [
+    {
+      utm: 'AB-LIZENZ',
+      headline: '55 Lizenzen bezahlt.|3 Leute haben es geöffnet.',
+      lead: 'So war es bei FKC Consult mit dem Controlling-Modul der Branchenlösung. Heute läuft der Betrieb auf eigener Software, ohne Lizenz je Kopf. Wir zeigen euch, wie der Umstieg Stück für Stück geht.',
+      leadMobil: 'So war es bei FKC Consult mit dem Controlling-Modul. Heute hat der Betrieb eine eigene Software von uns, ohne Lizenz je Kopf.',
+    },
+    {
+      utm: 'AB-VORAUS',
+      headline: '„Ich weiß, wo ich stehe.|Vorher wusste ich nie, wo ich stehe.“',
+      lead: 'Jörg Frankenfeld, Geschäftsführer von FKC Consult, über seine eigene Software. Wir haben sie gebaut. Sie zeigt ihm, wie voll seine Teams in den nächsten Monaten sind. Vorher sah er vieles erst im Nachhinein.',
+      leadMobil: 'Jörg Frankenfeld, Geschäftsführer von FKC Consult, über seine eigene Software. Wir haben sie gebaut, und wir bauen auch eure.',
+    },
+    {
+      utm: 'AB-MONAT',
+      headline: 'Monatsrechnungen:|1 Tag statt 5.',
+      lead: 'Bei FKC Consult brauchten drei Assistentinnen rund fünf Arbeitstage für alle Monatsrechnungen. Mit der eigenen Software ist es ein Tag mit einer Assistenz. Umgebaut wurde bei laufendem Betrieb.',
+      leadMobil: 'Bei FKC Consult brauchten drei Assistentinnen rund fünf Tage für alle Monatsrechnungen. Mit der Software von uns ist es ein Tag mit einer.',
+    },
+    {
+      utm: 'AB-ZURUECK',
+      headline: '3 Jahre Branchenlösung.|Dann zurück zur eigenen Software.',
+      lead: 'FKC Consult arbeitete über 20 Jahre mit eigener Software, wechselte 2023 zum Standard und 2026 wieder zurück. Geschäftsführer Jörg Frankenfeld kennt beide Seiten aus dem eigenen Betrieb.',
+      leadMobil: 'FKC Consult wechselte 2023 zum Standard und 2026 wieder zurück. Die eigene Software haben wir gebaut. Wir bauen auch eure.',
+    },
+    {
+      utm: 'AB-KOSTEN',
+      headline: 'Eigene Software kostet am Anfang mehr.|Dafür fällt die Lizenz je Kopf weg.',
+      lead: 'Bei FKC Consult war es ein niedriger sechsstelliger Betrag, verteilt über elf Monate. Seitdem zahlt der Betrieb keine Lizenz mehr je Kopf. Betrieb und Ausbau kosten weiter Geld. Euren festen Preis kennt ihr, bevor wir bauen.',
+      leadMobil: 'Bei FKC Consult war es ein niedriger sechsstelliger Betrag. Euren festen Preis kennt ihr, bevor wir bauen.',
+    },
+  ],
+  fragenUndAntworten: [
+    { q: 'Was kostet das?', a: 'Das hängt davon ab, wie viel wir bauen. Ein Beispiel: FKC Consult hat über 50 Leute. Dort war es ein niedriger sechsstelliger Betrag, verteilt über elf Monate. Danach kosten Betrieb und Ausbau weiter Geld, aber die Lizenz je Kopf fällt weg. Euren festen Preis kennt ihr, bevor wir bauen.' },
+    { q: 'Steht der Betrieb beim Umstieg still?', a: 'Nein. Euer altes Programm läuft weiter, ein Bereich nach dem anderen zieht um. Auch bei FKC lief der Betrieb während des Umbaus weiter, mit über tausend Projekten.' },
+    { q: 'Hängen wir dann an euch?', a: 'Nein. Eure Daten könnt ihr jederzeit vollständig herunterladen. Wir bauen mit üblicher Technik, damit auch andere Entwickler weitermachen können. Wem der Code gehört, steht vor dem Start im Vertrag.' },
+    { q: 'Vielleicht ist Bleiben besser?', a: 'Oft ja, vor allem wenn euer Ablauf dem Standard entspricht. Das sagen wir im Erstgespräch genauso klar, obwohl wir am Bauen verdienen.' },
+    { q: 'Was passiert mit unseren Daten?', a: 'Die ziehen mit: erst der Abschnitt, dann die Historie, geprüft gegen das Alte.' },
+  ],
+  schlussTitel: 'Fragt Marten, ob sich Ablösen bei euch lohnt',
+  fragen: [
+    {
+      id: 'wo',
+      question: 'Wo passt eure Branchensoftware am wenigsten?',
+      options: [
+        { id: 'angebote', label: 'Angebote' },
+        { id: 'einsatz', label: 'Planung und Abrechnung' },
+        { id: 'zahlen', label: 'Auswertungen' },
+        { id: 'ueberall', label: 'Fast überall' },
+      ],
+    },
+    eigeneSoftware.fragen[1],
   ],
 };

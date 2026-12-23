@@ -1,0 +1,80 @@
+---
+/** Mockup „Monatsrechnungen“: fünf Tage zu dritt werden ein Tag allein (Fallstudie FKC, 05). Die Liste ist erfunden. */
+import './mockup.css';
+const arbeit = ['Suchen', 'Prüfen', 'Tippen'];
+const tage = ['Mo', 'Di', 'Mi', 'Do', 'Fr'];
+const rechnungen = [
+  ['Nordbau GmbH', '4.280 €'],
+  ['Klinik Süd', '7.150 €'],
+  ['Holz Maier', '1.940 €'],
+  ['Stadtwerk Aue', '5.610 €'],
+];
+---
+
+<div class="mk grid gap-4" data-lauf>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <p class="text-[0.95rem] leading-6"><strong>Arbeit für alle Rechnungen eines Monats</strong></p>
+    <p class="font-display text-2xl leading-none font-bold" aria-live="polite" data-summe>5 Tage zu dritt</p>
+  </div>
+  <div class="grid grid-cols-[repeat(5,minmax(0,1fr))] gap-1.5 sm:gap-2" aria-hidden="true">
+    {tage.map((t) => <span class="mk-label text-center">{t}</span>)}
+    {Array.from({ length: 15 }, (_, i) => <span class="rl-block" style={`--i:${i}`} data-bleibt={i === 0 ? '' : undefined}><span>{arbeit[Math.floor(i / 5)]}</span></span>)}
+  </div>
+  <ul class="grid gap-2 sm:grid-cols-2">
+    {
+      rechnungen.map(([k, b], i) => (
+        <li class="rl-rechnung" style={`--i:${i}`}>
+          <span class="rl-haken" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7" /></svg></span>
+          <span class="min-w-0 flex-1 truncate">{k}</span>
+          <span>{b}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+    <p class="mk-ergebnis min-h-[5.8rem] flex-1 sm:min-h-0" data-ergebnis data-ton="schlecht">Leistungen suchen, Listen abgleichen, Rechnungen tippen.</p>
+    <button type="button" class="mk-knopf" data-start>Rechnungen erstellen</button>
+  </div>
+</div>
+
+<style is:global>
+  .rl-block { display: flex; height: 2.5rem; align-items: center; justify-content: center; overflow: hidden; border-radius: 0.5rem; background: color-mix(in oklab, var(--mk-schlecht) 24%, var(--color-card)); font-size: 0.75rem; font-weight: 700; color: color-mix(in oklab, var(--mk-schlecht) 55%, var(--color-foreground)); transition: opacity 0.4s, scale 0.4s, background-color 0.4s, color 0.4s; transition-delay: calc((15 - var(--i)) * 45ms); }
+  [data-lauf][data-heute] .rl-block:not([data-bleibt]) { opacity: 0.16; scale: 0.82; background: var(--color-foreground-muted); }
+  [data-lauf][data-heute] .rl-block[data-bleibt] { background: var(--mk-blau); color: #fff; }
+  .rl-rechnung { display: flex; align-items: center; gap: 0.6rem; border-radius: 0.7rem; padding: 0.55rem 0.75rem; background: var(--mk-flaeche); font-size: 0.85rem; line-height: 1.2rem; font-weight: 600; }
+  .rl-haken { display: flex; width: 1.25rem; height: 1.25rem; flex: none; align-items: center; justify-content: center; border-radius: 99px; background: color-mix(in oklab, var(--color-foreground) 14%, transparent); color: transparent; transition: background-color 0.3s, color 0.3s; transition-delay: calc(0.5s + var(--i) * 170ms); }
+  .rl-haken svg { width: 0.75rem; }
+  [data-lauf][data-heute] .rl-haken { background: var(--mk-gut); color: var(--color-card); }
+</style>
+
+<script>
+  import { jeElement, ruhig } from './start';
+  jeElement('[data-lauf]', (root) => {
+    const knopf = root.querySelector<HTMLButtonElement>('[data-start]')!;
+    const erg = root.querySelector<HTMLElement>('[data-ergebnis]')!;
+    knopf.addEventListener('click', () => {
+      const heute = root.toggleAttribute('data-heute');
+      root.querySelector('[data-summe]')!.textContent = heute ? '1 Tag allein' : '5 Tage zu dritt';
+      root.querySelector('[data-bleibt] span')!.textContent = heute ? 'Prüfen' : 'Suchen';
+      knopf.textContent = heute ? 'Zurück zu früher' : 'Rechnungen erstellen';
+      erg.dataset.ton = heute ? 'gut' : 'schlecht';
+      erg.textContent = heute
+        ? 'Was erfasst ist, wird zur Rechnung. Die Assistenz prüft und verschickt.'
+        : 'Leistungen suchen, Listen abgleichen, Rechnungen tippen.';
+    });
+    // Läuft einmal von selbst, sobald der Knopf im Bild steht, damit man sieht, dass sich etwas tut.
+    if (ruhig() || !('IntersectionObserver' in window)) return;
+    let angefasst = false;
+    root.addEventListener('pointerdown', () => (angefasst = true), { once: true });
+    root.addEventListener('keydown', () => (angefasst = true), { once: true });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        window.setTimeout(() => !angefasst && knopf.click(), 1400);
+      },
+      { threshold: 1 }
+    );
+    io.observe(knopf);
+  });
+</script>

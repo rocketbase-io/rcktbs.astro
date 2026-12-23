@@ -1,12 +1,40 @@
 ---
 /**
- * Standardsoftware ablösen: „das Ganze“ quer über Angebot, Einsatz und Zahlen.
- * Inhalt in components/abloesung/AbloesungPage.astro, neu seit 2026-12-23 mit der FKC-Fallstudie
- * als Beleg. Die Anzeigen-Landing dazu bleibt /f/eigene-software/.
+ * Standardsoftware ablösen: keine vierte Tür, sondern „das Ganze“ quer über Angebot, Einsatz und
+ * Zahlen.
+ *
+ * Seit 2026-12-23 mit eigener Gestaltung (components/abloesung/buehne/) statt SchlankPage.
+ * Aufbau: Hero mit Logos, FKC als Beweis in kurz, das Korsett als Problem, je Bereich eine Station mit
+ * bedienbarem Mockup, der ganze Weg von FKC, Umstieg, Anfang, Selbsttest, Vergleich. An den Stationen
+ * heißt es bewusst nur „Aus einem echten Projekt“. Die Anzeigen-Landing dazu ist /f/branchensoftware/.
  */
+import { Picture } from 'astro:assets';
 import LandingLayout from '@/layouts/LandingLayout.astro';
-import AbloesungPage from '@/components/abloesung/AbloesungPage.astro';
-import { preisFrage } from '@/data/funnelSchlank';
+import Button from '@/components/ui/form/Button/Button.astro';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import BlogQuerverweis from '@/components/blog/BlogQuerverweis.astro';
+import Abloeseplan from '@/components/abloesung/Abloeseplan.astro';
+import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
+import PasstNoch from '@/components/abloesung/PasstNoch.astro';
+import AnfangZuerst from '@/components/abloesung/AnfangZuerst.astro';
+import StandardOderEigen from '@/components/abloesung/StandardOderEigen.astro';
+import Ueberblick from '@/components/abloesung/buehne/Ueberblick.astro';
+import LogoReihe from '@/components/abloesung/buehne/LogoReihe.astro';
+import CaseKurz from '@/components/abloesung/buehne/CaseKurz.astro';
+import Ergebnis from '@/components/abloesung/buehne/Ergebnis.astro';
+import Korsett from '@/components/abloesung/buehne/Korsett.astro';
+import Pipeline from '@/components/abloesung/buehne/Pipeline.astro';
+import Kalkulation from '@/components/abloesung/buehne/Kalkulation.astro';
+import Einsatzplan from '@/components/abloesung/buehne/Einsatzplan.astro';
+import Simulation from '@/components/abloesung/buehne/Simulation.astro';
+import Projekt from '@/components/abloesung/buehne/Projekt.astro';
+import Rechnung from '@/components/abloesung/buehne/Rechnung.astro';
+import Cockpit from '@/components/abloesung/buehne/Cockpit.astro';
+import StandardBild from '@/components/abloesung/buehne/StandardBild.astro';
+import '@/components/abloesung/buehne/buehne.css';
+import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
+import { contactLinks } from '@/data/rocketbase';
+import { abloesungSeite, preisFrage } from '@/data/funnelSchlank';
 import { abloesungFaqs } from '@/components/abloesung/faqs';
 import { createServiceSchema, createFAQSchema } from '@/lib/schema';
 
@@ -14,20 +42,199 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const serviceSchema = createServiceSchema({
   name: 'Standardsoftware-Ablösung',
   description:
-    'Ablösung gewachsener Branchensoftware durch eine eigene Anwendung, die zum tatsächlichen Ablauf passt. Schrittweise im Parallelbetrieb, mit Übernahme der gesamten Datenhistorie.',
+    'Ablösung von Branchensoftware wie Vertec oder Centric durch eine eigene Anwendung, die zum tatsächlichen Ablauf passt. Schrittweise im Parallelbetrieb, mit Übernahme der gesamten Datenhistorie.',
   url: pageUrl,
   serviceType: 'Ablösung von Standardsoftware durch Individualentwicklung',
   areaServed: 'DE',
 });
 const faqs = [preisFrage, ...abloesungFaqs];
+
+const bereiche = [
+  ['users', 'Vertrieb'], ['edit', 'Angebote'], ['file-text', 'Verträge'], ['layout', 'Einsatzplanung'], ['clock', 'Zeiterfassung'],
+  ['box', 'Projekte'], ['inbox', 'Rechnungen'], ['toggle-left', 'Simulationen'], ['trending-up', 'Cockpits'],
+] as const;
+
+type Station = { id: string; bereich: string; titel: string; text: string; Bild: typeof Pipeline; standard: string; eigen: string; beleg?: [string, string, string]; blog?: [string, string] };
+/** Überschrift ist das Problem, Text und Mockup sind die Lösung. `beleg`: vorher, heute, Erklärung. */
+const stationen: Station[] = [
+  {
+    id: 'angebot', bereich: 'Angebote', titel: 'Der Preis entsteht in einer Excel daneben', Bild: Kalkulation,
+    text: 'In eurer eigenen Software ist eure Regel eingebaut. Wählt aus, wonach ihr rechnet, und zieht an den Reglern.',
+    standard: 'Oft gibt es nur Menge mal Preis. Alles andere rechnet jemand von Hand.',
+    eigen: 'Der Preis stimmt sofort, und ihr seht vor dem Abschicken, was übrig bleibt.',
+    beleg: ['PDF im Anhang', 'eigene Webseite', 'Die Kunden sagen, das Angebot wirkt professioneller als vorher.'],
+    blog: ['angebotskalkulation-regel-deckungsbeitrag', 'Angebote nach eurer Regel rechnen'],
+  },
+  {
+    id: 'vertrieb', bereich: 'Vertrieb', titel: 'Wen ihr heute anrufen müsst, steht nur im Kopf', Bild: Pipeline,
+    text: 'Hier ist jede Anfrage eine Karte. Öffnet der Kunde euer Angebot, seht ihr das und ruft im richtigen Moment an.',
+    standard: 'Eine Liste mit Angeboten. Ans Nachfassen muss jemand selbst denken.',
+    eigen: 'Alle offenen Angebote auf einer Tafel, mit dem Geld, das ihr erwarten könnt.',
+    blog: ['angebotsprozess-anfrage-bis-zusage', 'Von der Anfrage bis zur Zusage'],
+  },
+  {
+    id: 'planung', bereich: 'Einsatzplanung', titel: 'Einer fällt aus, und das Umplanen dauert Tage', Bild: Einsatzplan,
+    text: 'Die eigene Software weiß, wer was kann und wer Zeit hat. Sie schlägt vor, wer einspringt.',
+    standard: 'Der Kalender zeigt, dass jemand fehlt. Verteilt wird über Excel und Telefon.',
+    eigen: 'Offene Termine und freie Leute stehen auf einer Tafel. Umplanen ist ein Klick.',
+    beleg: ['Tage mit Excel', 'ein Knopfdruck', 'Geht jemand oder kommt jemand dazu, spielt das Büro mehrere Verteilungen durch und übernimmt die beste.'],
+    blog: ['projektsoftware-ingenieurbuero-beratung-kanzlei', 'Wenn die Projektsoftware nicht mehr mitwächst'],
+  },
+  {
+    id: 'projekt', bereich: 'Projekte', titel: 'Dass ein Auftrag zu teuer wird, merkt ihr zu spät', Bild: Projekt,
+    text: 'Geplante und gebrauchte Stunden liegen übereinander. So seht ihr in Woche 3, was sonst erst am Ende auffällt.',
+    standard: 'Ob ein Auftrag Gewinn brachte, rechnet jemand Wochen später nach.',
+    eigen: 'Was am Ende übrig bleibt, steht jeden Tag neu da.',
+    beleg: ['Zahlen zusammensuchen', 'bei jedem Projekt', 'Über tausend Projekte laufen gleichzeitig. Bei jedem steht, was es einbringt.'],
+    blog: ['scope-creep-softwareprojekte', 'Wenn ein Projekt immer größer wird'],
+  },
+  {
+    id: 'rechnung', bereich: 'Rechnungen', titel: 'Die Monatsrechnungen halten das Büro tagelang auf', Bild: Rechnung,
+    text: 'Die Leute tragen ihre Arbeit einmal ein, daraus wird die Rechnung. Ihr prüft und schickt sie los.',
+    standard: 'Stunden landen im falschen Projekt. Das Büro sucht, prüft und tippt ab.',
+    eigen: 'Einmal erfasst, fertig zum Prüfen. Ans Erinnern denkt die Software.',
+    beleg: ['5 Tage', '1 Tag', 'Für alle Monatsrechnungen. Früher saßen drei Leute daran, heute ist es eine Person.'],
+    blog: ['geschaeftszahlen-metabase-individualsoftware', 'Wenn der Monatsabschluss zum Projekt wird'],
+  },
+  {
+    id: 'simulation', bereich: 'Simulationen', titel: 'Was in sechs Monaten kommt, weiß niemand', Bild: Simulation,
+    text: 'Spielt durch, was passiert, wenn Kunden dazukommen oder jemand geht. Am echten Plan ändert sich dabei nichts.',
+    standard: 'Zeigt, was gebucht ist. Die Auswertung vom Steuerbüro zeigt, was vorbei ist.',
+    eigen: 'Ihr schaltet um und seht sofort, ab wann es eng wird.',
+    beleg: ['Blick zurück', 'Blick nach vorn', 'Der Chef sieht, wie voll jedes Team wird, und sucht neue Leute, bevor es zu viel ist.'],
+  },
+  {
+    id: 'cockpit', bereich: 'Cockpits', titel: 'Ihr zahlt für alle, aber nur wenige sehen die Zahlen', Bild: Cockpit,
+    text: 'In eurer eigenen Software hat jeder sein Cockpit. Die Chefin sieht anderes als die Buchhaltung.',
+    standard: 'Auswertungen so, wie der Hersteller sie vorsieht. Dazu oft eine Lizenz je Kopf.',
+    eigen: 'Eure Zahlen, für jede Rolle passend und ohne Lizenz je Kopf.',
+    beleg: ['55 Lizenzen', 'keine je Kopf', 'Bezahlt war das Auswertungs-Modul für 55 Leute. Geöffnet haben es 3.'],
+    blog: ['unternehmensnachfolge-kaufpreis-live-zahlen', 'Was ein Betrieb wert ist, dessen Zahlen im Kopf des Inhabers liegen'],
+  },
+];
 ---
 
 <LandingLayout
-  title="Branchensoftware ablösen: von Vertec zur eigenen Software"
-  description="Eigene Software Stück für Stück einführen, das alte Programm läuft weiter, bis das Neue trägt. Alle Daten ziehen mit. Für Betriebe ab etwa 30 Leuten."
+  title="Branchensoftware ablösen: Alternative zu Vertec & Centric"
+  description="Branchensoftware wie Vertec oder Centric Stück für Stück durch eigene Software ablösen. Aus einem echten Projekt: Monatsrechnungen in 1 Tag statt 5."
   lang="de"
   routeId="standardsoftwareAbloesung"
-  extraSchemas={[serviceSchema, createFAQSchema(faqs.map((f) => ({ question: f.q, answer: f.a })))]}
+  extraSchemas={[
+    serviceSchema,
+    createFAQSchema(abloesungFaqs.map((f) => ({ question: f.q, answer: f.a }))),
+  ]}
 >
-  <AbloesungPage />
+  <div class="ab">
+    <section class="ab-held">
+      <div class="ab-nacht ab-himmel" aria-hidden="true"><i /><i /><i /></div>
+      <div class="container ab-nacht ab-held-text">
+        <div class="ab-held-unten">
+          <div>
+            <h1>Branchensoftware ablösen, wenn sie zum Korsett wird</h1>
+            <p class="ab-lead">Wir bauen euch eine Software, die so arbeitet wie ihr. Vom ersten Angebot bis zur Rechnung, Stück für Stück. Die alte läuft weiter, bis die neue alles kann.</p>
+            <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Button size="lg" href="#kontakt">Kostenloses Erstgespräch<Icon name="arrow-right" size="sm" /></Button>
+              <a href="#klemmt" class="inline-flex min-h-11 items-center font-semibold underline decoration-white/40 underline-offset-[6px] hover:decoration-white">Seht, wo es klemmt</a>
+            </div>
+          </div>
+          <div class="ab-bereiche">
+            <p>Das passt alles in eure eigene Software</p>
+            <ul>{bereiche.map(([icon, t]) => <li><Icon name={icon} size="sm" />{t}</li>)}<li>und euer Sonderfall</li></ul>
+          </div>
+          <LogoReihe />
+        </div>
+      </div>
+      <div class="container ab-held-bild"><Ueberblick /></div>
+      <div class="container ab-beweis"><CaseKurz /></div>
+    </section>
+
+    <section class="ab-sek scroll-mt-16" id="klemmt">
+      <div class="container">
+        <div class="ab-zeile">
+          <h2>Der Standard zwängt euch in seinen Ablauf</h2>
+          <p class="ab-lead">Der Hersteller baut für alle Kunden gleichzeitig. Für euch kann er nur wenig ändern.</p>
+        </div>
+        <div class="mt-10 lg:mt-12"><Korsett /></div>
+      </div>
+    </section>
+
+    <section class="ab-sek ab-hauch ab-reise">
+      <div class="container">
+        <h2 class="sr-only">Lösungen für jeden Bereich</h2>
+        <div>
+          {stationen.map(({ Bild, ...s }) => (
+            <article class="st" id={s.id}>
+              <div class="st-kopf">
+                <div><span class="st-nr">{s.bereich}</span><h3>{s.titel}</h3></div>
+                <p>{s.text}</p>
+              </div>
+              <Bild />
+              <dl class="vg" style={`--n:${s.beleg ? 3 : 2}`}>
+                <div class="std"><StandardBild id={s.id} /><div><dt>Im Standard</dt><dd>{s.standard}</dd></div></div>
+                <div class="eigen"><dt>In eurer eigenen Software</dt><dd>{s.eigen}</dd></div>
+                {s.beleg && <div><dt>Aus einem echten Projekt</dt><dd class="beleg-z"><s>{s.beleg[0]}</s> <b>{s.beleg[1]}</b></dd><dd>{s.beleg[2]}</dd></div>}
+              </dl>
+              {s.blog && <a href={`/blog/${s.blog[0]}/`} class="ab-link">Im Blog: {s.blog[1]}<Icon name="arrow-right" size="sm" /></a>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-sek ab-nacht">
+      <div class="container"><Ergebnis /></div>
+    </section>
+
+    <section class="ab-sek" id="umstieg">
+      <div class="container">
+        <div class="ab-kopf">
+          <div>
+            <h2>Ein Bereich nach dem anderen zieht um</h2>
+            <p class="ab-lead">Wir fangen mit dem an, was euch am meisten Zeit kostet. Die alte Lizenz kündigt ihr erst, wenn alles läuft.</p>
+          </div>
+          <ul class="ab-fakten">{abloesungSeite.fakten.slice(0, 3).map((f) => <li><Icon name="check" size="sm" />{f}</li>)}</ul>
+        </div>
+        <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
+        <AbloeseplanMobil class="lg:hidden" />
+        <p class="text-foreground-muted mt-3 text-sm">Beispiel für einen Betrieb mit drei Bereichen.</p>
+      </div>
+    </section>
+
+    <AnfangZuerst schritte={abloesungSeite.ablauf} />
+    <PasstNoch />
+    <StandardOderEigen />
+
+    <section class="ab-sek">
+      <div class="container ab-fragen">
+        <h2>Häufige Fragen</h2>
+        <div>
+          {faqs.map((f) => (
+            <details class="group">
+              <summary>{f.q}<Icon name="chevron-down" size="sm" class="shrink-0 transition-transform duration-200 group-open:rotate-180" /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <BlogQuerverweis tuer="abloesung" />
+
+    <section class="ab-sek ab-nacht scroll-mt-16" id="kontakt">
+      <div class="container ab-schluss">
+        <div>
+          <h2>Zeigt uns, wo es bei euch hakt</h2>
+          <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt. 30 Minuten, online, kostenlos.</p>
+          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Button size="lg" href={contactLinks.cal} target="_blank">Erstgespräch buchen<Icon name="arrow-up-right" size="sm" /></Button>
+            <a href={`mailto:${contactLinks.email}`} class="inline-flex min-h-11 items-center font-semibold underline decoration-white/40 underline-offset-[6px] hover:decoration-white">{contactLinks.email}</a>
+          </div>
+        </div>
+        <figure>
+          <Picture src={founderPortrait} alt="Marten Prieß" widths={[320, 640]} sizes="20rem" formats={['avif', 'webp']} loading="lazy" />
+          <figcaption><b>Marten Prieß</b><span>Gründer von RocketBase. Softwarearchitekt, über 15 Jahre Erfahrung.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
 </LandingLayout>

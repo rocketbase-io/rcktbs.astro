@@ -1,16 +1,28 @@
 /** FAQs der Ablösungs-Seite, auch fürs FAQ-Schema in pages/standardsoftware-abloesung.astro. */
 export const abloesungFaqs = [
   {
+    q: 'Gibt es eine Alternative zu Vertec oder Centric?',
+    a: 'Ja, zwei. Eine andere Branchenlösung passt, wenn euer Ablauf branchenüblich ist. Eine eigene Software passt, wenn ihr anders rechnet, plant oder abrechnet als der Standard. Vertec haben wir schon durch eine eigene Software abgelöst, bei laufendem Betrieb und mit allen Daten.',
+  },
+  {
+    q: 'Woran merken wir, dass die Branchensoftware nicht mehr passt?',
+    a: 'An drei Anzeichen. Anpassungen gehen nur noch in kleinen Stücken, weil der Hersteller sein Programm für alle Kunden gleich halten muss. Ihr zahlt Lizenzen für Leute, die ein Modul nie öffnen. Und die Zahlen für die nächsten Monate entstehen in Excel statt in der Software. Oft kommt dazu, dass Umplanen Tage dauert.',
+  },
+  {
+    q: 'Was hat eine Ablösung in der Praxis gebracht?',
+    a: 'Ein Beispiel ist eine Beratung mit über 50 Leuten. Die Monatsrechnungen brauchen dort einen Arbeitstag mit einer Assistenz statt rund fünf Tagen mit drei Assistentinnen. Umplanen geht per Knopfdruck statt über Excel-Listen. Die Lizenz je Kopf ist weg: Für das Controlling-Modul der Branchenlösung waren 55 Lizenzen bezahlt, geöffnet hatten es 3 Leute. Der Umbau lief elf Monate bei laufendem Betrieb, seit dem 1. Februar 2026 ist die Plattform produktiv.',
+  },
+  {
     q: 'Wie lange dauert es, Branchensoftware abzulösen?',
-    a: 'Der erste Abschnitt läuft nach vier bis sechs Wochen. Jeder weitere Bereich dauert ein bis drei Monate, alle Bereiche zusammen vier bis sechs Monate, bis die alte Lizenz gekündigt ist.',
+    a: 'Der erste Bereich läuft nach fünf bis acht Wochen. Darin sind ein bis zwei Wochen, in denen wir euren Ablauf aufschreiben. Jeder weitere Bereich dauert ein bis drei Monate. Bei drei Bereichen seid ihr nach vier bis sechs Monaten fertig.',
   },
   {
     q: 'Was ist der Unterschied zwischen Individualsoftware und Standardsoftware?',
-    a: 'Standardsoftware ist für viele Betriebe gebaut, ihr passt euch ihr an. Individualsoftware folgt eurem Ablauf. In der Anschaffung kostet sie meist mehr, dafür fallen Workarounds und Excel daneben weg.',
+    a: 'Standardsoftware ist für viele Betriebe gebaut, ihr passt euch ihr an. Individualsoftware folgt eurem Ablauf. In der Anschaffung kostet sie meist mehr, dafür fallen Umwege und Excel daneben weg.',
   },
   {
     q: 'Ab welcher Größe lohnt sich eine eigene Software?',
-    a: 'Am besten passen Betriebe ab etwa 30 Leuten, entscheidend ist aber das Vorhaben: wie viele Stunden täglich in Workarounds und Nachpflege fließen. In kleineren Teams lohnt es sich vor allem, wenn die Geschäftsführung selbst für IT und Prozesse brennt.',
+    a: 'Am besten passen Betriebe ab etwa 30 Leuten, entscheidend ist aber das Vorhaben: wie viele Stunden täglich in Umwege und doppeltes Eintippen fließen. In kleineren Teams lohnt es sich vor allem, wenn die Geschäftsführung selbst für IT und Prozesse brennt.',
   },
   {
     q: 'Müssen wir alles auf einmal ablösen?',
@@ -18,7 +30,7 @@ export const abloesungFaqs = [
   },
   {
     q: 'Was passiert mit unseren Bestandsdaten?',
-    a: 'Sie kommen mit, auch die aus Systemen vor dem jetzigen. Wir übernehmen in Probeläufen, gleichen Anzahlen und Summen zwischen alt und neu ab und klären Lücken mit euch, bevor es zählt. Bei FKC lagen in Vertec nur die letzten drei Jahre, heute liegen über 20 Jahre Kundenhistorie in einer Anwendung.',
+    a: 'Sie kommen mit, auch die aus Systemen vor dem jetzigen. Wir übernehmen in Probeläufen, gleichen Anzahlen und Summen zwischen alt und neu ab und klären Lücken mit euch, bevor es zählt. In einem Projekt liegen heute über 20 Jahre Kundenhistorie in einer Anwendung.',
   },
   {
     q: 'Was ist, wenn es euch irgendwann nicht mehr gibt?',
@@ -34,7 +46,7 @@ export const abloesungFaqs = [
   },
   {
     q: 'Ist das nicht teurer als die Lizenz?',
-    a: 'In der Anschaffung oft ja. Die ehrliche Rechnung zählt aber auch die Stunden, die täglich in Workarounds, Nachpflege und Excel daneben fließen, und die Lizenz für ein System, das ihr nicht mehr updatet. Ob sich das bei euch lohnt, klärt der Workshop. Danach wisst ihr, was die Ablösung kostet, bevor ihr etwas beauftragt.',
+    a: 'In der Anschaffung oft ja. Bei einer Beratung mit über 50 Leuten war es ein niedriger sechsstelliger Betrag, verteilt über elf Monate, bis die Software im Betrieb lief. Rechnet dagegen die Lizenz, die jedes Jahr wieder anfällt, und die Stunden für Umwege und Excel. Ob es sich lohnt, sagen wir euch im Erstgespräch. Danach schreiben wir euren Ablauf auf. Dieser Schritt kostet Geld, den Preis nennen wir vorher. Dann bekommt ihr den festen Preis für die Software und entscheidet.',
   },
   {
     q: 'Wann ist Ablösen die falsche Entscheidung?',

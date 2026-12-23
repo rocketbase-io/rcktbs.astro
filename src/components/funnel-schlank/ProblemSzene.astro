@@ -3,10 +3,11 @@
  * Kleine Szene oben in einer Sorgen-Karte, in der Formensprache des Prüfberichts im Hero (graue
  * Zeilen, Mono-Kopf, Ampelpunkte). Zeigt die Sorge als Zustand, den man in einer Sekunde liest.
  * Reine Illustration mit erfundenen, absichtlich alltäglichen Werten, kein Befund eines Kunden.
- * Einzige Tatsache darin: die 72 Stunden der DSGVO-Meldepflicht (Art. 33).
+ * Tatsachen darin: die 72 Stunden der DSGVO-Meldepflicht (Art. 33) sowie 55 bezahlte und 3 geöffnete
+ * Lizenzen (Fallstudie FKC). `korsett`, `lizenz` und `nebel` gehören zu den Ablöse-Seiten.
  */
 interface Props {
-  art: 'leck' | 'ausfall' | 'rechnung';
+  art: 'leck' | 'ausfall' | 'rechnung' | 'korsett' | 'lizenz' | 'nebel';
 }
 const { art } = Astro.props;
 
@@ -34,6 +35,30 @@ const szenen: Record<Props['art'], { kopf: string; zeilen: Zeile[] }> = {
       { name: 'Summe laut Tool', wert: '12.400 €', stand: 'teils' },
       { name: 'Von Hand', wert: '12.040 €', stand: 'ok' },
       { name: 'Datenleck melden', wert: 'binnen 72 h', stand: 'offen' },
+    ],
+  },
+  korsett: {
+    kopf: 'Wunsch an den Hersteller',
+    zeilen: [
+      { name: 'Ein Feld mehr', wert: 'geht', stand: 'ok' },
+      { name: 'Euer Ablauf', wert: 'ein bisschen', stand: 'teils' },
+      { name: 'Auswertung', wert: 'nicht geplant', stand: 'offen' },
+    ],
+  },
+  lizenz: {
+    kopf: 'Auswertungen',
+    zeilen: [
+      { name: 'Berechnet', wert: 'nach Köpfen', stand: 'teils' },
+      { name: 'Bezahlt', wert: '55 Lizenzen', stand: 'teils' },
+      { name: 'Geöffnet', wert: 'von 3 Leuten', stand: 'offen' },
+    ],
+  },
+  nebel: {
+    kopf: 'Fragen vom Chef',
+    zeilen: [
+      { name: 'Rechnung raus?', wert: 'ja', stand: 'ok' },
+      { name: 'Herbst zu voll?', wert: 'weiß keiner', stand: 'offen' },
+      { name: 'Was läuft aus?', wert: 'weiß keiner', stand: 'offen' },
     ],
   },
 };

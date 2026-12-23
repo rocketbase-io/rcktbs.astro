@@ -1,0 +1,142 @@
+---
+/**
+ * Der Fall FKC Consult als Weg in drei Abschnitten: eigene Software, Branchenlösung, wieder eigene.
+ * Jeder Abschnitt lässt sich anwählen und zeigt, was dort war, mit einem Zitat. Nacherzählt aus der
+ * Fallstudie „Nach drei Jahren Branchenlösung zurück zur eigenen Software“ (im Blog,
+ * von FKC freigegeben).
+ *
+ * Nur Aussagen, Zahlen und Zitate, die so in der Fallstudie stehen. Die Branchenlösung bleibt ohne
+ * Namen, wie dort.
+ */
+import fkcLogo from '@/assets/client-logos/fkc_logo.svg';
+
+const weg = [
+  {
+    titel: 'Eigene Software',
+    zeit: 'über 20 Jahre, bis 2023',
+    breite: 5,
+    kopf: 'Sie passte. Aber nur einer kannte sie.',
+    text: 'Die alte Software war genau auf den Betrieb zugeschnitten. Die Technik darunter wurde aber nicht mehr weiterentwickelt, und nur ein einziger Entwickler kannte sich aus. Das war dem Chef zu riskant.',
+    zitat: '',
+  },
+  {
+    titel: 'Branchenlösung',
+    zeit: '3 Jahre, bis 2026',
+    breite: 3,
+    kopf: 'Ein Handgriff wurde zu vielen.',
+    text: 'Der Betrieb wuchs, und für alles brauchte man viele Klicks. Berater trugen Leistungen in falsche Projekte ein. Und wieder kannte nur ein Entwickler die angepasste Software.',
+    zitat: 'Du kommst in ein sehr starkes Korsett. Müssen die auch, die müssen updatefähig bleiben für alle anderen.',
+  },
+  {
+    titel: 'Wieder eigene',
+    zeit: 'seit Februar 2026',
+    breite: 3,
+    kopf: 'Alles läuft in einer Software.',
+    text: 'Angebote, Verträge, Einsatzplanung, Leistungen und Rechnungen. Dazu Übersichten, die zeigen, was in den nächsten Monaten kommt.',
+    zitat: 'Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.',
+  },
+];
+const fakten = [
+  ['über 50', 'Mitarbeiter'],
+  ['über 700', 'Kunden'],
+  ['1 Tag statt 5', 'für alle Monatsrechnungen'],
+  ['11 Monate', 'Umbau im laufenden Betrieb'],
+];
+---
+
+<article class="fkc" data-fkc>
+  <noscript><style is:inline>.fkc-panel[hidden]{visibility:visible!important;opacity:1!important;grid-area:auto!important}</style></noscript>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <img src={fkcLogo.src} alt="FKC Consult" width="120" height="40" class="h-8 w-auto sm:h-9 dark:box-content dark:rounded-lg dark:bg-white dark:px-2.5 dark:py-1.5" loading="lazy" />
+    <p class="text-foreground-muted text-sm">Arbeitsschutz und Beratung</p>
+  </div>
+  <h2 class="font-display text-foreground mt-5 max-w-4xl text-[1.75rem] leading-[1.12] font-bold tracking-tight text-balance sm:text-[2.5rem] lg:text-[3rem]">
+    Drei Jahre Branchenlösung. <span class="text-brand-500">Dann zurück zur eigenen Software.</span>
+  </h2>
+
+  <div class="mt-8 flex gap-1.5 sm:gap-2 lg:mt-10" role="tablist" aria-label="Der Weg von FKC in drei Abschnitten">
+    {
+      weg.map((w, i) => (
+        <button type="button" role="tab" id={`fkc-t${i}`} aria-controls={`fkc-p${i}`} aria-selected={i === 2 ? 'true' : 'false'} tabindex={i === 2 ? 0 : -1} class="fkc-tab" style={`--b:${w.breite}`}>
+          <span class="fkc-balken" aria-hidden="true" />
+          <span class="font-display block text-[0.85rem] leading-5 font-bold sm:text-lg sm:leading-6">{w.titel}</span>
+          <span class="text-foreground-muted block text-xs leading-4 sm:text-sm sm:leading-5">{w.zeit}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="fkc-karte">
+    {
+      weg.map((w, i) => (
+        <div role="tabpanel" id={`fkc-p${i}`} aria-labelledby={`fkc-t${i}`} hidden={i !== 2} class:list={['fkc-panel', w.zitat && 'mit-zitat']}>
+          <div>
+            <h3 class="font-display text-foreground text-xl leading-7 font-bold sm:text-2xl sm:leading-8">{w.kopf}</h3>
+            <p class="text-foreground-secondary mt-3 text-base leading-7">{w.text}</p>
+          </div>
+          {w.zitat && (
+            <figure>
+              <blockquote class="font-display text-foreground text-xl leading-7 font-semibold text-balance sm:text-[1.6rem] sm:leading-9">„{w.zitat}“</blockquote>
+              <figcaption class="text-foreground-muted mt-3 text-sm">Jörg Frankenfeld, Geschäftsführer FKC Consult</figcaption>
+            </figure>
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:mt-8">
+    {
+      fakten.map(([zahl, was]) => (
+        <div class="flex flex-col-reverse justify-end">
+          <dt class="text-foreground-muted text-sm leading-5">{was}</dt>
+          <dd class="font-display text-foreground text-xl font-bold sm:text-2xl">{zahl}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+</article>
+
+<style>
+  .fkc-tab { min-width: 0; flex: 1 1 0; cursor: pointer; border-radius: 1rem; border: 1px solid var(--color-border); background: var(--color-card); padding: 0.7rem 0.75rem; text-align: left; color: var(--color-foreground); display: flex; flex-direction: column; transition: border-color 0.2s, background-color 0.2s; --ton: var(--color-brand-500); }
+  .fkc-tab:nth-child(2) { --ton: oklch(60% 0.15 30); }
+  .fkc-tab:hover { border-color: var(--ton); }
+  .fkc-tab[aria-selected='true'] { border-color: var(--ton); background: color-mix(in oklab, var(--ton) 9%, var(--color-card)); }
+  @media (max-width: 639px) { .fkc-tab { padding-inline: 0.5rem; } .fkc-tab:nth-child(2) { flex-grow: 1.3; } .fkc-tab .font-display { font-size: 0.8rem; } }
+  @media (min-width: 640px) { .fkc-tab { padding: 1rem 1.15rem; } }
+  .fkc-balken { display: block; height: 0.4rem; margin-bottom: 0.65rem; border-radius: 99px; background: var(--color-border-strong); transition: background-color 0.25s; }
+  .fkc-balken { background: color-mix(in oklab, var(--ton) 45%, var(--color-card)); }
+  .fkc-tab[aria-selected='true'] .fkc-balken { background: var(--ton); }
+  .fkc-tab:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 4px; }
+  @media (min-width: 640px) { .fkc-tab { flex-grow: var(--b); } }
+  .fkc-karte { display: grid; margin-top: 0.75rem; border-radius: 1.5rem; border: 1px solid var(--color-border); background: var(--color-card); box-shadow: 0 30px 70px -40px rgba(34, 43, 74, 0.45); }
+  /* Alle drei übereinander: Die Karte behält ihre Höhe, nichts springt beim Umschalten. */
+  .fkc-panel { grid-area: 1 / 1; display: grid; gap: 1.5rem; align-content: center; padding: 1.4rem; transition: opacity 0.35s; }
+  .fkc-panel[hidden] { display: grid; visibility: hidden; opacity: 0; transition: none; }
+  @media (min-width: 640px) { .fkc-panel { padding: 2.25rem; } }
+  @media (min-width: 1024px) { .fkc-panel.mit-zitat { grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; } .fkc-panel:not(.mit-zitat) { max-width: 44rem; } }
+</style>
+
+<script>
+  import { jeElement } from './werkzeuge/start';
+  jeElement('[data-fkc]', (root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const waehlen = (i: number, fokus = false) =>
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(i === j));
+        t.tabIndex = i === j ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = i !== j;
+        if (fokus && i === j) t.focus({ preventScroll: true });
+      });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => waehlen(i));
+      t.addEventListener('keydown', (e) => {
+        const ziel = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (ziel === undefined) return;
+        e.preventDefault();
+        waehlen((ziel + tabs.length) % tabs.length, true);
+      });
+    });
+  });
+</script>

@@ -23,17 +23,18 @@ const teil = funnel ? 'Bereich' : 'Baustein';
 const dauer = 7;
 const pct = (m: number) => `${(m / dauer) * 100}%`;
 type Bar = { von: number; bis: number; art: 'ws' | 'bau' | 'live' | 'alt' | 'lesen'; t: string };
+// Funnel-Fassung wie im Ablauf daneben: Aufnahme 1 bis 2 Wochen, erster Bereich nach 5 bis 8 Wochen.
 const zeilen: { name: string; sub?: string; bars: Bar[] }[] = [
-  { name: funnel ? 'Aufnahme' : 'Workshop', bars: [{ von: 0, bis: 1, art: 'ws', t: funnel ? 'mit euch' : '3 Termine' }] },
-  { name: 'Angebot & Kalkulation', sub: `${teil} 1`, bars: [{ von: 1, bis: 2, art: 'bau', t: 'Bau' }, { von: 2, bis: 7, art: 'live', t: 'live' }] },
+  { name: funnel ? 'Aufnahme' : 'Workshop', bars: [{ von: 0, bis: funnel ? 0.5 : 1, art: 'ws', t: funnel ? 'mit euch' : '3 Termine' }] },
+  { name: 'Angebot & Kalkulation', sub: `${teil} 1`, bars: [{ von: funnel ? 0.5 : 1, bis: funnel ? 1.75 : 2, art: 'bau', t: 'Bau' }, { von: funnel ? 1.75 : 2, bis: 7, art: 'live', t: 'live' }] },
   { name: 'Einsatz & Abrechnung', sub: `${teil} 2`, bars: [{ von: 1.8, bis: 3.5, art: 'bau', t: 'Bau' }, { von: 3.5, bis: 7, art: 'live', t: 'live' }] },
   { name: 'Zahlen & Steuerung', sub: `${teil} 3`, bars: [{ von: 3.2, bis: 4.2, art: 'bau', t: 'Bau' }, { von: 4.2, bis: 7, art: 'live', t: 'live' }] },
   { name: 'Altsystem', sub: 'Branchensoftware', bars: [{ von: 0, bis: 5, art: 'alt', t: 'läuft parallel weiter' }, { von: 5, bis: 7, art: 'lesen', t: 'nur lesen' }] },
 ];
 const meilensteine = [
-  { id: 'p1', m: 2, zeile: 5, titel: 'Probelauf 1', text: 'Alle Kunden und offenen Projekte einmal komplett übernommen, in einer Kopie. Ihr arbeitet zwei Tage damit und schreibt auf, was fehlt oder falsch aussieht. Nichts davon ist endgültig.', red: false },
+  { id: 'p1', m: funnel ? 1.4 : 2, zeile: 5, titel: 'Probelauf 1', text: 'Alle Kunden und offenen Projekte einmal komplett übernommen, in einer Kopie. Ihr arbeitet zwei Tage damit und schreibt auf, was fehlt oder falsch aussieht. Nichts davon ist endgültig.', red: false },
   { id: 'p2', m: 3.5, zeile: 5, titel: 'Probelauf 2', text: 'Jetzt mit der ganzen Historie, Rechnungen inklusive. Der Prüfbericht vergleicht Summen und Anzahlen zwischen alt und neu. Was nicht passt, wird geklärt, bevor es zählt.', red: false },
-  { id: 'fin', m: 4.5, zeile: 5, titel: 'Übernahme final', text: 'An einem Wochenende: Altsystem auf Lesen, letzte Übernahme, Prüfbericht, Freigabe durch euch. Montag früh arbeitet das Team im neuen System, mit allen Daten.', red: false },
+  { id: 'fin', m: 4.5, zeile: 5, titel: 'Übernahme final', text: 'An einem Wochenende ziehen die restlichen Daten um. Ihr prüft und gebt frei. Ab Montag arbeitet das Team nur noch im neuen Programm.', red: false },
   { id: 'st', m: 5, zeile: 4, titel: 'Stichtag', text: 'Ab hier wird im Altsystem nichts mehr erfasst. Es bleibt bis zum Ende der Vertragslaufzeit lesbar, für den Fall, dass jemand nachschauen will. Danach wird es gekündigt.', red: true },
 ];
 const monate = Array.from({ length: dauer }, (_, i) => `M${i + 1}`);
@@ -46,7 +47,7 @@ const monate = Array.from({ length: dauer }, (_, i) => `M${i + 1}`);
     <span class="af-dots invisible"><span></span><span></span><span></span></span>
   </div>
   <div class="p-3 sm:p-5">
-    <div class="overflow-x-auto pb-1">
+    <div class="overflow-x-auto pt-2 pb-1">
       <div class="min-w-[44rem]">
         <div class="grid grid-cols-[11rem_minmax(0,1fr)] items-end">
           <span class="z-label">Ablauf</span>
@@ -73,7 +74,7 @@ const monate = Array.from({ length: dauer }, (_, i) => `M${i + 1}`);
           <div class="grid grid-cols-[11rem_minmax(0,1fr)] border-t" style="border-color: var(--z-line)">
             <div class="py-2 pr-3">
               <p class="text-[0.78rem] font-semibold">Datenübernahme</p>
-              <p class="z-label">anklicken</p>
+              <p class="z-label">Rauten anklicken</p>
             </div>
             <div class="ap-grid relative h-12">
               <span class="absolute top-1/2 h-px w-full" style="background: var(--z-line)"></span>
@@ -96,14 +97,14 @@ const monate = Array.from({ length: dauer }, (_, i) => `M${i + 1}`);
       </div>
     </div>
 
-    <div class="z-card mt-4 grid gap-3 p-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
+    <div aria-live="polite" class="z-card mt-4 grid gap-3 p-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
       {
         meilensteine.map((m, i) => (
           <div class="ap-detail contents" data-detail={m.id} hidden={i !== 0}>
             <p class="flex items-center gap-2 text-[0.85rem] font-bold">
               <span class="z-dot" style={`background:${m.red ? 'var(--ab-export)' : 'var(--z-amber)'}`} />
               {m.titel}
-              <span class="z-label">Monat {String(m.m).replace('.5', ',5')}</span>
+              <span class="z-label">Monat {String(m.m).replace('.', ',')}</span>
             </p>
             <p class="text-[0.82rem] leading-6">{m.text}</p>
           </div>

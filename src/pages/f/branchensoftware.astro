@@ -1,0 +1,46 @@
+---
+/**
+ * Anzeigen-Landing „Branchensoftware ablösen“, neben der indexierten Tür /standardsoftware-abloesung/.
+ * Einstieg ist die Branchensoftware, die nicht mehr passt, belegt mit dem Fall FKC Consult. Die
+ * zweite Landing zu Tür 4, /f/eigene-software/, steigt über die Software ein, die es noch nicht gibt.
+ * Texte in `branchensoftware` (funnelSchlank.ts), je Anzeige eine eigene Überschrift über
+ * `utm_content` (AB-LIZENZ, AB-VORAUS, AB-MONAT, AB-ZURUECK, AB-KOSTEN). Derselbe Code öffnet in
+ * FkcWerkzeuge gleich das passende Mockup.
+ *
+ * Die Zahlen und Zitate stammen aus der von FKC freigegebenen
+ * Fallstudie im Blog (fkc-standardsoftware-individualloesung).
+ *
+ * FunnelLayout: noindex, ohne Navigation, nicht in der Sitemap. Statische Datei, gewinnt gegen
+ * /f/[slug].astro; in funnels.ts darf es keinen Slug „branchensoftware“ geben.
+ */
+import FunnelLayout from '@/layouts/FunnelLayout.astro';
+import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
+import Abloeseplan from '@/components/abloesung/Abloeseplan.astro';
+import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
+import FkcGeschichte from '@/components/abloesung/FkcGeschichte.astro';
+import FkcWerkzeuge from '@/components/abloesung/FkcWerkzeuge.astro';
+import VorherHeute from '@/components/abloesung/VorherHeute.astro';
+import { branchensoftware } from '@/data/funnelSchlank';
+---
+
+<FunnelLayout
+  title="Branchensoftware ablösen: eigene Software, Stück für Stück"
+  description="Eure Branchensoftware passt nicht mehr? FKC Consult ist nach drei Jahren zurück zur eigenen Software gewechselt. Das alte Programm läuft weiter, bis das Neue trägt. Für Betriebe ab etwa 30 Leuten."
+  headerCta
+>
+  <SchlankPage tor={branchensoftware}>
+    <VorherHeute slot="hero" />
+    <Fragment slot="nachProbleme">
+      <FkcWerkzeuge />
+      <section class="py-14 lg:py-28">
+        <div class="container max-w-6xl">
+          <FkcGeschichte />
+        </div>
+      </section>
+    </Fragment>
+    <div class="hidden lg:block">
+      <Abloeseplan variante="funnel" />
+    </div>
+    <AbloeseplanMobil class="lg:hidden" />
+  </SchlankPage>
+</FunnelLayout>

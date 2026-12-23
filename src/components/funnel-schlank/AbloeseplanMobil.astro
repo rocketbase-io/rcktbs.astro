@@ -17,8 +17,8 @@ const dauer = 7;
 const pct = (m: number) => `${(m / dauer) * 100}%`;
 type Bar = { von: number; bis: number; art: 'ws' | 'bau' | 'live' | 'alt' | 'lesen'; t: string };
 const zeilen: { name: string; bars: Bar[] }[] = [
-  { name: 'Aufnahme mit euch', bars: [{ von: 0, bis: 1, art: 'ws', t: '' }] },
-  { name: 'Angebot & Kalkulation', bars: [{ von: 1, bis: 2, art: 'bau', t: 'Bau' }, { von: 2, bis: 7, art: 'live', t: 'live' }] },
+  { name: 'Aufnahme mit euch', bars: [{ von: 0, bis: 0.5, art: 'ws', t: '' }] },
+  { name: 'Angebot & Kalkulation', bars: [{ von: 0.5, bis: 1.75, art: 'bau', t: 'Bau' }, { von: 1.75, bis: 7, art: 'live', t: 'live' }] },
   { name: 'Einsatz & Abrechnung', bars: [{ von: 1.8, bis: 3.5, art: 'bau', t: 'Bau' }, { von: 3.5, bis: 7, art: 'live', t: 'live' }] },
   { name: 'Zahlen & Steuerung', bars: [{ von: 3.2, bis: 4.2, art: 'bau', t: 'Bau' }, { von: 4.2, bis: 7, art: 'live', t: 'live' }] },
   { name: 'Euer altes Programm', bars: [{ von: 0, bis: 5, art: 'alt', t: 'läuft parallel weiter' }, { von: 5, bis: 7, art: 'lesen', t: 'nur lesen' }] },

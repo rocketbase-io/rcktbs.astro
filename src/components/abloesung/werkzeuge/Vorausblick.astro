@@ -1,0 +1,94 @@
+---
+/** Mockup „Blick nach vorn“: Auslastung über zwölf Monate, vom Engpass zurückrechnen (Fallstudie FKC, 03 und 05). */
+import './mockup.css';
+import { monate, vorausschau } from '../rechnen';
+const s = vorausschau({ kuendigung: false, auslaufend: false, suche: 4 });
+const h = (w: number) => `${(w / 122) * 100}%`;
+---
+
+<div class="mk grid gap-4" data-voraus>
+  <p class="text-[0.95rem] leading-6"><strong>Wie voll ist das Team in den nächsten zwölf Monaten?</strong></p>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Was wäre, wenn">
+    <button type="button" class="mk-wahl max-sm:flex-1" data-fall="kuendigung" aria-pressed="false">Ein Berater kündigt</button>
+    <button type="button" class="mk-wahl max-sm:flex-1" data-fall="auslaufend" aria-pressed="false">Zwei Verträge laufen aus</button>
+  </div>
+  <div class="vb-bild" aria-hidden="true">
+    <span class="vb-linie"><b>100 %</b></span>
+    {
+      s.werte.map((w, i) => (
+        <span class="vb-monat" data-start={i === s.start ? '' : undefined}>
+          <span class="vb-saeule" style={`height:${h(w)};--w:${w}`} data-voll={w > 100 ? '' : undefined}><b>{w}</b></span>
+          <span class="vb-name">{monate[i]!.slice(0, 1)}<span class="max-sm:hidden">{monate[i]!.slice(1, 3)}</span></span>
+        </span>
+      ))
+    }
+  </div>
+  <label class="grid gap-x-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
+    <span class="text-sm font-semibold">Neue Stelle besetzen dauert <span data-suche class="inline-block min-w-[4.6rem]">4 Monate</span></span>
+    <input type="range" class="mk-regler" min="1" max="6" value="4" aria-valuetext="4 Monate" autocomplete="off" data-regler />
+  </label>
+  <p class="mk-ergebnis min-h-[4.4rem] sm:min-h-0" data-ton="blau" data-ergebnis aria-live="polite">Ab Oktober wird es zu viel. Die Suche beginnt also im Juni.</p>
+</div>
+
+<style is:global>
+  .vb-bild { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.25rem, 1vw, 0.6rem); height: 13rem; padding-top: 1.75rem; }
+  .vb-monat { position: relative; display: flex; height: 100%; flex-direction: column; justify-content: flex-end; padding-bottom: 1.5rem; }
+  .vb-saeule { display: block; border-radius: 0.4rem 0.4rem 0.15rem 0.15rem; background: color-mix(in oklab, var(--mk-blau) 62%, var(--color-card)); transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s; }
+  .vb-saeule b { display: none; }
+  /* Nur der Teil über 100 % ist kräftig rot. */
+  .vb-saeule[data-voll] { background: linear-gradient(to top, color-mix(in oklab, var(--mk-schlecht) 38%, var(--color-card)) calc(10000% / var(--w)), var(--mk-schlecht) 0); }
+  .vb-saeule[data-voll] b { display: block; margin-top: -1.15rem; text-align: center; font-size: 0.75rem; line-height: 1.1rem; color: var(--mk-schlecht); }
+  .vb-name { position: absolute; inset-inline: 0; bottom: 0; text-align: center; font-size: 0.75rem; line-height: 1rem; color: var(--color-foreground-muted); }
+  .vb-monat[data-start]::before { content: 'Suche'; position: absolute; top: -1.6rem; left: 50%; translate: -50% 0; z-index: 2; border-radius: 99px; padding: 0.1rem 0.5rem; background: var(--color-foreground); color: var(--color-background); font-size: 0.7rem; line-height: 1.1rem; font-weight: 700; }
+  .vb-monat[data-start]::after { content: ''; position: absolute; top: -0.4rem; bottom: 1.5rem; left: 50%; border-left: 2px dashed var(--color-foreground); opacity: 0.35; }
+  /* 100 % liegt bei 100/122 der Säulenhöhe */
+  .vb-linie { position: absolute; inset-inline: 0; bottom: calc(1.5rem + (100% - 1.75rem - 1.5rem) * 0.82); z-index: 1; border-top: 2px solid color-mix(in oklab, var(--mk-schlecht) 65%, transparent); }
+  .vb-linie b { position: absolute; left: 0; border-radius: 0.3rem; background: var(--color-card); padding-inline: 0.25rem; bottom: 0.15rem; font-size: 0.7rem; line-height: 1rem; color: var(--mk-schlecht); }
+</style>
+
+<script>
+  import { monate, vorausschau } from '../rechnen';
+  import { jeElement, wischSicher } from './start';
+  jeElement('[data-voraus]', (root) => {
+    const o = { kuendigung: false, auslaufend: false, suche: 4 };
+    const erg = root.querySelector<HTMLElement>('[data-ergebnis]')!;
+    const spalten = root.querySelectorAll<HTMLElement>('.vb-monat');
+    const zeigen = () => {
+      const { werte, engpass, start } = vorausschau(o);
+      spalten.forEach((sp, i) => {
+        const s = sp.querySelector<HTMLElement>('.vb-saeule')!;
+        s.style.height = `${(werte[i]! / 122) * 100}%`;
+        s.style.setProperty('--w', String(werte[i]));
+        s.querySelector('b')!.textContent = String(werte[i]);
+        s.toggleAttribute('data-voll', werte[i]! > 100);
+        sp.toggleAttribute('data-start', start === i);
+      });
+      root.querySelector('[data-suche]')!.textContent = o.suche === 1 ? '1 Monat' : `${o.suche} Monate`;
+      if (start === null) {
+        erg.dataset.ton = 'gut';
+        erg.textContent = 'Kein Engpass in Sicht. Ab Juli ist Platz für neue Aufträge.';
+      } else if (start < 0) {
+        erg.dataset.ton = 'schlecht';
+        erg.textContent = `Ab ${monate[engpass]} wird es zu viel. Die Suche müsste schon laufen.`;
+      } else {
+        erg.dataset.ton = 'blau';
+        erg.textContent = `Ab ${monate[engpass]} wird es zu viel. Die Suche beginnt also im ${monate[start]}.`;
+      }
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-fall]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.fall as 'kuendigung' | 'auslaufend';
+        o[k] = !o[k];
+        b.setAttribute('aria-pressed', String(o[k]));
+        zeigen();
+      })
+    );
+    const regler = root.querySelector<HTMLInputElement>('[data-regler]')!;
+    wischSicher(regler);
+    regler.addEventListener('input', () => {
+      o.suche = Number(regler.value);
+      regler.setAttribute('aria-valuetext', o.suche === 1 ? '1 Monat' : `${o.suche} Monate`);
+      zeigen();
+    });
+  });
+</script>
