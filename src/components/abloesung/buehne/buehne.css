@@ -198,7 +198,7 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .ab-f .ab-held-unten { grid-template-columns: minmax(0, 1fr); }
 .af-los { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; }
 .af-marten { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; line-height: 1.35rem; color: var(--color-foreground-muted); } .af-marten img { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 99px; object-fit: cover; object-position: center 20%; } .af-marten b { display: block; font-weight: 600; color: var(--color-foreground); }
-.af-schluss > .container { display: grid; gap: 2.5rem; } @media (min-width: 1024px) { .af-schluss > .container { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: start; gap: clamp(3rem, 6vw, 5rem); } }
+.af-schluss > .container { display: grid; gap: 2.5rem; } @media (min-width: 1024px) { .af-schluss > .container { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: center; gap: clamp(3rem, 6vw, 5rem); } }
 .af-marke { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1.1rem; font-size: 0.92rem; font-weight: 700; color: var(--c1); } .af-marke i { width: 0.55rem; height: 0.55rem; border-radius: 99px; background: var(--c3); box-shadow: 0 0 0 4px color-mix(in oklab, var(--c3) 22%, transparent); }
 .af-schluss h2 { max-width: 16ch; font-size: clamp(2rem, 3.8vw, 3.1rem); line-height: 1.06; }
 .af-eck { display: flex; flex-wrap: wrap; gap: 0.45rem 1.5rem; margin-top: 1.5rem; font-size: 0.98rem; line-height: 1.5rem; font-weight: 600; color: var(--color-foreground-secondary); } .af-eck li { display: inline-flex; align-items: center; gap: 0.5rem; } .af-eck svg { flex: none; color: var(--c3); stroke-width: 3; }
