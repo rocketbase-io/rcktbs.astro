@@ -368,7 +368,10 @@ export default async (request: Request, context: Context) => {
 				// /f/abloesung/; beide Schlüssel bleiben, damit alte Leads zuordenbar bleiben.
 				'f/eigene-software': 'Funnel · Eigene Software (/f/eigene-software/)',
 				// Zweite Anzeigen-Landing zu Tür 4, Einstieg über die Branchensoftware und den Fall FKC.
-				'f/branchensoftware': 'Funnel · Branchensoftware ablösen (/f/branchensoftware/)',
+				// Seit 2026-12-23 unter /f/standardsoftware-abloesung/, passend zur Landingpage. Der alte
+				// Schlüssel bleibt, damit frühere Leads zuordenbar bleiben.
+				'f/standardsoftware-abloesung': 'Funnel · Branchensoftware ablösen (/f/standardsoftware-abloesung/)',
+				'f/branchensoftware': 'Funnel · Branchensoftware ablösen (früher /f/branchensoftware/)',
 				'f/software-check': 'Funnel · Software-Check (/f/software-check/)',
 				'f/software-check-ki': 'Funnel · Software-Check KI (/f/software-check-ki/)',
 				'f/abloesung': 'Funnel · Eigene Software (früher /f/abloesung/)',

@@ -30,7 +30,7 @@ const { kurz = false } = Astro.props;
     <figure class="ck-blick">
       <div class="ck-laptop">
         <div class="ck-schirm">
-          <Image class="gross" src={tafel} alt="Angebote von FKC auf einer Tafel, sortiert nach Stand" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 38rem, 85vw" loading="lazy" />
+          <Image class="gross" src={tafel} alt="Angebote von FKC auf einer Tafel, sortiert nach Stand" widths={[720, 1080, 1440]} sizes="(min-width: 640px) 60rem, 85vw" loading="lazy" />
           <Image class="klein" src={tafelKlein} alt="Angebote von FKC auf einer Tafel, sortiert nach Stand" widths={[620, 926]} sizes="85vw" loading="lazy" />
         </div>
         <span class="ck-boden" aria-hidden="true" />
@@ -171,6 +171,10 @@ const { kurz = false } = Astro.props;
   .ck .ck-schirm::before { content: ''; position: absolute; left: 0.8rem; top: 0.62rem; width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--color-border-strong); box-shadow: 0.8rem 0 var(--color-border-strong), 1.6rem 0 var(--color-border-strong); }
   .ck .ck-schirm img { border-top: 1px solid var(--color-border); border-radius: 0; } .ck .ck-boden { display: none; }
   .ck .ck-blick figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1rem 1rem; margin-top: 1rem; text-align: left; font-size: 0.9rem; line-height: 1.4rem; color: var(--color-foreground-muted); } .ck-blick figcaption b { font-weight: 600; color: var(--color-foreground); }
+  /* Ab Tablet: nah heran statt alles winzig. Zu sehen sind zwei Spalten in lesbarer Größe, nach rechts und unten läuft das Bild weich aus. */
+  @media (min-width: 640px) {
+    .ck .ck-schirm { aspect-ratio: 1.42; } .ck .ck-schirm .gross { width: 168%; max-width: none; mask-image: linear-gradient(90deg, #000 50%, transparent 59.5%), linear-gradient(#000 56%, transparent 66%); mask-composite: intersect; }
+  }
   @media (max-width: 639px) { .ck-eck { column-gap: 1.1rem; } .ck-eck li + li::before { content: none; } }
   /* Ab Tablet: ein Raster für beide Kunden (Bild links, Stimme rechts), die vier Ergebnisse als eine Karte mit Trennlinien. */
   @media (min-width: 900px) {

@@ -190,7 +190,7 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .as-zweit:hover { border-color: var(--color-brand-300); background: rgb(255 255 255 / 0.05); } .as-zweit b { display: block; font-weight: 600; color: var(--color-foreground); } .as-zweit > i { display: flex; width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; border-radius: 99px; background: rgb(255 255 255 / 0.1); }
 .as-zweit > svg { transition: translate 0.2s; } .as-zweit:hover > svg { translate: 3px 0; }
 
-/* Anzeigen-Landing /f/branchensoftware/: gleiche Bausteine, kürzer, Formular am Ende */
+/* Anzeigen-Landing /f/standardsoftware-abloesung/: gleiche Bausteine, kürzer, Formular am Ende */
 .ab-f h1 { max-width: 19ch; font-size: clamp(2.1rem, 5.2vw, 4.1rem); line-height: 1.05; } .ab-f h1 span { display: block; color: var(--color-brand-300); }
 .ab-f .ab-held-unten { grid-template-columns: minmax(0, 1fr); }
 .af-los { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; }

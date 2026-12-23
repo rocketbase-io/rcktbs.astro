@@ -12,7 +12,7 @@
  * Zahlen und Zitate stammen aus der von FKC freigegebenen Fallstudie im Blog.
  *
  * FunnelLayout: noindex, ohne Navigation, nicht in der Sitemap. Statische Datei, gewinnt gegen
- * /f/[slug].astro; in funnels.ts darf es keinen Slug „branchensoftware“ geben.
+ * /f/[slug].astro; in funnels.ts darf es keinen Slug „standardsoftware-abloesung“ geben.
  */
 import FunnelLayout from '@/layouts/FunnelLayout.astro';
 import Button from '@/components/ui/form/Button/Button.astro';
@@ -39,7 +39,7 @@ const martenBild = await getImage({ src: founderPortrait, width: 112, format: 'w
 const rolle = 'Softwarearchitekt, über 15 Jahre Erfahrung';
 const quizProps = {
   kontaktPerson: { bild: martenBild.src, name: 'Marten Prieß', rolle },
-  funnel: tor.funnel,
+  funnel: 'f/standardsoftware-abloesung',
   questions: tor.fragen,
   rechnung: tor.rechnung,
   einordnung: tor.einordnung,

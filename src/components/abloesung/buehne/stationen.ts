@@ -1,7 +1,7 @@
 /**
  * Die sieben Bereiche der Ablöse-Seiten. Überschrift ist das Problem, `text` die Lösung, `gross` und
  * `grund` der Beleg. Das Mockup je Bereich ordnet die Seite selbst zu (über `id`), damit diese Datei
- * reine Daten bleibt. Genutzt von /standardsoftware-abloesung/ (alle) und /f/branchensoftware/ (Auswahl).
+ * reine Daten bleibt. Genutzt von /standardsoftware-abloesung/ (alle) und /f/standardsoftware-abloesung/ (Auswahl).
  */
 export type Station = { id: string; icon: string; bereich: string; titel: string; text: string; gross: string; grund: string; quelle?: string; quelleLink?: string; blog?: [string, string] };
 export const stationen: Station[] = [

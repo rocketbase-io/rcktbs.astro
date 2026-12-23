@@ -667,7 +667,7 @@ export const softwareCheckFunnelKi: SchlankTor = {
  *
  * Zwei Fassungen aus denselben Bausteinen: `abloesungSeite` für die indexierte Tür
  * /standardsoftware-abloesung/ (wird gesucht und zitiert, deshalb vollständig) und
- * `branchensoftware` für die Anzeigen-Landing /f/branchensoftware/ (kalte Besucher, deshalb kurz
+ * `branchensoftware` für die Anzeigen-Landing /f/standardsoftware-abloesung/ (kalte Besucher, deshalb kurz
  * und mit dem Hook der Anzeige oben). /f/eigene-software/ bleibt bei `eigeneSoftware`.
  */
 const korsett: NonNullable<SchlankTor['probleme']> = {
