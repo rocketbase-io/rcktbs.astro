@@ -202,9 +202,10 @@ const stationen: Station[] = [
             <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt.</p>
             <div class="as-knoepfe">
               <Button size="lg" href={contactLinks.cal} target="_blank">Erstgespräch buchen<Icon name="arrow-up-right" size="sm" /></Button>
+              <a href={`mailto:${contactLinks.email}`}><Icon name="mail" size="sm" />{contactLinks.email}</a>
             </div>
-            <a class="as-zweit" href={`mailto:${contactLinks.email}?subject=${encodeURIComponent('Branchensoftware ablösen: wo es bei uns hakt')}&body=${encodeURIComponent('Das nutzen wir heute:\n\nDa hakt es:\n\nSo viele Leute sind wir:\n')}`}>
-              <i><Icon name="mail" size="sm" /></i>
+            <a class="as-zweit" href="/kontakt/?thema=abloesung#form-container">
+              <i><Icon name="edit" size="sm" /></i>
               <span><b>Lieber erst schreiben?</b>Drei Sätze reichen: was ihr nutzt, wo es hakt und wie viele ihr seid.</span>
               <Icon name="arrow-right" size="sm" />
             </a>

@@ -265,7 +265,7 @@ const workshopUrl = getLocalizedPath('discoveryWorkshop', locale);
           </div>
 
           <!-- Form (shown by default) -->
-          <div id="form-container">
+          <div id="form-container" class="scroll-mt-28">
             <div class="border-b border-border pb-6">
               <p class="text-sm font-semibold uppercase tracking-[0.22em] text-brand-600">{t('contact.form.title')}</p>
               <h3 class="mt-3 font-display text-3xl font-bold tracking-tight text-foreground">
@@ -403,6 +403,24 @@ const workshopUrl = getLocalizedPath('discoveryWorkshop', locale);
 
     if (!(form instanceof HTMLFormElement) || !(button instanceof HTMLButtonElement) || !(message instanceof HTMLDivElement)) {
       return;
+    }
+
+    // Vorbelegung für Links von Landingpages, z. B. /kontakt/?thema=abloesung#form-container.
+    // Füllt nur leere Felder, damit nichts überschrieben wird, was jemand schon getippt hat.
+    const vorlagen = {
+      abloesung: {
+        subject: 'Branchensoftware ablösen',
+        message: 'Das nutzen wir heute:\n\nDa hakt es:\n\nSo viele Leute sind wir:\n',
+      },
+    };
+    const vorlage = vorlagen[new URLSearchParams(window.location.search).get('thema') ?? ''];
+    if (vorlage) {
+      for (const [name, wert] of Object.entries(vorlage)) {
+        const feld = form.elements.namedItem(name);
+        if ((feld instanceof HTMLInputElement || feld instanceof HTMLTextAreaElement) && !feld.value) feld.value = wert;
+      }
+      // Die Karte blendet sich erst ein und verschiebt sich dabei. Danach noch einmal sauber anspringen.
+      setTimeout(() => document.getElementById('form-container')?.scrollIntoView({ block: 'start' }), 700);
     }
 
     form.addEventListener('submit', async (e) => {
