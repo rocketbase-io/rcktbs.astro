@@ -195,7 +195,6 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .ab-mehr { display: none; width: 100%; min-height: 3rem; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; border: 1px solid var(--color-border-strong); border-radius: 99px; font-weight: 600; } @media (max-width: 639px) { .ab-mehr { display: flex; } }
 /* Diezinger schmal: nur Titel und Zitat */
 @media (max-width: 899px) { .ck-anders { display: none; } }
-.ab-fuer { display: inline-flex; align-items: center; gap: 0.55rem; margin-bottom: 1.25rem; font-size: 0.95rem; line-height: 1.4rem; font-weight: 600; color: var(--color-brand-300); } .ab-fuer svg { flex: none; }
 .as-zweit { display: grid; max-width: 33rem; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; margin-top: 1rem; border: 1px solid var(--color-border-strong); border-radius: 1rem; padding: 0.85rem 1rem; font-size: 0.95rem; line-height: 1.45rem; color: var(--color-foreground-secondary); transition: border-color 0.2s, background-color 0.2s; }
 .as-zweit:hover { border-color: var(--color-brand-300); background: rgb(255 255 255 / 0.05); } .as-zweit b { display: block; font-weight: 600; color: var(--color-foreground); } .as-zweit > i { display: flex; width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; border-radius: 99px; background: rgb(255 255 255 / 0.1); }
 .as-zweit > svg { transition: translate 0.2s; } .as-zweit:hover > svg { translate: 3px 0; }
