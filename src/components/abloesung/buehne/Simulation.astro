@@ -20,7 +20,7 @@ const was: string[][] = [
       {was.map(([id, t, ab]) => <button type="button" class="si-wahl" data-was={id} aria-pressed={id === 'neu' ? 'true' : 'false'}><i aria-hidden="true" /><span><b>{t}</b><small>{ab}</small></span></button>)}
     </div>
     <div class="min-w-0">
-      <p class="flex flex-wrap items-center justify-between gap-2"><span class="k-t">So voll ist das Team, zehn Leute</span><span class="k-n flex items-center gap-2"><i class="si-heute" />so ist es heute geplant</span></p>
+      <p class="flex flex-wrap items-center justify-between gap-2"><span class="k-t">So voll ist das Team (10 Leute)</span><span class="k-n flex items-center gap-2"><i class="si-heute" />heutiger Plan</span></p>
       <div class="saeulen mt-6" style="--h:clamp(12rem, 26vw, 17rem)" role="img" aria-label="Auslastung des Teams je Monat in Prozent" data-bild>
         <p class="linie-h" style={`bottom:${(100 / HOCH) * 100}%`}><b>voll, 100 %</b></p>
         {saeulen.map((x) => <span data-tip={x.tip}><i class:list={[x.voll && 'voll']} style={x.h} /><u style={x.heute} /></span>)}

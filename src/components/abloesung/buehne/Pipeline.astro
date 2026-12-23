@@ -27,7 +27,7 @@ const karten: { s: number; k: string; w: number; neu?: string }[] = [
       </section>
     ))}
   </div>
-  <div class="mk-ergebnis mt-4" data-ton="blau" aria-live="polite"><span data-text>Nordbau liest gerade. Ein guter Moment für einen Anruf. Klickt eine Karte an, dann rückt sie weiter.</span></div>
+  <div class="mk-ergebnis mt-4" data-ton="blau" aria-live="polite"><span data-text>Nordbau liest gerade euer Angebot. Ein guter Moment für einen Anruf. Klickt auf eine Karte, dann rückt sie weiter.</span></div>
 </Fenster>
 <style is:global>
   .pi { display: grid; gap: 0.8rem; }
@@ -72,9 +72,9 @@ const karten: { s: number; k: string; w: number; neu?: string }[] = [
       if (matchMedia('(max-width: 719px)').matches) root.scrollTo({ left: spalten[nach]!.offsetLeft - 24, behavior: ruhig() ? 'auto' : 'smooth' });
       zeigen();
       const rest = spalten.reduce((a, s) => a + (summe(s) * Number(s.dataset.p)) / 100, 0);
-      stand.textContent = `${karte.dataset.k}: ${nach === 2 ? 'zugesagt' : 'Angebot ist raus'}`;
+      stand.textContent = `${karte.dataset.k}: ${nach === 2 ? 'zugesagt' : 'Angebot raus'}`;
       stand.dataset.ton = nach === 2 ? 'gut' : '';
-      text.textContent = `${nach === 2 ? 'Zugesagt. Der Auftrag steht jetzt schon in der Planung.' : 'Das Angebot ist beim Kunden.'} Aus allen Karten erwartet ihr zusammen etwa ${euro(rest)}.`;
+      text.textContent = `${nach === 2 ? 'Zugesagt. Der Auftrag steht jetzt schon in der Planung.' : 'Das Angebot ist beim Kunden.'} Aus allen Angeboten erwartet ihr zusammen etwa ${euro(rest)}.`;
       if (nach < 2) karte.focus({ preventScroll: true });
     });
     zeigen();

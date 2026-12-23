@@ -7,7 +7,7 @@ const start = kalkulieren('beratung', r.x.wert, r.y.wert, 0);
 const zahlen = [['x', r.x], ['y', r.y]] as const;
 const wahl = [['beratung', 'Köpfen'], ['metall', 'Gewicht'], ['winter', 'Fläche']];
 ---
-<Fenster aktiv="angebot" titel="Angebot für Nordbau GmbH" stand="Entwurf">
+<Fenster aktiv="angebot" titel="Neues Angebot" stand="Entwurf">
   <div class="kk" data-kalkulation>
     <div class="grid content-start gap-4">
       <div class="kk-regel"><p class="k-t mb-2" id="kk-nach">Ihr rechnet nach</p><div class="kk-wahl" role="radiogroup" aria-labelledby="kk-nach">{wahl.map(([id, t], i) => <label><input type="radio" name="kk-regel" value={id} checked={i === 0} autocomplete="off" data-regel /><span>{t}</span></label>)}</div><p class="kk-satz" data-satz>{r.satz}</p></div>
@@ -18,14 +18,14 @@ const wahl = [['beratung', 'Köpfen'], ['metall', 'Gewicht'], ['winter', 'Fläch
       <label class="kk-feld"><span><b>Rabatt</b><output data-wert="r">0 %</output></span>
         <input class="mk-regler" type="range" min="0" max="30" step="1" value="0" data-feld="r" autocomplete="off" /></label>
       <div class="k">
-        <p class="flex items-baseline justify-between gap-3"><span class="k-t">Bleibt übrig, sieht nur ihr</span><b class="k-z" data-gewinn>{start.prozent} %</b></p>
+        <p class="flex items-baseline justify-between gap-3"><span class="k-t">Bleibt euch übrig</span><b class="k-z" data-gewinn>{start.prozent} %</b></p>
         <div class="kk-meter"><span data-meter style={`width:${start.prozent * 2}%`} /><i /></div>
-        <p class="k-n mt-2" data-urteil aria-live="polite">Euer Ziel sind 20 %.</p>
+        <p class="k-n mt-2" data-urteil aria-live="polite">Nur ihr seht das. Euer Ziel: 20 %.</p>
       </div>
     </div>
     <div class="kk-blatt">
       <p class="k-n">So sieht es der Kunde</p>
-      <p class="font-display mt-1 text-2xl font-semibold">Euer Angebot</p>
+      <p class="font-display mt-1 text-xl leading-6 font-semibold">Angebot für Nordbau GmbH</p>
       <dl class="mt-6">
         {start.posten.map((p, i) => <div><dt data-posten={i}>{r.posten[i]}</dt><dd data-betrag={i}>{euro(p)}</dd></div>)}
         <div data-rabattzeile hidden><dt>Nachlass</dt><dd data-nachlass></dd></div>
@@ -87,7 +87,7 @@ const wahl = [['beratung', 'Köpfen'], ['metall', 'Gewicht'], ['winter', 'Fläch
       q('[data-meter]').style.width = `${Math.max(2, Math.min(100, e.prozent * 2))}%`;
       const rot = e.prozent < ZIEL_GEWINN;
       q('.kk-meter').classList.toggle('rot', rot);
-      q('[data-urteil]').textContent = rot ? 'Unter eurem Ziel von 20 %. So viel Rabatt trägt der Auftrag nicht.' : 'Über eurem Ziel von 20 %.';
+      q('[data-urteil]').textContent = rot ? 'Unter eurem Ziel von 20 %. So viel Rabatt trägt der Auftrag nicht.' : 'Nur ihr seht das. Euer Ziel: 20 %.';
     };
     const stellen = () => {
       const g = regeln[b];

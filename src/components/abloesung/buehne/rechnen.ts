@@ -62,11 +62,11 @@ export function deuten(werte: number[]): { ton: 'gut' | 'schlecht' | 'blau'; tex
   if (voll.length) {
     const hoch = Math.max(...werte);
     const fehlt = Math.ceil(((hoch - 100) / 100) * TEAM);
-    const wann = voll.length === 1 ? `Im ${monate[voll[0]!]}` : `In ${voll.length} Monaten`;
+    const wann = voll.length === 1 ? `Im ${monate[voll[0]!]}` : `In ${voll.length} von 12 Monaten`;
     return { ton: 'schlecht', text: `${wann} ist zu viel geplant. ${fehlt === 1 ? 'Es fehlt eine Person.' : `Es fehlen ${fehlt} Leute.`}` };
   }
   const leer = werte.filter((v) => v < 75).length;
-  if (leer >= 4) return { ton: 'blau', text: `In ${leer} Monaten ist Luft. Da passt noch Arbeit hinein.` };
+  if (leer >= 4) return { ton: 'blau', text: `In ${leer} von 12 Monaten ist Luft. Da passt noch Arbeit hinein.` };
   return { ton: 'gut', text: 'Das Team schafft alles, was geplant ist.' };
 }
 

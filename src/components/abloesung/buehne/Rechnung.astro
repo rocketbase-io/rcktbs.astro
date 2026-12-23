@@ -11,7 +11,7 @@ const posten: { t: string; wer: string; w: number; an: boolean }[] = [
 ---
 <Fenster aktiv="rechnung" titel="Rechnung an Nordbau GmbH" stand="Entwurf">
   <div class="re" data-rechnung>
-    <fieldset class="re-liste"><legend class="k-t mb-3">Was im Monat gemacht wurde</legend>
+    <fieldset class="re-liste"><legend class="k-t mb-3">Im Dezember erfasst</legend>
       {posten.map((p, i) => <label class="re-zeile"><input type="checkbox" checked={p.an} data-posten={i} data-w={p.w} autocomplete="off" /><span><b>{p.t}</b><small>{p.wer}</small></span><span class="font-semibold">{p.w.toLocaleString('de-DE')} €</span></label>)}
     </fieldset>
     <div class="re-buehne">
@@ -19,7 +19,7 @@ const posten: { t: string; wer: string; w: number; an: boolean }[] = [
         <p class="flex justify-between text-sm"><b>Rechnung 1184</b><span>Dezember</span></p>
         <p class="mt-1 text-sm opacity-70">Nordbau GmbH</p>
         <div class="re-kopie mt-5">{posten.map((p, i) => <p class="re-pos" data-pos={i} hidden={!p.an}><span>{p.t}</span><span>{p.w.toLocaleString('de-DE')} €</span></p>)}</div>
-        <p class="re-pos mt-2 opacity-70"><span>Steuer, 19 %</span><span data-steuer /></p>
+        <p class="re-pos mt-2 opacity-70"><span>Mehrwertsteuer 19 %</span><span data-steuer /></p>
         <p class="re-summe"><span>Zusammen</span><b data-summe /></p>
         <span class="re-stempel" data-stempel aria-hidden="true">bezahlt</span>
       </div>
@@ -63,8 +63,8 @@ const posten: { t: string; wer: string; w: number; an: boolean }[] = [
     haken.forEach((h) => h.addEventListener('change', rechnen));
     const stufen = [
       ['Rechnung verschicken', 'Entwurf', '', 'Alles, was die Leute erfasst haben, steht schon drin. Ihr prüft nur noch.'],
-      ['Geld ist da', 'Verschickt', '', 'Per Mail beim Kunden. Zahlt er nicht, erinnert ihn die Software.'],
-      ['Von vorn', 'Bezahlt', 'gut', 'Bezahlt. Im Cockpit stimmt der Umsatz in derselben Sekunde.'],
+      ['Kunde zahlt', 'Verschickt', '', 'Per Mail beim Kunden. Zahlt er nicht, erinnert ihn die Software.'],
+      ['Noch einmal', 'Bezahlt', 'gut', 'Bezahlt. Im Cockpit stimmt der Umsatz in derselben Sekunde.'],
     ] as const;
     knopf.addEventListener('click', () => {
       s = (s + 1) % 3;

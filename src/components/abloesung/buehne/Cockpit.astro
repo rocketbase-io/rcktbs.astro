@@ -11,11 +11,11 @@ const plan = [300, 300, 330, 350, 360, 380, 390, 360, 400, 410, 420, 400];
 const rollen: { id: string; t: string; kacheln: Kachel[]; bild: { t: string; werte: number[]; einheit: string; max: number; soll?: number[]; ab?: number; linie?: number } }[] = [
   { id: 'chef', t: 'Geschäftsführung', kacheln: [['Umsatz bis heute', '3,65 Mio. €'], ['Bleibt übrig', '27 %'], ['Team ausgelastet', '86 %'], ['Noch nicht bezahlt', '96.400 €']],
     bild: { t: 'Umsatz im Monat, in Tausend Euro', werte: umsatz, soll: plan, ab: 10, einheit: 'Tsd. €', max: 460 } },
-  { id: 'vertrieb', t: 'Vertrieb', kacheln: [['Offene Angebote', '41'], ['Davon zugesagt', '38 %'], ['Bis zur Zusage', '19 Tage'], ['Heute nachfassen', '5']],
+  { id: 'vertrieb', t: 'Vertrieb', kacheln: [['Offene Angebote', '41'], ['Angebote mit Zusage', '38 %'], ['Bis zur Zusage', '19 Tage'], ['Heute nachfassen', '5']],
     bild: { t: 'Gewonnene Aufträge im Monat', werte: [6, 5, 8, 9, 7, 10, 11, 7, 12, 13, 9, 8], ab: 11, einheit: 'Aufträge', max: 14 } },
   { id: 'team', t: 'Teamleitung', kacheln: [['Team ausgelastet', '86 %'], ['Heute nicht da', '3'], ['Noch einzuplanen', '34 Tage'], ['Wird bald frei', 'Aylin']],
     bild: { t: 'Auslastung in den nächsten zwölf Monaten, in Prozent', werte: auslastungHeute, einheit: '%', max: 115, linie: 100 } },
-  { id: 'geld', t: 'Buchhaltung', kacheln: [['Noch nicht bezahlt', '96.400 €'], ['Zu spät', '8.700 €'], ['Kunden zahlen nach', '16 Tagen'], ['Noch zu schreiben', '12']],
+  { id: 'geld', t: 'Buchhaltung', kacheln: [['Noch nicht bezahlt', '96.400 €'], ['Zu spät', '8.700 €'], ['Kunden zahlen nach', '16 Tagen'], ['Rechnungen zu schreiben', '12']],
     bild: { t: 'Zahlungen im Monat, in Tausend Euro', werte: [290, 305, 300, 338, 361, 349, 384, 372, 366, 408, 395, 370], ab: 11, einheit: 'Tsd. €', max: 440 } },
 ];
 const zeigen = rollen.map((r) => ({

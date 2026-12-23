@@ -18,7 +18,7 @@ const punkte = (w: number[]) => w.map((v, i) => `${(i / 11) * 100},${100 - (v / 
         </svg>
         <span class="pj-punkt" data-punkt style={`left:${((START - 1) / 11) * 100}%;top:${100 - (s.ist / MAX) * 100}%`}><b data-punktwert>{s.ist} Std.</b></span>
       </div>
-      <label class="mt-2 block"><span class="k-t">Zieht durch die Wochen</span><input class="mk-regler" type="range" min="1" max="12" value={START} autocomplete="off" aria-valuetext={`Woche ${START}`} data-woche /></label>
+      <label class="mt-2 block"><span class="k-t">Zieht den Regler durch die Wochen</span><input class="mk-regler" type="range" min="1" max="12" value={START} autocomplete="off" aria-valuetext={`Woche ${START}`} data-woche /></label>
     </div>
     <div class="pj-fazit">
       <div><p class="k-t">Bleibt voraussichtlich übrig</p><p class="k-z" data-gewinn>{euro(s.gewinn)}</p><p class="k-n">geplant waren {euro(18000 - 120 * 110)}</p></div>

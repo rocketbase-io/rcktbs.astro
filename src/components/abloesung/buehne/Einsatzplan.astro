@@ -13,7 +13,7 @@ const jobs: { z: number; s: number; l: number; t: string; ziel?: number; ton: nu
   { z: 3, s: 2, l: 3, t: 'Urlaub', ton: 0 },
 ];
 ---
-<Fenster aktiv="planung" titel="Einsatzplan" stand="Nordbau: Montag eingeplant">
+<Fenster aktiv="planung" titel="Einsatzplan" stand="Alles besetzt">
   <div data-plan-woche>
     <div class="ep">
       <div class="ep-tage" aria-hidden="true">{['Mo', 'Di', 'Mi', 'Do', 'Fr'].map((t) => <span>{t}</span>)}</div>
@@ -49,14 +49,17 @@ const jobs: { z: number; s: number; l: number; t: string; ziel?: number; ton: nu
     const box = root.querySelector<HTMLElement>('[data-text-box]')!;
     const krank = root.querySelector('[data-krank]')!;
     const stufen = [
-      ['Tom meldet sich krank', 'Alle Termine der Woche sind besetzt.', 'gut'],
-      ['Vorschlag übernehmen', 'Zwei Termine sind offen. Lea hat Montag und Dienstag Zeit, Ben Donnerstag und Freitag.', 'schlecht'],
-      ['Von vorn', 'Lea und Ben übernehmen. Beide sehen es sofort auf dem Handy.', 'gut'],
+      ['Tom meldet sich krank', 'Alle Termine der Woche sind besetzt.', 'gut', 'Alles besetzt'],
+      ['Vorschlag übernehmen', 'Zwei Termine sind offen. Lea hat Montag und Dienstag Zeit, Ben Donnerstag und Freitag.', 'schlecht', '2 Termine offen'],
+      ['Noch einmal', 'Lea und Ben übernehmen. Beide sehen es sofort auf dem Handy.', 'gut', 'Neu verteilt'],
     ] as const;
     let s = 0;
     knopf.addEventListener('click', () => {
       s = (s + 1) % 3;
-      const [k, t, ton] = stufen[s]!;
+      const [k, t, ton, st] = stufen[s]!;
+      const stand = root.closest('.fe')!.querySelector<HTMLElement>('[data-stand]')!;
+      stand.textContent = st;
+      stand.dataset.ton = s === 1 ? 'schlecht' : '';
       knopf.textContent = k;
       box.querySelector('[data-text]')!.textContent = t;
       box.dataset.ton = ton;
