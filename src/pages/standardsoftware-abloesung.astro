@@ -191,19 +191,26 @@ const stationen: Station[] = [
     <BlogQuerverweis tuer="abloesung" />
 
     <section class="ab-sek ab-nacht scroll-mt-16" id="kontakt">
-      <div class="container ab-schluss">
-        <div>
-          <h2>Zeigt uns, wo es bei euch hakt</h2>
-          <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt. 30 Minuten, online, kostenlos.</p>
-          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Button size="lg" href={contactLinks.cal} target="_blank">Erstgespräch buchen<Icon name="arrow-up-right" size="sm" /></Button>
-            <a href={`mailto:${contactLinks.email}`} class="inline-flex min-h-11 items-center font-semibold underline decoration-white/40 underline-offset-[6px] hover:decoration-white">{contactLinks.email}</a>
+      <div class="container">
+        <div class="ab-schluss">
+          <div>
+            <h2>Zeigt uns, wo es bei euch hakt</h2>
+            <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt.</p>
+            <ul class="as-eck">
+              <li><Icon name="clock" size="sm" />30 Minuten</li>
+              <li><Icon name="monitor" size="sm" />Online</li>
+              <li><Icon name="check" size="sm" />Kostenlos</li>
+            </ul>
+            <div class="as-knoepfe">
+              <Button size="lg" href={contactLinks.cal} target="_blank">Erstgespräch buchen<Icon name="arrow-up-right" size="sm" /></Button>
+              <a href={`mailto:${contactLinks.email}`}><Icon name="mail" size="sm" />{contactLinks.email}</a>
+            </div>
           </div>
+          <figure>
+            <Picture src={founderPortrait} alt="Marten Prieß" widths={[360, 720]} sizes="22rem" formats={['avif', 'webp']} loading="lazy" />
+            <figcaption><b>Marten Prieß</b><span>Gründer von RocketBase. Softwarearchitekt, über 15 Jahre Erfahrung.</span></figcaption>
+          </figure>
         </div>
-        <figure>
-          <Picture src={founderPortrait} alt="Marten Prieß" widths={[320, 640]} sizes="20rem" formats={['avif', 'webp']} loading="lazy" />
-          <figcaption><b>Marten Prieß</b><span>Gründer von RocketBase. Softwarearchitekt, über 15 Jahre Erfahrung.</span></figcaption>
-        </figure>
       </div>
     </section>
   </div>
