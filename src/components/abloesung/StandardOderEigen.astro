@@ -1,0 +1,113 @@
+---
+/**
+ * Abschnitt für Suche und KI-Antworten auf der Tür-Seite /standardsoftware-abloesung/: Wer nach
+ * „Vertec Alternative“ oder „Branchensoftware ablösen“ fragt, soll hier eine Antwort finden, die
+ * man zitieren kann. Die drei Wege in drei Sätzen, darunter der Vergleich als zwei Karten mit je
+ * einer kleinen Grafik pro Thema.
+ *
+ * Über Vertec und andere Branchenlösungen steht hier nur, was für jede Branchenlösung gilt (für viele
+ * Kunden gebaut, updatefähig, Roadmap beim Hersteller), und dass wir Vertec schon abgelöst haben
+ * (steht so in der Referenz). Keine Aussagen über einzelne Funktionen oder Preise fremder Produkte.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+const seiten = [
+  { art: 'fest', titel: 'Branchensoftware', unter: 'für alle Kunden gleich', werte: ['alle Kunden des Herstellers', 'nur ein kleines Stück', 'Lizenz jedes Jahr, oft je Kopf', 'der Hersteller'] },
+  { art: 'eigen', titel: 'Eigene Software', unter: 'für euch gebaut', werte: ['euren Betrieb', 'was ihr braucht', 'einmal bauen, dann Betrieb', 'ihr'] },
+] as const;
+const themen = ['Gebaut für', 'Anpassungen', 'Kosten über die Jahre', 'Was als Nächstes kommt, entscheidet'];
+interface Props {
+  /** Für die Anzeigen-Landing: vorn steht, dass wir Vertec schon abgelöst haben, darunter die Vorteile. Die drei Wege entfallen. */
+  stark?: boolean;
+}
+const { stark = false } = Astro.props;
+const n = (zahl: number) => Array.from({ length: zahl }, (_, i) => i);
+---
+<section id="vergleich" class="ab-sek ab-hauch scroll-mt-16">
+  <div class="container soe">
+    {stark ? (
+      <div class="soe-stark">
+        <div>
+          <p class="soe-marke"><Icon name="check-circle" size="sm" />Erfahrung mit Vertec</p>
+          <h2>Vertec haben wir schon abgelöst</h2>
+          <p class="ab-lead">Bei einer Beratung mit über 50 Leuten. Alle Daten sind mit umgezogen, auch die aus den Systemen davor.</p>
+        </div>
+        <ul class="soe-fakten">
+          <li><b>3 Jahre</b><span>an Daten lagen in Vertec, der Rest in älteren Systemen</span></li>
+          <li><b>Über 20 Jahre</b><span>Projekte und Rechnungen liegen heute an einem Ort</span></li>
+          <li><b>1 Tag statt 5</b><span>für alle Monatsrechnungen</span></li>
+        </ul>
+      </div>
+    ) : (
+      <div class="soe-kopf">
+        <h2>Vertec und andere Branchensoftware: bleiben, wechseln oder ablösen?</h2>
+        <dl class="soe-wege">
+          <div><dt>Bleiben</dt><dd>wenn nur Kleinigkeiten fehlen</dd></div>
+          <div><dt>Wechseln</dt><dd>wenn ihr arbeitet wie die meisten</dd></div>
+          <div class="wir"><dt>Ablösen</dt><dd>wenn ihr anders rechnet oder plant</dd></div>
+        </dl>
+      </div>
+    )}
+    {stark ? <h3 class="soe-zwischen">Branchensoftware und eigene Software im Vergleich</h3> : <h3 class="sr-only">Branchensoftware und eigene Software im Vergleich</h3>}
+    <div class="sv">
+      {seiten.map((seite) => (
+        <section class:list={['sv-karte', seite.art]}>
+          <h4>{seite.titel}<small>{seite.unter}</small></h4>
+          <dl>
+            {themen.map((thema, k) => (
+              <div>
+                <dt>{thema}</dt>
+                <dd>
+                  <span class="sv-bild" aria-hidden="true">
+                    {k === 0 && (seite.art === 'fest' ? <i class="viele"><span>{n(18).map((x) => <u class:list={[x === 8 && 'ihr']} />)}</span><em>einer davon seid ihr</em></i> : <i class="einer"><u>ihr</u></i>)}
+                    {k === 1 && <i class="wunsch">{n(6).map((x) => <u class:list={[(seite.art === 'eigen' || x === 0) && 'ja']}>{(seite.art === 'eigen' || x === 0) && <Icon name="check" size="sm" />}</u>)}</i>}
+                    {k === 2 && <i class="jahre"><span>{n(5).map((x) => <u style={`--h:${seite.art === 'fest' ? 70 : x === 0 ? 100 : 22}%`} />)}</span><em>Jahr 1 bis 5</em></i>}
+                    {k === 3 && <i class="wahl"><u>Hersteller</u><u>Ihr</u></i>}
+                  </span>
+                  <b>{seite.werte[k]}</b>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+    {!stark && (<p class="soe-beleg"><Icon name="check-circle" size="md" /><span><b>Vertec haben wir schon einmal abgelöst.</b> Alle Daten sind mit umgezogen, auch die aus den Systemen davor.</span></p>)}
+  </div>
+</section>
+<style is:global>
+  /* Kopf: Überschrift links, darunter die drei Wege als ruhige Reihe mit feiner Linie. */
+  .ab .soe-kopf h2 { max-width: 28ch; font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.1; }
+  /* Anzeigen-Landing: vorn der Beleg (Vertec schon abgelöst), rechts drei Fakten aus dem Projekt als eine Karte. */
+  .soe-stark { display: grid; gap: 2rem; } @media (min-width: 960px) { .soe-stark { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; gap: clamp(2.5rem, 6vw, 5rem); } }
+  .soe-marke { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.92rem; font-weight: 700; color: var(--c3); }
+  .ab .soe-stark h2 { max-width: 14ch; font-size: clamp(2.1rem, 4.2vw, 3.4rem); line-height: 1.05; }
+  .soe-fakten { border: 1px solid var(--color-border); border-radius: var(--r); background: var(--color-card); padding: 0.4rem 1.5rem; box-shadow: var(--schatten); }
+  .soe-fakten li { display: grid; grid-template-columns: 9.2rem minmax(0, 1fr); align-items: center; gap: 1.1rem; padding-block: 1.05rem; font-size: 0.98rem; line-height: 1.45rem; color: var(--color-foreground-secondary); } .soe-fakten li + li { border-top: 1px solid var(--color-border); }
+  .soe-fakten b { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em; color: var(--c1); }
+  @media (max-width: 479px) { .soe-fakten { padding-inline: 1.1rem; } .soe-fakten li { grid-template-columns: 1fr; gap: 0.1rem; padding-block: 0.85rem; } }
+  .ab .soe-zwischen { margin-top: clamp(2.5rem, 5vw, 3.75rem); font-family: var(--font-display); font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+  .soe-wege { display: grid; margin-top: clamp(1.5rem, 3vw, 2.25rem); } @media (min-width: 760px) { .soe-wege { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+  .soe-wege > div { border-top: 1px solid var(--color-border-strong); padding-block: 0.8rem; } @media (max-width: 759px) { .soe-wege > div { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); align-items: baseline; gap: 1rem; } }
+  .soe-wege dt { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.7rem; font-weight: 600; letter-spacing: -0.02em; } .soe-wege dd { font-size: 1rem; line-height: 1.55rem; color: var(--color-foreground-secondary); }
+  .soe-wege .wir { border-top: 2px solid var(--c1); } .soe-wege .wir dt { color: var(--c1); } .soe-wege .wir dd { font-weight: 600; color: var(--color-foreground); }
+  .sv { display: grid; gap: 1rem; margin-top: clamp(1.25rem, 2.5vw, 2rem); } @media (min-width: 680px) { .sv { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
+  .sv-karte { --an: color-mix(in oklab, var(--color-foreground) 42%, var(--color-card)); --aus: color-mix(in oklab, var(--color-foreground) 13%, var(--color-card)); border-radius: var(--r); border: 1px solid var(--color-border); background: var(--color-card); padding: clamp(1.25rem, 2.6vw, 2.25rem); }
+  .sv-karte h4 { font-family: var(--font-display); font-size: clamp(1.4rem, 2.2vw, 1.8rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; } .sv-karte h4 small { display: block; margin-top: 0.15rem; font-family: var(--font-sans, inherit); font-size: 0.95rem; line-height: 1.4rem; font-weight: 400; letter-spacing: 0; color: var(--color-foreground-muted); }
+  .sv-karte dl { margin-top: 1.25rem; } .sv-karte dl > div { border-top: 1px solid var(--color-border); padding-block: 1rem; } .sv-karte dl > div:last-child { padding-bottom: 0; }
+  .sv-karte dt { font-size: 0.85rem; line-height: 1.3rem; font-weight: 600; color: var(--color-foreground-muted); }
+  .sv-karte dd { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr); align-items: center; gap: 1.1rem; margin-top: 0.6rem; } .sv-karte dd b { font-size: 1.05rem; line-height: 1.45rem; font-weight: 600; text-wrap: balance; }
+  .sv-bild { display: flex; height: 3.4rem; align-items: center; } .sv-bild i { display: flex; width: 100%; font-style: normal; } .sv-bild :is(u, em) { display: block; font-style: normal; text-decoration: none; }
+  .sv .viele { flex-direction: column; gap: 0.3rem; } .sv .viele span { display: grid; grid-template-columns: repeat(6, 0.7rem); grid-auto-rows: 0.7rem; gap: 0.28rem; } .sv .viele u { border-radius: 99px; background: var(--aus); } .sv .viele u.ihr { background: var(--color-foreground); }
+  .sv .viele em { font-size: 0.66rem; line-height: 0.85rem; font-weight: 600; color: var(--color-foreground-muted); }
+  .sv .einer u { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 99px; background: var(--c1); font-size: 0.92rem; font-weight: 700; color: #fff; }
+  .sv .wunsch { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.28rem; } .sv .wunsch u { display: grid; aspect-ratio: 1; place-items: center; border-radius: 0.3rem; border: 1.5px dashed var(--an); } .sv .wunsch u.ja { border: 0; background: var(--an); color: #fff; } .sv .wunsch svg { width: 0.75rem; height: 0.75rem; stroke-width: 3; }
+  .sv .jahre { height: 100%; flex-direction: column; gap: 0.2rem; } .sv .jahre span { display: flex; min-height: 0; flex: 1; align-items: flex-end; gap: 0.3rem; } .sv .jahre u { flex: 1; height: var(--h); border-radius: 0.25rem 0.25rem 0 0; background: var(--an); }
+  .sv .jahre em { font-size: 0.66rem; line-height: 0.85rem; font-weight: 600; color: var(--color-foreground-muted); }
+  .sv .wahl { border-radius: 99px; background: var(--aus); padding: 0.2rem; font-size: 0.7rem; line-height: 1.5rem; font-weight: 700; } .sv .wahl u { flex: 1; border-radius: 99px; padding: 0 0.3rem; text-align: center; color: var(--color-foreground-muted); } .sv .fest .wahl u:first-child { flex: 1.9; background: var(--color-card); color: var(--color-foreground); box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
+  .sv-karte.eigen { --aus: color-mix(in oklab, var(--c1) 16%, var(--color-card)); border-color: var(--c1); background: color-mix(in oklab, var(--c1) 5%, var(--color-card)); box-shadow: inset 0 0 0 1px var(--c1); }
+  .sv-karte.eigen h4 { color: var(--c1); } .sv-karte.eigen dl > div { border-color: color-mix(in oklab, var(--c1) 22%, var(--color-card)); }
+  .sv .eigen .wunsch u.ja { background: var(--c1); } .sv .eigen .jahre u { background: color-mix(in oklab, var(--c1) 45%, var(--color-card)); } .sv .eigen .jahre u:first-child { background: var(--c1); }
+  .sv .eigen .wahl u:last-child { flex: 1.9; background: var(--c1); color: #fff; }
+  @media (max-width: 479px) { .sv-karte dd { grid-template-columns: 6.6rem minmax(0, 1fr); gap: 0.9rem; } }
+  .soe-beleg { display: flex; align-items: flex-start; gap: 0.75rem; margin-top: 1.5rem; line-height: 1.6rem; color: var(--color-foreground-secondary); } .soe-beleg svg { flex: none; margin-top: 0.1rem; color: var(--c3); } .soe-beleg b { color: var(--color-foreground); }
+</style>

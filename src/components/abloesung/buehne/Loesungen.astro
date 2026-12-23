@@ -1,0 +1,246 @@
+---
+/**
+ * Die Lösungen als Schaubühne: ein Bereich je Folie, zum Wischen, über die ganze Breite. Oben die
+ * Reiter mit Fortschritt, daneben Pfeile und Pause. Die Folien laufen von selbst weiter, solange
+ * niemand sie anfasst; wer ein Mockup bedient, wischt oder einen Reiter wählt, hält den Lauf an.
+ * Außerhalb des Bildes, unter der Maus und bei „weniger Bewegung“ steht er ohnehin.
+ *
+ * Gewischt wird mit dem Browser selbst (scroll-snap), deshalb läuft es am Handy wie jede Galerie.
+ * Sprungziele wie `#rechnung` funktionieren weiter, weil jede Folie ihre id behält.
+ * Inhalt aus `stationen.ts`. `ids` wählt aus (Anzeigen-Landing), `utm` öffnet je Anzeige eine Folie.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import Pipeline from './Pipeline.astro';
+import Kalkulation from './Kalkulation.astro';
+import Einsatzplan from './Einsatzplan.astro';
+import Simulation from './Simulation.astro';
+import Projekt from './Projekt.astro';
+import Rechnung from './Rechnung.astro';
+import Cockpit from './Cockpit.astro';
+import { stationen } from './stationen';
+interface Props {
+  /** Auswahl und Reihenfolge der Bereiche. Ohne Angabe alle. */
+  ids?: string[];
+  /** Code aus `utm_content` je Bereich, z. B. `{ rechnung: 'AB-MONAT' }`. */
+  utm?: Record<string, string>;
+  /** Kleine Zeile über den Reitern: sagt, dass man hier stöbern kann, aber nicht muss. */
+  hinweis?: string;
+  /** Links zu Blog und Fallstudie zeigen. Auf Anzeigen-Landings aus, dort führt nichts hinaus. */
+  links?: boolean;
+}
+const { ids, utm = {}, links = true, hinweis } = Astro.props;
+const bilder: Record<string, typeof Pipeline> = { angebot: Kalkulation, vertrieb: Pipeline, planung: Einsatzplan, projekt: Projekt, rechnung: Rechnung, simulation: Simulation, cockpit: Cockpit };
+const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) : stationen).map((s) => ({ ...s, Bild: bilder[s.id] ?? Pipeline }));
+---
+<div class="ls" data-schau>
+  <div class="container">
+    <div class="ls-zeile">
+      <p class="ls-hin">{hinweis}</p>
+      <div class="ls-knoepfe">
+        <button type="button" class="ls-pause" data-schau-pause aria-pressed="false" aria-label="Automatischen Wechsel anhalten"><span class="ls-ring" aria-hidden="true" data-schau-uhr><span><b /></span><span><b /></span></span><i aria-hidden="true" /></button>
+        <button type="button" data-schau-vor aria-label="Vorheriger Bereich"><Icon name="chevron-left" size="sm" /></button>
+        <span data-schau-zahl aria-hidden="true">1 / {punkte.length}</span>
+        <button type="button" data-schau-weiter aria-label="Nächster Bereich"><Icon name="chevron-right" size="sm" /></button>
+      </div>
+    </div>
+    <div class:list={['ls-tabs', punkte.length <= 4 && 'wenige']} role="tablist" aria-label="Bereiche" data-schau-tabs>
+      {punkte.map((p, i) => (
+        <button type="button" role="tab" id={`ls-t-${p.id}`} aria-controls={p.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-utm={utm[p.id]}>
+          <Icon name={p.icon as 'edit'} size="sm" />{p.bereich}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="ls-bahn" data-schau-bahn>
+    {punkte.map(({ Bild, ...p }, i) => (
+      <article class:list={['st ls-s', i === 0 && 'an']} id={p.id} role="tabpanel" aria-labelledby={`ls-t-${p.id}`}>
+        <div class="st-kopf">
+          <span class="st-nr"><Icon name={p.icon as 'edit'} size="sm" />{p.bereich}</span>
+          <h3>{p.titel}</h3>
+          <p>{p.text}</p>
+        </div>
+        <div class="st-bild"><Bild /></div>
+        <div class="st-grund">
+          <div class="st-beleg">
+            <p class="st-gross">{p.gross}</p>
+            <p>{p.grund}</p>
+            {p.quelle && <p class="st-quelle">{links && p.quelleLink ? <a href={p.quelleLink}>{p.quelle}</a> : p.quelle}</p>}
+          </div>
+          {links && p.blog && <a href={`/blog/${p.blog[0]}/`} class="ab-link">{p.blog[1]}<Icon name="arrow-right" size="sm" /></a>}
+        </div>
+      </article>
+    ))}
+  </div>
+</div>
+<style is:global>
+  .ls { --rand: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem)); --dauer: 9s; }
+  .ls-zeile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.85rem; }
+  .ls-hin { font-size: 0.95rem; line-height: 1.4rem; font-weight: 600; color: var(--color-foreground-muted); text-wrap: balance; }
+  /* Reiter: schmal eine wischbare Reihe mit weichen Rändern, breit eine durchgehende Leiste mit gleich breiten Feldern. */
+  .ls-tabs { display: flex; gap: 0.5rem; overflow-x: auto; margin: 0 -1.5rem; padding: 0.3rem 1.5rem; scroll-padding-inline: 1.5rem; scrollbar-width: none; overscroll-behavior-x: contain; mask-image: linear-gradient(90deg, transparent, #000 1.4rem, #000 calc(100% - 1.4rem), transparent); } .ls-tabs::-webkit-scrollbar { display: none; }
+  .ls-tabs button { position: relative; isolation: isolate; display: inline-flex; min-height: 2.75rem; flex: none; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem; overflow: hidden; border: 1px solid var(--color-border-strong); border-radius: 99px; background: var(--color-card); padding: 0 1.05rem 0 0.85rem; font-size: 0.93rem; font-weight: 600; white-space: nowrap; color: var(--color-foreground-secondary); transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+  @media (min-width: 1100px) { .ls-tabs:not(.wenige) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; overflow: visible; margin: 0; border: 1px solid var(--color-border-strong); border-radius: 99px; background: var(--color-card); padding: 0.3rem; mask-image: none; box-shadow: 0 12px 30px -22px oklch(30% 0.08 262 / 0.55); } .ls-tabs:not(.wenige) button { border-color: transparent; background: none; padding: 0 0.5rem; } }
+  @media (min-width: 640px) { .ls-tabs.wenige { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; overflow: visible; margin: 0; border: 1px solid var(--color-border-strong); border-radius: 99px; background: var(--color-card); padding: 0.3rem; mask-image: none; box-shadow: 0 12px 30px -22px oklch(30% 0.08 262 / 0.55); } .ls-tabs.wenige button { border-color: transparent; background: none; padding: 0 0.5rem; } }
+  .ls-tabs button:hover { color: var(--color-foreground); } .ls :is(button, a):focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+  /* Aktiv: blauer Rand, kein Füllen. Die Uhr sitzt als feiner Ring am Pause-Knopf. */
+  .ls .ls-tabs [aria-selected='true'] { border-color: var(--c1); background: color-mix(in oklab, var(--c1) 9%, var(--color-card)); color: var(--c1); box-shadow: inset 0 0 0 1px var(--c1); }
+  .ls-knoepfe { display: flex; flex: none; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-foreground-secondary); }
+  .ls-knoepfe button { position: relative; display: none; width: 2.75rem; height: 2.75rem; cursor: pointer; place-items: center; border: 1px solid var(--color-border-strong); border-radius: 99px; background: var(--color-card); color: var(--color-foreground); transition: border-color 0.2s; } .ls-knoepfe button:hover { border-color: var(--c1); } @media (min-width: 768px) { .ls-knoepfe button { display: grid; } }
+  .ls-knoepfe .ls-pause { display: grid; margin-right: 0.3rem; } .ls-knoepfe [data-schau-zahl] { min-width: 2.9rem; white-space: nowrap; text-align: center; }
+  /* Zeit-Ring aus zwei Hälften, die sich nur drehen. Drehen rechnet die Grafikkarte, darum läuft er gleichmäßig. */
+  .ls-ring { position: absolute; inset: -1px; pointer-events: none; opacity: 0; transition: opacity 0.2s; } .ls-ring.an { opacity: 1; }
+  .ls-ring > span { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; } .ls-ring > span:first-child { left: 50%; } .ls-ring > span:last-child { left: 0; }
+  .ls-ring b { position: absolute; top: 0; width: 200%; height: 100%; border: 2.5px solid var(--c1); border-radius: 99px; will-change: transform; backface-visibility: hidden; }
+  .ls-ring > span:first-child b { left: -100%; clip-path: inset(0 50% 0 0); } .ls-ring > span:last-child b { left: 0; clip-path: inset(0 0 0 50%); }
+  .ls-pause i { width: 0.66rem; height: 0.78rem; border-inline: 0.2rem solid currentColor; } .ls-pause[aria-pressed='true'] i { width: 0; height: 0; border: 0.42rem solid transparent; border-left: 0.7rem solid currentColor; border-right: 0; translate: 0.1rem 0; }
+  .ls-bahn { display: flex; align-items: flex-start; gap: clamp(1.5rem, 4vw, 3.5rem); overflow: auto hidden; margin-top: clamp(0.75rem, 2vw, 1.5rem); padding: 1.25rem var(--rand) 3rem; scroll-padding-inline: var(--rand); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; transition: height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.16s; } .ls-bahn.blende { opacity: 0; } .ls-bahn::-webkit-scrollbar { display: none; }
+  .ab .st.ls-s { flex: 0 0 100%; min-width: 0; margin: 0; border: 0; background: none; padding: 0; scroll-snap-align: center; scroll-snap-stop: always; scroll-margin-top: 9.5rem; transition: opacity 0.4s; } .ab .st.ls-s::before { content: none; }
+  .ab .st.ls-s:not(.an) { opacity: 0.35; }
+  @media (min-width: 1024px) { .ab .st.ls-s { grid-template: 'kopf bild' auto 'grund bild' auto / minmax(0, 5fr) minmax(0, 7.2fr); } }
+  @media (prefers-reduced-motion: reduce) { .ls-bahn { transition: none; } .ls-pause { display: none !important; } }
+</style>
+<script>
+  import { jeElement, ruhig } from '../werkzeuge/start';
+  jeElement('[data-schau]', (root) => {
+    const bahn = root.querySelector<HTMLElement>('[data-schau-bahn]')!;
+    const leiste = root.querySelector<HTMLElement>('[data-schau-tabs]')!;
+    const folien = [...bahn.querySelectorAll<HTMLElement>(':scope > .ls-s')];
+    const tabs = [...leiste.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]')];
+    const zahl = root.querySelector('[data-schau-zahl]');
+    const pause = root.querySelector<HTMLButtonElement>('[data-schau-pause]');
+    const n = folien.length;
+    const ring = root.querySelector<HTMLElement>('[data-schau-uhr]');
+    const haelften = ring ? [...ring.querySelectorAll<HTMLElement>('b')] : [];
+    const dauer = 9000;
+    let aktiv = 0;
+    let wartet = false;
+    let ziel: number | null = null;
+    let laeuft = !ruhig() && n > 1;
+    const zielLinks = (i: number) => (folien[i]?.offsetLeft ?? 0) - (bahn.clientWidth - (folien[i]?.offsetWidth ?? 0)) / 2;
+    // Höhe: wachsen sofort und ohne Übergang, schrumpfen erst, wenn die Bahn steht. So rechnet der Browser beim Wischen nichts neu.
+    const hoehe = (nurWachsen = false) => {
+      const f = folien[aktiv];
+      if (!f) return;
+      const st = getComputedStyle(bahn);
+      const soll = Math.ceil(f.offsetHeight + parseFloat(st.paddingTop) + parseFloat(st.paddingBottom));
+      const ist = bahn.offsetHeight;
+      if (soll === ist || (nurWachsen && soll < ist)) return;
+      bahn.style.transition = soll > ist ? 'none' : '';
+      bahn.style.height = `${soll}px`;
+      if (soll > ist) requestAnimationFrame(() => (bahn.style.transition = ''));
+    };
+    // Die Uhr: ein Ring am Pause-Knopf. Ist er zu, kommt der nächste Bereich.
+    const zeit = { duration: dauer, fill: 'both' as const };
+    const uhren = haelften.length === 2 ? [
+      haelften[0]!.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(180deg)', offset: 0.5 }, { transform: 'rotate(180deg)' }], zeit),
+      haelften[1]!.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(0deg)', offset: 0.5 }, { transform: 'rotate(180deg)' }], zeit),
+    ] : [];
+    const uhr = uhren[0] ?? null;
+    uhren.forEach((u) => u.pause());
+    const ruhe = { maus: false, fokus: false, weg: true };
+    const ruht = () => ruhe.maus || ruhe.fokus || ruhe.weg || document.hidden;
+    const uhrStellen = (neu = false) => {
+      if (!uhr) return;
+      ring?.classList.toggle('an', laeuft);
+      if (!laeuft) return uhren.forEach((u) => { u.pause(); u.currentTime = 0; });
+      if (neu || uhr.playState === 'finished') uhren.forEach((u) => (u.currentTime = 0));
+      const stopp = ruht() || ziel !== null;
+      uhren.forEach((u) => (stopp ? u.pause() : u.play()));
+    };
+    const ruheSetzen = () => uhrStellen();
+    const setzen = (i: number) => {
+      aktiv = i;
+      root.dataset.aktiv = String(i);
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      folien.forEach((f, k) => f.classList.toggle('an', k === i));
+      if (zahl) zahl.textContent = `${i + 1} / ${n}`;
+      const t = tabs[i];
+      if (t && leiste.scrollWidth > leiste.clientWidth) leiste.scrollTo({ left: t.offsetLeft - (leiste.clientWidth - t.offsetWidth) / 2, behavior: ruhig() ? 'auto' : 'smooth' });
+      hoehe(true);
+      uhrStellen(true);
+      document.dispatchEvent(new CustomEvent('schau:wechsel', { detail: { i, n } }));
+    };
+    // Zum Nachbarn gleitet die Bahn. Weiter weg (auch vom letzten zurück zum ersten) blendet sie kurz um, statt durch alles zu fahren.
+    const gehe = (i: number, weich = true) => {
+      const k = (i + n) % n;
+      if (k === aktiv && ziel === null) return;
+      if (!weich || ruhig()) { bahn.scrollLeft = zielLinks(k); setzen(k); hoehe(); return; }
+      if (Math.abs(k - aktiv) > 1) {
+        bahn.classList.add('blende');
+        window.setTimeout(() => { bahn.style.scrollSnapType = 'none'; bahn.scrollLeft = zielLinks(k); bahn.style.scrollSnapType = ''; setzen(k); hoehe(); bahn.classList.remove('blende'); }, 170);
+        return;
+      }
+      ziel = k;
+      bahn.scrollTo({ left: zielLinks(k), behavior: 'smooth' });
+    };
+    let steht = 0;
+    const fertig = () => { ziel = null; hoehe(); uhrStellen(); };
+    bahn.addEventListener('scroll', () => {
+      window.clearTimeout(steht);
+      steht = window.setTimeout(fertig, 140);
+      if (wartet) return;
+      wartet = true;
+      requestAnimationFrame(() => {
+        wartet = false;
+        const mitte = bahn.scrollLeft + bahn.clientWidth / 2;
+        let nah = 0;
+        let abstand = Infinity;
+        folien.forEach((f, k) => { const d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - mitte); if (d < abstand) { abstand = d; nah = k; } });
+        if (nah !== aktiv) setzen(nah);
+      });
+    }, { passive: true });
+
+    const halt = () => {
+      if (!laeuft) return;
+      laeuft = false;
+      uhrStellen();
+      pause?.setAttribute('aria-pressed', 'true');
+      pause?.setAttribute('aria-label', 'Automatischen Wechsel starten');
+    };
+    if (uhr) uhr.onfinish = () => { if (laeuft) gehe(aktiv + 1); };
+    pause?.addEventListener('click', () => {
+      if (laeuft) return halt();
+      laeuft = true;
+      pause.setAttribute('aria-pressed', 'false');
+      pause.setAttribute('aria-label', 'Automatischen Wechsel anhalten');
+      uhrStellen(true);
+    });
+    (['pointerdown', 'touchstart', 'keydown'] as const).forEach((art) => bahn.addEventListener(art, () => { ziel = null; halt(); }, { passive: true }));
+    bahn.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) halt(); }, { passive: true });
+    bahn.addEventListener('mouseenter', () => { ruhe.maus = true; ruheSetzen(); });
+    bahn.addEventListener('mouseleave', () => { ruhe.maus = false; ruheSetzen(); });
+    bahn.addEventListener('focusin', () => { ruhe.fokus = true; ruheSetzen(); });
+    bahn.addEventListener('focusout', () => { ruhe.fokus = false; ruheSetzen(); });
+    document.addEventListener('visibilitychange', ruheSetzen);
+    new IntersectionObserver(([e]) => { ruhe.weg = !e?.isIntersecting; ruheSetzen(); }, { threshold: 0.35 }).observe(bahn);
+    window.addEventListener('hashchange', halt);
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => { halt(); gehe(i); });
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        halt();
+        const k = (i + d + n) % n;
+        gehe(k);
+        tabs[k]?.focus({ preventScroll: true });
+      });
+    });
+    root.querySelector('[data-schau-vor]')?.addEventListener('click', () => { halt(); gehe(aktiv - 1); });
+    root.querySelector('[data-schau-weiter]')?.addEventListener('click', () => { halt(); gehe(aktiv + 1); });
+    new ResizeObserver(() => hoehe()).observe(bahn);
+    folien.forEach((f) => new ResizeObserver(() => f === folien[aktiv] && hoehe()).observe(f));
+
+    // Start: Sprungziel in der Adresse oder die Folie zur Anzeige, sonst die erste.
+    const utm = (new URLSearchParams(location.search).get('utm_content') ?? '').toUpperCase();
+    const vonHash = folien.findIndex((f) => `#${f.id}` === location.hash);
+    const vonUtm = utm ? tabs.findIndex((t) => t.dataset.utm && utm.includes(t.dataset.utm)) : -1;
+    const start = vonHash >= 0 ? vonHash : vonUtm;
+    if (vonHash >= 0) halt();
+    ruheSetzen();
+    if (!laeuft) { pause?.setAttribute('aria-pressed', 'true'); }
+    if (start > 0) { bahn.scrollLeft = zielLinks(start); setzen(start); } else setzen(0);
+    hoehe();
+  });
+</script>

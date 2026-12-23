@@ -1,18 +1,32 @@
 ---
 /**
  * Standardsoftware ablösen: keine vierte Tür, sondern „das Ganze“ quer über Angebot, Einsatz und
- * Zahlen. Inhalt in components/abloesung/AbloesungPage.astro. Seit 2026-10-07 neu, ohne Funnel.
+ * Zahlen.
+ *
+ * Seit 2026-12-23 mit eigener Gestaltung (components/abloesung/buehne/) statt SchlankPage.
+ * Aufbau: Hero mit Logos, FKC als Beweis in kurz, der enge Standard als Problem, je Bereich eine Station mit
+ * bedienbarem Mockup, der ganze Weg von FKC, Umstieg, Anfang, Selbsttest, Vergleich. An den Stationen
+ * heißt es bewusst nur „Aus einem echten Projekt“. Die Anzeigen-Landing dazu ist /f/standardsoftware-abloesung/.
  */
+import { Picture } from 'astro:assets';
 import LandingLayout from '@/layouts/LandingLayout.astro';
-import { Image } from 'astro:assets';
-import Landschaft from '@/components/abloesung/Landschaft.astro';
-import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
-import Abloeseplan from '@/components/abloesung/Abloeseplan.astro';
-import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
-import HeuteAbloesung from '@/components/abloesung/HeuteAbloesung.astro';
-import kundenstandorte from '@/assets/references/kundenstandorte-uebersicht-demo-1920.png';
-import { eigeneSoftware, preisFrage } from '@/data/funnelSchlank';
-import { additionalCases, cases } from '@/data/rocketbase';
+import Button from '@/components/ui/form/Button/Button.astro';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import BlogQuerverweis from '@/components/blog/BlogQuerverweis.astro';
+import Wegweiser from '@/components/abloesung/buehne/Wegweiser.astro';
+import Ablauf from '@/components/abloesung/buehne/Ablauf.astro';
+import StandardOderEigen from '@/components/abloesung/StandardOderEigen.astro';
+import Ueberblick from '@/components/abloesung/buehne/Ueberblick.astro';
+import LogoReihe from '@/components/abloesung/buehne/LogoReihe.astro';
+import CaseKurz from '@/components/abloesung/buehne/CaseKurz.astro';
+import Loesungen from '@/components/abloesung/buehne/Loesungen.astro';
+import Korsett from '@/components/abloesung/buehne/Korsett.astro';
+// Grundstile aller Mockups (Regler, Balken, Ergebnisfelder). Stehen hier, damit sie nicht an einem einzelnen Abschnitt hängen.
+import '@/components/abloesung/werkzeuge/mockup.css';
+import '@/components/abloesung/buehne/buehne.css';
+import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
+import { contactLinks } from '@/data/rocketbase';
+import { preisFrage } from '@/data/funnelSchlank';
 import { abloesungFaqs } from '@/components/abloesung/faqs';
 import { createServiceSchema, createFAQSchema } from '@/lib/schema';
 
@@ -20,34 +34,137 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const serviceSchema = createServiceSchema({
   name: 'Standardsoftware-Ablösung',
   description:
-    'Ablösung gewachsener Branchensoftware durch eine eigene Anwendung, die zum tatsächlichen Ablauf passt. Schrittweise im Parallelbetrieb, mit Übernahme der gesamten Datenhistorie.',
+    'Ablösung von Branchensoftware wie Vertec durch eine eigene Anwendung, die zum tatsächlichen Ablauf passt. Schrittweise im Parallelbetrieb, mit Übernahme der gesamten Datenhistorie.',
   url: pageUrl,
   serviceType: 'Ablösung von Standardsoftware durch Individualentwicklung',
   areaServed: 'DE',
 });
-const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'sam-vorteilsguru')?.testimonial;
+const faqs = [preisFrage, ...abloesungFaqs];
+
+const bereiche = [
+  ['users', 'Vertrieb'], ['edit', 'Angebote'], ['file-text', 'Verträge'], ['layout', 'Einsatzplanung'], ['clock', 'Zeiterfassung'],
+  ['box', 'Projekte'], ['inbox', 'Rechnungen'], ['toggle-left', 'Simulationen'], ['trending-up', 'Cockpits'],
+] as const;
+
 ---
 
 <LandingLayout
-  title="Branchensoftware ablösen: Vertec, Centric & Co."
-  description="Eigene Software Stück für Stück einführen, das alte Programm läuft weiter, bis das Neue trägt. Alle Daten ziehen mit. Für Betriebe ab etwa 30 Leuten."
+  title="Branchensoftware ablösen: Alternative zu Vertec"
+  description="Branchensoftware wie Vertec Stück für Stück durch eigene Software ablösen. Aus einem echten Projekt: Monatsrechnungen in 1 Tag statt 5."
   lang="de"
   routeId="standardsoftwareAbloesung"
-  extraSchemas={[serviceSchema, createFAQSchema(abloesungFaqs.map((f) => ({ question: f.q, answer: f.a })))]}
+  extraSchemas={[
+    serviceSchema,
+    createFAQSchema(abloesungFaqs.map((f) => ({ question: f.q, answer: f.a }))),
+  ]}
 >
-  <SchlankPage mehrTitel="Aus vielen Programmen wird eins, Stück für Stück" tor={eigeneSoftware} modus="seite" blogTuer="abloesung" faqs={[preisFrage, ...abloesungFaqs]} headline="Eigene Software statt Branchensoftware, Schritt für Schritt" zitat={stimme}>
-  <Image
-    slot="hero"
-    src={kundenstandorte}
-    alt="Kundenstandorte und Berater auf einer Deutschlandkarte, Demo-Daten"
-    widths={[640, 960, 1280]}
-    sizes="(min-width: 1024px) 50vw, 100vw"
-    class="border-border w-full rounded-2xl border shadow-xl"
-    loading="eager"
-  />
-  <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
-  <AbloeseplanMobil class="lg:hidden" />
-  <HeuteAbloesung slot="heute" />
-  <Landschaft slot="mehr" />
-</SchlankPage>
+  <div class="ab">
+    <Wegweiser />
+    <section class="ab-held">
+      <div class="ab-nacht ab-himmel" aria-hidden="true"><i /><i /><i /></div>
+      <div class="container ab-nacht ab-held-text">
+        <div class="ab-held-unten">
+          <div>
+            <h1>Branchensoftware ablösen, wenn sie zum Korsett wird</h1>
+            <p class="ab-lead">Wir bauen euch eine Software, die so arbeitet wie ihr. Vom ersten Angebot bis zur Rechnung, Stück für Stück. Die alte läuft weiter, bis die neue alles kann.</p>
+            <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Button size="lg" href="#kontakt">Kostenloses Erstgespräch<Icon name="arrow-right" size="sm" /></Button>
+              <a href="#klemmt" class="inline-flex min-h-11 items-center font-semibold underline decoration-white/40 underline-offset-[6px] hover:decoration-white">Seht, wo es klemmt</a>
+            </div>
+          </div>
+          <div class="ab-bereiche">
+            <p>Das passt alles in eure eigene Software</p>
+            <ul>{bereiche.map(([icon, t]) => <li><Icon name={icon} size="sm" />{t}</li>)}<li>und euer Sonderfall</li></ul>
+          </div>
+          <LogoReihe />
+        </div>
+      </div>
+      <div class="container ab-held-bild"><Ueberblick /></div>
+    </section>
+
+    <section class="ab-sek" id="kunden">
+      <div class="container"><CaseKurz /></div>
+    </section>
+
+    <section class="ab-sek ab-nacht scroll-mt-16" id="klemmt">
+      <div class="container">
+        <div class="ab-zeile">
+          <h2>Der Standard zwängt euch in seinen Ablauf</h2>
+          <p class="ab-lead">Der Hersteller baut für alle Kunden gleichzeitig. Für euch kann er nur wenig ändern.</p>
+        </div>
+        <div class="mt-10 lg:mt-12"><Korsett /></div>
+      </div>
+    </section>
+
+    <section class="ab-sek ab-hauch ab-schau" id="loesungen">
+      <div class="container">
+        <div class="ab-zeile">
+          <h2>Ihr habt euren Ablauf. Wir bauen die Software dazu.</h2>
+          <p class="ab-lead">Wo es hakt, machen wir ihn mit euch einfacher. Vom Angebot bis zur Rechnung hängt alles zusammen.</p>
+        </div>
+      </div>
+      <Loesungen hinweis="Sieben Bereiche zum Anschauen. Wischt durch oder wählt aus, was euch betrifft." />
+    </section>
+
+    <Ablauf />
+    <StandardOderEigen />
+
+    <section class="ab-sek" id="fragen">
+      <div class="container ab-fragen">
+        <h2>Häufige Fragen</h2>
+        <div>
+          {faqs.map((f) => (
+            <details class="group">
+              <summary>{f.q}<Icon name="chevron-down" size="sm" class="shrink-0 transition-transform duration-200 group-open:rotate-180" /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+          <button type="button" class="ab-mehr" data-alle-fragen>Alle {faqs.length} Fragen zeigen<Icon name="chevron-down" size="sm" /></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="ab-lesen"><BlogQuerverweis tuer="abloesung" /></div>
+
+    <section class="ab-sek ab-nacht scroll-mt-16" id="kontakt">
+      <div class="container">
+        <div class="ab-schluss">
+          <div>
+            <p class="as-marke"><i aria-hidden="true" />Erstgespräch mit Marten</p>
+            <h2>Zeigt uns, wo es bei euch hakt</h2>
+            <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt.</p>
+            <ul class="as-eck">
+              <li><Icon name="check" size="sm" />30 Minuten</li>
+              <li><Icon name="check" size="sm" />kostenlos</li>
+              <li><Icon name="check" size="sm" />unverbindlich</li>
+              <li><Icon name="check" size="sm" />online am Bildschirm</li>
+            </ul>
+            <div class="as-wege">
+              <a class="as-weg haupt" href={contactLinks.cal} target="_blank" rel="noopener">
+                <i><Icon name="clock" size="sm" /></i>
+                <span><b>Erstgespräch buchen</b>Sucht euch selbst einen Termin aus.</span>
+                <Icon name="arrow-up-right" size="sm" />
+              </a>
+              <a class="as-weg as-zweit" href="/kontakt/?thema=abloesung#form-container">
+                <i><Icon name="edit" size="sm" /></i>
+                <span><b>Lieber erst schreiben?</b>Drei Sätze reichen: was ihr nutzt, wo es hakt und wie viele ihr seid.</span>
+                <Icon name="arrow-right" size="sm" />
+              </a>
+            </div>
+            <p class="as-mail">Oder per Mail an <a href={`mailto:${contactLinks.email}`}>{contactLinks.email}</a></p>
+          </div>
+          <figure>
+            <Picture src={founderPortrait} alt="Marten Prieß" widths={[480, 800]} sizes="(min-width: 900px) 26rem, 100vw" formats={['avif', 'webp']} loading="lazy" />
+            <figcaption><b>Marten Prieß</b><span>Gründer von RocketBase. Softwarearchitekt, über 15 Jahre Erfahrung.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </div>
 </LandingLayout>
+<script>
+  import { jeElement } from '@/components/abloesung/werkzeuge/start';
+  // Handy: erst die wichtigsten Fragen, der Rest auf Wunsch.
+  jeElement('[data-alle-fragen]', (knopf) => knopf.addEventListener('click', () => knopf.parentElement?.classList.add('alle')));
+</script>
+

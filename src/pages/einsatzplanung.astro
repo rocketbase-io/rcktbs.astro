@@ -26,7 +26,7 @@ const serviceSchema = createServiceSchema({
 });
 const faqs = einsatzFaqs.map((f) => (f.q === preisFrage.q ? preisFrage : f));
 const faqSchema = createFAQSchema(faqs.map((f) => ({ question: f.q, answer: f.a })));
-const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'bonprix-collection-planning')?.testimonial;
+const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'schlosserei-diezinger')?.testimonial;
 ---
 
 <LandingLayout

@@ -58,8 +58,10 @@ const caseLogoKey: Record<string, string> = {
   'mavox-winterdienst': 'mavox_logo',
 };
 
+// Auch die Bilder der Blogartikel (assets/blog): Dort liegen die neueren, schon anonymisierten
+// Aufnahmen, die eine Referenz mitnutzen darf, statt neue zu erstellen.
 const screenshotModules = import.meta.glob<{ default: ImageMetadata }>(
-  '@/assets/references/*.{png,jpeg,webp}',
+  ['@/assets/references/*.{png,jpeg,webp}', '@/assets/blog/*.png'],
   { eager: true },
 );
 const screenshotImages: Record<string, ImageMetadata> = Object.fromEntries(
@@ -101,7 +103,7 @@ const loesungen = referenzTueren[item.slug] ?? [];
 const seoTitel: Record<string, string> = {
   bonprix: 'bonprix: Neue Plattform für Produktdaten',
   'bonprix-collection-planning': 'bonprix: Sortimentsplanung statt Excel',
-  'fkc-consulting': 'FKC Consulting: Vertec-Ablösung',
+  'fkc-consulting': 'FKC CONSULT GmbH: Vertec-Ablösung',
   'schlosserei-diezinger': 'Schlosserei Diezinger: Einsatzplanung',
   'stage-cml': 'Stage Entertainment: Budgetplanung statt Excel',
   statista: 'Statista: Neue Redaktionsplattform',
@@ -168,8 +170,23 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
           {item.heading}
         </h1>
         <p class="mt-4 text-base leading-7 text-foreground-secondary sm:text-lg sm:leading-8">{item.kicker}</p>
+        {'fallstudie' in item && item.fallstudie && (
+          <a
+            href={item.fallstudie as string}
+            class="border-brand-300/70 bg-card hover:border-brand-400 group mt-6 flex items-center gap-4 rounded-2xl border p-4 shadow-sm transition-colors"
+          >
+            <span class="min-w-0 flex-1">
+              <span class="text-brand-600 block text-xs font-semibold tracking-[0.14em] uppercase">Fallstudie</span>
+              <span class="text-foreground mt-1 block text-sm leading-6 font-semibold">
+                Der Geschäftsführer erzählt, warum er nach drei Jahren Branchenlösung zurückgewechselt hat.
+              </span>
+            </span>
+            <Icon name="arrow-right" size="sm" class="text-brand-600 shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+          </a>
+        )}
       </div>
       {heroShot ? (
+        <div>
         <button
           type="button"
           class="group relative block w-full cursor-zoom-in rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -195,6 +212,10 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
             <Icon name="arrow-up-right" size="xs" />
           </span>
         </button>
+        {'screenshotHinweis' in item && item.screenshotHinweis && (
+          <p class="text-foreground-muted mt-3 text-right text-xs">Nachgestellt mit Demo-Daten</p>
+        )}
+        </div>
       ) : hasImage && (
         <Picture
           src={caseImages[item.slug as keyof typeof caseImages]}
@@ -296,6 +317,7 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
       <div class="container max-w-6xl">
         <h2 data-reveal class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">So sieht die Software aus</h2>
         {laufzeit && <p class="mt-2 text-sm text-foreground-muted">Aufnahmen aus dem Projekt, {laufzeit}.</p>}
+        {'screenshotHinweis' in item && item.screenshotHinweis && <p class="mt-2 text-sm text-foreground-muted">{item.screenshotHinweis as string}</p>}
 
         <div
           class="screenshot-gallery mt-8 grid gap-6 sm:grid-cols-2 lg:gap-8"

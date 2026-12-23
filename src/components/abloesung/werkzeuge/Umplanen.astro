@@ -1,0 +1,91 @@
+---
+/** Mockup „Umplanen“: ein Berater geht, drei Verteilungen durchspielen, eine umsetzen (Fallstudie FKC, 05). */
+import './mockup.css';
+import { kunden, varianten, verteilen } from '../rechnen';
+const start = verteilen(varianten[0]!.zuordnung);
+---
+
+<div class="mk grid gap-4" data-umplanen>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[oklch(56%_0.19_27/0.12)] text-sm font-bold mk-schlecht" aria-hidden="true">TK</span>
+    <p class="text-[0.95rem] leading-6"><strong>Tom Keller geht zum 30. Juni.</strong> Wer übernimmt seine {kunden.length} Kunden?</p>
+  </div>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Verteilung wählen">
+    {varianten.map((v, i) => <button type="button" class="mk-wahl max-sm:flex-1" data-variante={v.id} aria-pressed={i === 0 ? 'true' : 'false'}>{v.name}</button>)}
+  </div>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+    <p class="mk-ergebnis min-h-[4.4rem] flex-1 sm:min-h-0" data-ergebnis data-ton="schlecht" aria-live="polite">Anna Brandt wäre mit 102 % überlastet.</p>
+    <button type="button" class="mk-knopf" data-umsetzen>Umsetzen</button>
+  </div>
+  <ul class="mt-1 grid gap-3">
+    {
+      start.zeilen.map((z) => (
+        <li class="grid gap-x-4 gap-y-1.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:items-center" data-berater={z.id}>
+          <p class="flex items-baseline justify-between gap-2 text-sm font-semibold sm:block">
+            {z.name}
+            {'neu' in z && <span class="mk-label sm:block">fängt neu an</span>}
+          </p>
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="mk-balken flex-1"><span style={`width:${Math.min(100, z.last / 1.1)}%`} data-voll={z.last > 100 ? '' : undefined} /><i class="up-grenze" /></span>
+              <span class:list={['w-12 text-right text-sm font-bold', z.last > 100 && 'mk-schlecht']} data-last>{z.last} %</span>
+            </div>
+            <p class="mt-1.5 flex flex-wrap empty:hidden sm:min-h-6 sm:empty:flex gap-1.5" data-kunden>{z.kunden.map((k) => <span class="up-kunde">{k.name}</span>)}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style is:global>
+  .up-grenze { position: absolute; inset-block: -3px; left: calc(100% / 1.1); width: 2px; border-radius: 2px; background: color-mix(in oklab, var(--color-foreground) 45%, transparent); }
+  .up-kunde { border-radius: 0.45rem; padding: 0.1rem 0.5rem; font-size: 0.75rem; line-height: 1.15rem; font-weight: 600; background: color-mix(in oklab, var(--mk-blau) 14%, var(--color-card)); animation: up-rein 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes up-rein { from { opacity: 0; transform: translateY(-8px) scale(0.92); } }
+</style>
+
+<script>
+  import { varianten, verteilen, kunden } from '../rechnen';
+  import { jeElement } from './start';
+  jeElement('[data-umplanen]', (root) => {
+    let aktiv = varianten[0]!;
+    const erg = root.querySelector<HTMLElement>('[data-ergebnis]')!;
+    const knopf = root.querySelector<HTMLButtonElement>('[data-umsetzen]')!;
+    const zeigen = () => {
+      const { zeilen, ueberlastet } = verteilen(aktiv.zuordnung);
+      for (const z of zeilen) {
+        const li = root.querySelector<HTMLElement>(`[data-berater="${z.id}"]`)!;
+        const bar = li.querySelector<HTMLElement>('.mk-balken > span')!;
+        bar.style.width = `${Math.min(100, z.last / 1.1)}%`;
+        bar.toggleAttribute('data-voll', z.last > 100);
+        const zahl = li.querySelector<HTMLElement>('[data-last]')!;
+        zahl.textContent = `${z.last} %`;
+        zahl.classList.toggle('mk-schlecht', z.last > 100);
+        li.querySelector('[data-kunden]')!.replaceChildren(
+          ...z.kunden.map((k) => Object.assign(document.createElement('span'), { className: 'up-kunde', textContent: k.name }))
+        );
+      }
+      const max = Math.max(...zeilen.map((z) => z.last));
+      erg.dataset.ton = ueberlastet.length ? 'schlecht' : 'gut';
+      erg.textContent = ueberlastet.length
+        ? `${ueberlastet[0]!.name} wäre mit ${ueberlastet[0]!.last} % überlastet.`
+        : `Passt. Niemand über ${max} % Auslastung.`;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-variante]').forEach((b) =>
+      b.addEventListener('click', () => {
+        aktiv = varianten.find((v) => v.id === b.dataset.variante)!;
+        root.querySelectorAll('[data-variante]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        zeigen();
+      })
+    );
+    knopf.addEventListener('click', () => {
+      const zuViel = verteilen(aktiv.zuordnung).ueberlastet[0];
+      if (zuViel) {
+        erg.textContent = `So hätte ${zuViel.name} zu viel. Probiert eine andere Verteilung.`;
+        return;
+      }
+      erg.dataset.ton = 'blau';
+      erg.textContent = `${kunden.length} Kunden haben einen neuen Berater. Keine Excel-Liste nötig.`;
+    });
+  });
+</script>

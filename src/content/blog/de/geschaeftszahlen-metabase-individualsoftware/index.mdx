@@ -1,12 +1,12 @@
 ---
 title: 'Wenn der Monatsabschluss zum Projekt wird'
-seoTitle: 'Reporting mit Metabase statt Excel-Monatsprojekt'
-description: 'Warum Standardsoftware selten belastbare Zahlen liefert und wie eine eigene Anwendung mit Metabase das Monatsprojekt auf Minuten verkürzt.'
+seoTitle: 'Metabase-Reporting statt Excel: was es dafür braucht'
+description: 'Warum Standardsoftware selten belastbare Zahlen liefert und wie eine eigene Anwendung mit Metabase die monatliche Zusammenstellung überflüssig macht.'
 publishedAt: 2026-04-23
-updatedAt: 2026-08-21
+updatedAt: 2026-12-23
 author: 'Marten Prieß'
-image: './hero.png'
-imageAlt: 'Von verstreuten Zahlen zu einem einheitlichen Steuerungs-Dashboard'
+image: './teaser.png'
+imageAlt: '6,4 Kalendertage dauert der Monatsabschluss im Median (APQC, 2018, rund 2.300 Organisationen)'
 tags: ['business-intelligence', 'metabase', 'kpi', 'individualsoftware', 'reporting']
 doors: ['zahlen']
 featured: true
@@ -27,7 +27,13 @@ Die Monats- oder Quartalsauswertung wird zur Projektarbeit: Daten aus drei Syste
 
 Bis dahin hat sich die Lage im Unternehmen weiterentwickelt.
 
-Ein Maßstab dafür, wo ihr steht: APQC erhebt bei rund 2.300 Organisationen, wie lange der Monatsabschluss dauert. Der Median liegt bei 6,4 Kalendertagen, das langsamste Viertel braucht zehn Tage und mehr. Gemessen wird dort der Abschluss selbst, von der Rohbilanz bis zum fertigen Zahlenwerk. Die Auswertung, um die es hier geht, kommt danach.
+Ein Maßstab dafür, wo ihr steht: APQC hat bei rund 2.300 Organisationen erhoben, wie lange der Monatsabschluss dauert, veröffentlicht 2018. Der Median liegt bei 6,4 Kalendertagen, das langsamste Viertel braucht zehn Tage und mehr. Gemessen wird dort der Abschluss selbst, von der Rohbilanz bis zum fertigen Zahlenwerk. Die Auswertung, um die es hier geht, kommt danach.
+
+## Was ist Metabase?
+
+Metabase ist ein Open-Source-Werkzeug für Auswertungen. Es verbindet sich mit einer Datenbank, und daraus entstehen Dashboards und Abfragen, die ein Fachbereich selbst zusammenstellt, ohne zu programmieren. Betreiben lässt es sich auf dem eigenen Server.
+
+Die Excel-Zusammenstellung am Monatsende ersetzt Metabase unter einer Bedingung: Die Daten müssen sauber in einer Datenbank liegen. Fehlt das, zeigt das schönste Dashboard dieselben Lücken wie die Tabelle. Davon handelt der Rest dieses Beitrags.
 
 ## Warum Standardsoftware selten saubere Zahlen liefert
 
@@ -237,7 +243,7 @@ Der Umbau lief in drei Schritten:
 
 **Schritt 3: Metabase angebunden.** Die Geschäftsführung bekam Dashboards für Deckungsbeitrag pro Kundensegment, Projekt-Profitabilität im Zeitverlauf, Auslastung pro Team und eine Cashflow-Prognose auf Basis der Pipeline. Jederzeit live abrufbar, statt einmal im Monat als Foliensatz.
 
-Der dritte Schritt war der kleinste. Steht das Datenmodell sauber und tragen die Arbeitsabläufe es mit, kommt Reporting fast geschenkt. Eine neue Reporting-Frage kostet dann Stunden statt Wochen.
+Der dritte Schritt war der kleinste. Steht das Datenmodell sauber und tragen die Arbeitsabläufe es mit, sind die Dashboards der kleinste Teil des Projekts. Eine neue Reporting-Frage ist dann eine Abfrage und kein eigenes Vorhaben.
 
 Die monatliche Auswertung, an der vorher mehrere Leute saßen, gibt es heute nicht mehr. Die Zahlen sind jederzeit live verfügbar, eine Zusammenstellung braucht niemand mehr.
 
@@ -250,11 +256,10 @@ Geblieben ist etwas, das über das ursprüngliche Problem hinausgeht: eine Basis
         Vorher
       </p>
       <p className="font-display text-foreground mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
-        4–8&nbsp;Stunden
+        3–5&nbsp;Personentage
       </p>
       <p className="text-foreground-secondary mt-3 text-sm leading-6">
-        Einmal im Monat Zahlen aus dem System exportieren, ins Excel-Modell kippen, Abweichungen
-        klären, versenden.
+        Jeden Monat Zahlen aus den Systemen exportieren, ins Excel-Modell kippen, Abweichungen klären, versenden.
       </p>
     </div>
     <div className="text-brand-500 flex items-center justify-center">
@@ -292,12 +297,12 @@ Dasselbe Projekt wäre mit einem kommerziellen BI-Tool ebenfalls machbar gewesen
   <div className="border-border bg-background-secondary rounded-2xl border p-6">
     <p className="text-brand-600 font-mono text-xs font-semibold tracking-wider">02</p>
     <p className="font-display text-foreground mt-2 text-lg leading-snug font-semibold">
-      Keine Lizenzfalle
+      Auswertungen ohne Herstellerbindung
     </p>
     <p className="text-foreground-secondary mt-3 text-sm leading-6">
-      Unsere Kunden sollen nach dem Projekt nicht an uns oder einen BI-Hersteller gebunden sein.
-      Metabase können sie selbst betreiben, erweitern, anpassen. Wenn sie uns irgendwann nicht mehr
-      brauchen, ist das in Ordnung.
+      Metabase ist Open Source. Die Auswertungen könnt ihr selbst betreiben, erweitern und
+      anpassen, ohne uns und ohne einen BI-Hersteller. Für die Anwendung darunter gilt: keine Lizenz
+      je Kopf, und eure Daten lassen sich jederzeit vollständig exportieren.
     </p>
   </div>
   <div className="border-border bg-background-secondary rounded-2xl border p-6">
@@ -361,7 +366,7 @@ Die Kostenrechnung, die unsere Kunden typischerweise aufmachen, sieht ungefähr 
       </li>
       <li className="flex gap-3">
         <span className="text-brand-500 mt-1 shrink-0"><Icon name="plus" size="xs" /></span>
-        <span className="text-foreground-secondary">Serverkosten für die individuelle Anwendung und Metabase, in der Regel <strong className="text-foreground">50 bis 100 EUR im Monat</strong> auf einem deutschen Rechenzentrums-Setup (<a href="/blog/legacy-hosting-hetzner-dsgvo/" className="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 underline underline-offset-2">mehr dazu im Hosting-Artikel</a>). Betreuung und Weiterentwicklung kommen hinzu.</span>
+        <span className="text-foreground-secondary">Laufender Betrieb der individuellen Anwendung und von Metabase in einem deutschen Rechenzentrum. Die Servermiete ist dabei der kleinste Posten (<a href="/blog/legacy-hosting-hetzner-dsgvo/" className="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 underline underline-offset-2">mehr dazu im Hosting-Artikel</a>), Betreuung und Weiterentwicklung kommen hinzu.</span>
       </li>
       <li className="flex gap-3">
         <span className="text-brand-500 mt-1 shrink-0"><Icon name="plus" size="xs" /></span>
@@ -371,7 +376,7 @@ Die Kostenrechnung, die unsere Kunden typischerweise aufmachen, sieht ungefähr 
   </div>
 </div>
 
-Das Projekt-Investment ist real und nicht klein. Es fällt aber einmal an und ersetzt laufende Aufwände, die immer teurer werden. Ob es sich rechnet, entscheidet sich in der Regel nicht an Lizenzen, sondern an der eingesparten Arbeitszeit und an Entscheidungen, die schneller und auf besserer Grundlage fallen.
+Das Projekt-Investment ist real und nicht klein. Der größte Teil fällt einmal an, Betrieb und Weiterentwicklung laufen danach weiter. Dem stehen laufende Aufwände gegenüber, die immer teurer werden. Ob es sich rechnet, entscheidet sich in der Regel nicht an Lizenzen, sondern an der eingesparten Arbeitszeit und an Entscheidungen, die schneller und auf besserer Grundlage fallen.
 
 ## Ein ehrlicher Einwand
 

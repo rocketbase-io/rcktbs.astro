@@ -14,7 +14,7 @@ export const angeboteFaqs = [
   },
   {
     q: 'Ist das eine fertige Software?',
-    a: 'Nein. Die Software stammt aus Lösungen, die wir für Kunden gebaut haben und die dort im Einsatz sind. Für euch passen wir ihn an: eure Kalkulation, eure Vorlagen, euer Ablauf. Ihr bekommt keine Lizenz von der Stange, sondern einen Baustein, der so arbeitet wie ihr.',
+    a: 'Nein. Die Software stammt aus Lösungen, die wir für Kunden gebaut haben und die dort im Einsatz sind. Für euch passen wir sie an: eure Kalkulation, eure Vorlagen, euer Ablauf. Ihr bekommt keine Lizenz von der Stange, sondern einen Baustein, der so arbeitet wie ihr.',
   },
   {
     q: 'Wir haben schon eine Branchenlösung. Lohnt sich das trotzdem?',
@@ -34,7 +34,7 @@ export const angeboteFaqs = [
   },
   {
     q: 'Wie viel Zeit kostet uns das?',
-    a: 'Für den Workshop ein paar Termine, wie viele, klären wir nach dem Erstgespräch. Danach bis zum Rollout, also etwa vier bis acht Wochen, rund zwei bis drei Stunden pro Woche: eine Stunde gemeinsamer Termin, dazu Zeit für Rückmeldungen, zum Ausprobieren und für eure eigenen Daten. Mehr braucht es von eurer Seite nicht.',
+    a: 'Für den Workshop drei Termine. Danach bis zum Rollout, also etwa vier bis sechs Wochen, rund zwei bis drei Stunden pro Woche: eine Stunde gemeinsamer Termin, dazu Zeit für Rückmeldungen, zum Ausprobieren und für eure eigenen Daten. Mehr braucht es von eurer Seite nicht.',
   },
   {
     q: 'Sind die Zahlen in den Rechnern eure Preise?',
@@ -43,6 +43,10 @@ export const angeboteFaqs = [
   {
     q: 'Was wird beim Kunden gezählt?',
     a: 'Wie oft das Angebot geöffnet wurde und wann zuletzt. Kein Gerät, kein Abschnitt, keine Lesezeit. Das reicht, um rechtzeitig nachzufassen, ohne jemanden zu überwachen.',
+  },
+  {
+    q: 'Arbeitet die Software mit Textbausteinen?',
+    a: 'Ja. Wiederkehrende Texte wie Leistungsbeschreibungen, Einleitungen und Bedingungen liegen als Textbausteine vor und werden im Angebot zusammengesetzt. Die Kalkulation rechnet dazu, sodass Text und Preis aus derselben Auswahl entstehen.',
   },
   {
     q: 'Wo laufen die Daten?',

@@ -1,0 +1,157 @@
+---
+/**
+ * Das Problem als Bild: Ein Auftrag läuft in sechs Strängen durch den Betrieb. In den Standard passt
+ * nur, was bei allen Kunden gleich ist, das Eigene läuft außen herum. Beim ersten Hinsehen wird es
+ * einmal eng, danach schaltet nur noch der Klick. Ohne JavaScript steht das Problem da.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import { breit, schmal, strang, reihe, umweg, kasten } from './fluss';
+const straenge: { icon: 'edit'; was: string; fest: string; eigen: string; passt?: boolean; halb?: boolean }[] = ([
+  { icon: 'edit', was: 'Euer Preis', fest: 'Excel daneben', eigen: 'Rechnet sich selbst' },
+  { icon: 'users', was: 'Einer fällt aus', fest: 'Zweite Liste', eigen: 'Neu geplant per Klick' },
+  { icon: 'database', was: 'Kundendaten', fest: 'Passt', eigen: 'An einem Ort', passt: true },
+  { icon: 'table', was: 'Termine', fest: 'Passt irgendwie', eigen: 'Für alle sichtbar', passt: true, halb: true },
+  { icon: 'clock', was: 'Eure Stunden', fest: 'Von Hand abtippen', eigen: 'Füllen die Rechnung' },
+  { icon: 'eye', was: 'Blick nach vorn', fest: 'Nur im Kopf', eigen: 'Steht im Cockpit' },
+] as const).map((s) => ({ ...s, icon: s.icon as 'edit' }));
+const H = breit.h;
+const pz = (y: number) => `${((y / H) * 100).toFixed(2)}%`;
+---
+<div class="fl" data-fluss data-weg="fest">
+  <div class="fl-schalter" role="group" aria-label="Zeigen, wie ein Auftrag läuft mit">
+    <button type="button" data-zu="fest" aria-pressed="true">Branchensoftware</button>
+    <button type="button" data-zu="eigen" aria-pressed="false">Eure Software</button>
+  </div>
+  <div class="fl-bild">
+    {([['breit', breit], ['schmal', schmal]] as const).map(([name, m]) => (
+      <svg class={`fl-${name}`} viewBox={`0 0 ${m.w} ${m.h}`} data-mass={name} preserveAspectRatio="none" aria-hidden="true">
+        {straenge.map((s, k) => <g class:list={[!s.passt && 'aussen']}><path class="band" d={strang(m, k, 1)} /><path class="lauf" d={strang(m, k, 1)} /></g>)}
+      </svg>
+    ))}
+    <div class="fl-kasten" style={`--f1:${pz(kasten.fest[0])};--f2:${pz(H - kasten.fest[1])};--e1:${pz(kasten.eigen[0])};--e2:${pz(H - kasten.eigen[1])}`}>
+      <p class="fl-kopf"><span class="f"><b>Branchensoftware</b>für alle Kunden gleich</span><span class="e"><b>Eure Software</b>für euch gebaut</span></p>
+    </div>
+    <ul>
+      {straenge.map((s, k) => (
+        <li class:list={[!s.passt && 'aussen']} style={`--y:${pz(reihe[k] ?? 0)};--u:${pz(umweg[k] ?? 0)}`}>
+          <span class="fl-was"><i><Icon name={s.icon} size="sm" /></i>{s.was}</span>
+          <span class="fl-wie"><span class="f"><Icon name={s.passt ? (s.halb ? 'minus' : 'check') : 'x'} size="xs" />{s.fest}</span><span class="e"><Icon name="check" size="xs" />{s.eigen}</span></span>
+        </li>
+      ))}
+    </ul>
+    <p class="fl-ende"><span class="f"><i><Icon name="clock" size="sm" /></i><b>4 von 6</b><em>laufen daneben</em><small>Das kostet Zeit</small></span><span class="e"><i><Icon name="check" size="sm" /></i><b>6 von 6</b><em>laufen durch</em><small>Fertig</small></span></p>
+  </div>
+  <div class="fl-n" aria-live="polite">
+    <p class="f">Was bei allen gleich ist, passt hinein. Was euch besonders macht, läuft außen herum.</p>
+    <p class="e">Die Software ist so groß wie euer Betrieb. Alles läuft gerade durch.</p>
+  </div>
+</div>
+<style is:global>
+  .fl { --t: 1; --blau: #6ea2e6; --warm: #f0934a; }
+  .fl-schalter { display: grid; width: 100%; max-width: 25rem; grid-template-columns: 1fr 1fr; margin-inline: auto; border-radius: 99px; background: rgb(255 255 255 / 0.1); padding: 0.25rem; }
+  .fl-schalter button { min-height: 2.75rem; cursor: pointer; border-radius: 99px; font-size: 0.95rem; font-weight: 600; transition: background-color 0.3s, color 0.3s; } .fl-schalter [aria-pressed='true'] { background: #fff; color: oklch(20% 0.045 262); } .fl-schalter button:focus-visible { outline: 2px solid var(--blau); outline-offset: 2px; }
+  .fl .f, .fl .e { grid-area: 1 / 1; transition: opacity 0.4s, visibility 0.4s; } .fl[data-weg='fest'] .e, .fl[data-weg='eigen'] .f { visibility: hidden; opacity: 0; }
+  .fl-bild { position: relative; height: 37.5rem; margin-top: 2rem; }
+  .fl-bild > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .fl-breit { display: none; }
+  .fl path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .fl .band { stroke: color-mix(in oklab, var(--blau) 72%, var(--nacht)); stroke-width: 12; transition: stroke 0.6s; } .fl .lauf { stroke: #cfe1fb; stroke-width: 2.5; stroke-dasharray: 3 34; animation: fl-lauf 1.5s linear infinite; }
+  .fl[data-weg='fest'] .aussen .band { stroke: color-mix(in oklab, var(--warm) 88%, var(--nacht)); } .fl[data-weg='fest'] .aussen .lauf { stroke: #ffe3cb; animation-duration: 4.5s; }
+  @keyframes fl-lauf { to { stroke-dashoffset: -37; } }
+  .fl-kasten { position: absolute; left: 42.1%; right: 21.6%; top: calc(var(--e1) + (var(--f1) - var(--e1)) * var(--t)); bottom: calc(var(--e2) + (var(--f2) - var(--e2)) * var(--t)); border: 1px solid rgb(255 255 255 / 0.3); border-radius: 1.1rem; background: linear-gradient(oklch(38% 0.035 262), oklch(30% 0.04 262)); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7); transition: border-color 0.6s; }
+  .fl-kasten::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#3f72b4, #2c578f); opacity: 0; transition: opacity 0.6s; } .fl[data-weg='eigen'] .fl-kasten::before { opacity: 1; } .fl[data-weg='eigen'] .fl-kasten { border-color: #8db6ee; }
+  .fl-kopf { position: relative; display: grid; padding: 1rem 0 0; text-align: center; font-size: 0.68rem; line-height: 1.05rem; color: rgb(255 255 255 / 0.85); } .fl-kopf b { display: block; font-family: var(--font-display); font-size: 0.8rem; line-height: 1.25rem; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+  .fl li > span { position: absolute; }
+  .fl-was { left: 0; top: var(--y); display: flex; width: 6rem; align-items: center; justify-content: center; translate: 0 -50%; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 0.8rem; background: oklch(27% 0.045 262); padding: 0.5rem 0.2rem; text-align: center; font-size: 0.76rem; line-height: 1.05rem; font-weight: 600; letter-spacing: -0.01em; color: #fff; box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.8); }
+  .fl-was i { display: none; }
+  .fl-wie { left: 60.2%; top: calc(var(--y) + (var(--u) - var(--y)) * var(--t)); display: grid; width: 7.1rem; translate: -50% -50%; place-items: center; border: 1px solid rgb(255 255 255 / 0.16); border-radius: 0.7rem; padding: 0.45rem 0.25rem; text-align: center; font-size: 0.78rem; line-height: 1.1rem; font-weight: 600; transition: background-color 0.6s, color 0.6s, border-color 0.6s, box-shadow 0.6s; background: oklch(36% 0.04 262); }
+  .fl-wie svg { display: none; }
+  .fl[data-weg='eigen'] .fl-wie { border-color: rgb(255 255 255 / 0.28); background: #3567a8; }
+  .fl[data-weg='fest'] .aussen .fl-wie { border-color: color-mix(in oklab, var(--warm) 75%, transparent); background: oklch(27% 0.05 55); color: #ffdcc2; box-shadow: 0 12px 24px -10px rgb(0 0 0 / 0.7); }
+  .fl-ende { position: absolute; right: 0; top: 53.33%; display: grid; width: 1.9rem; height: 10.25rem; translate: 0 -50%; }
+  .fl-ende > span { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--warm); border-radius: 0.7rem; background: oklch(25% 0.05 55); color: #fff; text-align: center; }
+  .fl-ende .e { border-color: #8db6ee; background: #2c578f; }
+  .fl-ende i { display: none; } .fl-ende b { writing-mode: vertical-rl; font-size: 0.86rem; line-height: 1.2; font-weight: 600; color: #ffc79e; } .fl-ende .e b { color: #fff; }
+  .fl-ende :is(em, small) { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); font-style: normal; }
+  .fl-n { display: grid; margin-top: 2rem; text-align: center; font-family: var(--font-display); font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.35; font-weight: 600; text-wrap: balance; }
+  @media (min-width: 700px) {
+    .fl-schmal { display: none; } .fl-breit { display: block; } .fl .band { stroke-width: 20; } .fl .lauf { stroke-width: 3; }
+    .fl-bild { margin-top: 2.75rem; } .fl-kasten { left: 36.36%; right: 36.36%; } .fl-kopf { font-size: 0.92rem; line-height: 1.35rem; } .fl-kopf b { font-size: 1.25rem; line-height: 1.7rem; }
+    .fl-was { width: 11.2rem; justify-content: flex-start; gap: 0.7rem; padding: 0.45rem 0.9rem 0.45rem 0.5rem; text-align: left; font-size: 0.95rem; line-height: 1.25rem; }
+    .fl-was i { display: flex; width: 2.1rem; height: 2.1rem; flex: none; align-items: center; justify-content: center; border-radius: 0.55rem; background: rgb(255 255 255 / 0.12); color: #a9c8f3; }
+    .fl-wie { left: 50%; width: min(13.5rem, 25%); padding: 0.6rem 0.6rem; font-size: 0.95rem; line-height: 1.25rem; }
+    .fl-wie > span { display: inline-flex; align-items: center; gap: 0.45rem; } .fl-wie svg { display: block; flex: none; color: #a9c8f3; } .fl[data-weg='fest'] .aussen .fl-wie svg { color: var(--warm); } .fl[data-weg='eigen'] .fl-wie svg { color: #fff; }
+    .fl-ende { width: 15%; height: 12rem; } .fl-ende > span { border-radius: 1.1rem; padding: 0.75rem 0.5rem; box-shadow: 0 0 0 6px color-mix(in oklab, var(--warm) 16%, transparent), 0 30px 60px -20px rgb(0 0 0 / 0.7); } .fl-ende .e { box-shadow: 0 0 0 6px rgb(141 182 238 / 0.18), 0 30px 60px -20px rgb(0 0 0 / 0.7); }
+    .fl-ende i { display: flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: 99px; background: var(--warm); color: oklch(24% 0.06 50); } .fl-ende .e i { background: #fff; color: #2c578f; }
+    .fl-ende b { margin-top: 0.7rem; writing-mode: horizontal-tb; font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.1rem); line-height: 1.1; letter-spacing: -0.03em; white-space: nowrap; }
+    .fl-ende :is(em, small) { position: static; width: auto; height: auto; clip-path: none; } .fl-ende em { margin-top: 0.15rem; font-size: 0.95rem; line-height: 1.3rem; font-weight: 600; } .fl-ende small { margin-top: 0.45rem; font-size: 0.8rem; line-height: 1.1rem; font-weight: 500; color: rgb(255 255 255 / 0.72); }
+  }
+  /* Handy: statt des Flusses eine Liste. Jede Zeile sagt, ob der Strang hineinpasst oder daneben läuft. */
+  @media (max-width: 699px) {
+    .fl-bild { height: auto; margin-top: 1.5rem; } .fl-bild > svg, .fl-kasten { display: none; }
+    .fl ul { display: grid; gap: 0.5rem; }
+    .fl li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; min-height: 3.5rem; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 0.9rem; background: oklch(25% 0.045 262); padding: 0.5rem 0.6rem 0.5rem 0.55rem; transition: border-color 0.4s; }
+    .fl[data-weg='fest'] li.aussen { border-color: color-mix(in oklab, var(--warm) 55%, transparent); }
+    .fl li > span { position: static; width: auto; translate: none; }
+    .fl-was { justify-content: flex-start; gap: 0.65rem; border: 0; background: none; padding: 0; text-align: left; font-size: 0.95rem; line-height: 1.25rem; }
+    .fl-was i { display: flex; width: 2.1rem; height: 2.1rem; flex: none; align-items: center; justify-content: center; border-radius: 0.55rem; background: rgb(255 255 255 / 0.12); color: #a9c8f3; }
+    .fl-wie { border-radius: 99px; padding: 0.35rem 0.75rem 0.35rem 0.6rem; font-size: 0.82rem; line-height: 1.15rem; white-space: nowrap; } .fl-wie > span { display: inline-flex; align-items: center; justify-self: end; gap: 0.35rem; }
+    .fl-wie svg { display: block; flex: none; color: #a9c8f3; } .fl[data-weg='fest'] .aussen .fl-wie svg { color: var(--warm); } .fl[data-weg='eigen'] .fl-wie svg { color: #fff; }
+    .fl[data-weg='fest'] .aussen .fl-wie { box-shadow: none; }
+    .fl-ende { position: static; width: auto; height: auto; margin-top: 0.75rem; translate: none; }
+    .fl-ende > span { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.9rem; border-radius: 0.9rem; padding: 0.9rem 1rem; text-align: left; }
+    .fl-ende i { display: flex; width: 2.6rem; height: 2.6rem; grid-row: span 3; align-items: center; justify-content: center; border-radius: 99px; background: var(--warm); color: oklch(24% 0.06 50); } .fl-ende .e i { background: #fff; color: #2c578f; }
+    .fl-ende b { writing-mode: horizontal-tb; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.9rem; letter-spacing: -0.03em; }
+    .fl-ende :is(em, small) { position: static; width: auto; height: auto; clip-path: none; } .fl-ende em { font-size: 0.98rem; line-height: 1.3rem; font-weight: 600; } .fl-ende small { font-size: 0.82rem; line-height: 1.2rem; color: rgb(255 255 255 / 0.72); }
+    .fl-n { margin-top: 1.5rem; text-align: left; font-size: 1.15rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fl .lauf { animation: none; } }
+</style>
+<script>
+  import { jeElement, ruhig } from '../werkzeuge/start';
+  import { breit, schmal, strang } from './fluss';
+  jeElement('[data-fluss]', (root) => {
+    const knoepfe = [...root.querySelectorAll<HTMLButtonElement>('[data-zu]')];
+    const gruppen = [...root.querySelectorAll<SVGSVGElement>('svg[data-mass]')].map((svg) => ({
+      mass: svg.dataset.mass === 'breit' ? breit : schmal,
+      straenge: [...svg.querySelectorAll('g')].map((g) => [...g.querySelectorAll('path')]),
+    }));
+    let beruehrt = false;
+    let t = 1;
+    let bild = 0;
+    const malen = (wert: number) => {
+      t = wert;
+      root.style.setProperty('--t', wert.toFixed(4));
+      gruppen.forEach(({ mass, straenge }) => straenge.forEach((pfade, k) => {
+        const d = strang(mass, k, wert);
+        pfade.forEach((p) => p.setAttribute('d', d));
+      }));
+    };
+    const zeigen = (weg: string, sofort = false) => {
+      root.dataset.weg = weg;
+      knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.zu === weg)));
+      const ziel = weg === 'fest' ? 1 : 0;
+      cancelAnimationFrame(bild);
+      if (sofort || ruhig()) return malen(ziel);
+      const von = t;
+      const start = performance.now();
+      const schritt = (jetzt: number) => {
+        const x = Math.min(1, Math.max(0, (jetzt - start) / 900));
+        const weich = x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+        malen(von + (ziel - von) * weich);
+        if (x < 1) bild = requestAnimationFrame(schritt);
+      };
+      bild = requestAnimationFrame(schritt);
+    };
+    knoepfe.forEach((k) => k.addEventListener('click', () => { beruehrt = true; zeigen(k.dataset.zu ?? 'fest'); }));
+    const buehne = root.querySelector('.fl-bild');
+    if (ruhig() || !buehne || buehne.getBoundingClientRect().top < window.innerHeight) return;
+    // Erst läuft alles gerade, dann wird es eng.
+    zeigen('eigen', true);
+    const auge = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      auge.disconnect();
+      setTimeout(() => { if (!beruehrt) zeigen('fest'); }, 900);
+    }, { threshold: 0.45 });
+    auge.observe(buehne);
+  });
+</script>

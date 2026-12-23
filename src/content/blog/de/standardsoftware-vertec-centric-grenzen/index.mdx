@@ -1,14 +1,14 @@
 ---
-title: 'Wenn Standardsoftware wie Vertec oder Centric an ihre Grenzen stößt'
-seoTitle: 'Grenzen der Branchensoftware: Vertec, Centric'
-description: 'Wo Branchensoftware an ihre Grenzen stößt: Vertec in der Beratung, Centric im Textilhandel. Drei Signale aus echten Ablöseprojekten.'
+title: 'Wenn Vertec nicht mehr zum Betrieb passt'
+seoTitle: 'Vertec-Alternative: bleiben, ergänzen oder ablösen?'
+description: 'Vertec ablösen oder bleiben? Drei Signale, dass die Branchensoftware nicht mehr passt, die Alternativen dazu und wie eine Ablösung im laufenden Betrieb abläuft.'
 publishedAt: 2026-04-20
-updatedAt: 2026-08-21
+updatedAt: 2026-12-23
 author: 'Marten Prieß'
-image: './hero.png'
-imageAlt: 'Standardsoftware stößt an Grenzen: Custom-Felder, Workarounds und parallele Excel-Welten'
+image: './teaser.png'
+imageAlt: 'Vertec: bleiben, ergänzen oder ablösen?'
 tags:
-  ['standardsoftware', 'branchensoftware', 'vertec', 'centric', 'individualsoftware', 'migration']
+  ['standardsoftware', 'branchensoftware', 'vertec', 'fkc', 'individualsoftware', 'migration']
 doors: ['abloesung']
 featured: true
 draft: false
@@ -22,13 +22,13 @@ import Button from '@/components/ui/form/Button/Button.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import { contactLinks } from '@/data/rocketbase';
 
-In den letzten Jahren haben wir mehrere Ablöseprojekte rund um bekannte Business-Standardsoftware begleitet: Vertec im Professional-Services-Umfeld, Centric im Textilhandel. Die Branchen sind verschieden, die Geschichte ist dieselbe. Wer heute an die Grenzen seiner Branchensoftware stößt, ob Speditionssoftware, Warenwirtschaft oder Handwerkerlösung, erzählt sie meistens auch.
+Bei der [FKC CONSULT GmbH](/referenzen/fkc-consulting/) haben wir Vertec abgelöst: über fünfzig Mitarbeiter, mehr als 700 Kunden, über zwanzig Jahre Kundenhistorie, die mit umziehen musste. Die Frage dahinter stellen sich viele Beratungen und Ingenieurbüros, die mit Vertec arbeiten. Bleiben, etwas danebenstellen oder wechseln?
 
-Vertec und Centric sind gute Produkte. Sie lösen reale Probleme für viele Unternehmen, und in den meisten Fällen bleiben sie die richtige Wahl. Interessant ist der Punkt, an dem das Verhältnis kippt: ab wann arbeitet ein Unternehmen gegen sein System statt damit?
+Vertec ist ein gutes Produkt. Zeiterfassung, Projekte und Fakturierung für Dienstleister deckt es ordentlich ab, und für die meisten Häuser bleibt es die richtige Wahl. Interessant ist der Punkt, an dem das Verhältnis kippt: Ab wann arbeitet ein Betrieb gegen sein System statt damit? Was folgt, gilt für andere Branchensoftware genauso. Wir schreiben es an dem Beispiel auf, das wir aus eigener Arbeit kennen.
 
 ## Das immer gleiche Muster
 
-Am Anfang sahen diese Projekte verblüffend ähnlich aus:
+Der Weg bis zu diesem Punkt sieht in den meisten Häusern ähnlich aus:
 
 <div className="not-prose my-10 grid gap-4 sm:grid-cols-2" data-reveal="fade-up">
   <div className="border-border bg-background-secondary rounded-2xl border p-5">
@@ -77,7 +77,7 @@ Am Anfang sahen diese Projekte verblüffend ähnlich aus:
         <Icon name="alert-triangle" size="sm" />
       </span>
       <p className="text-brand-600 text-xs font-semibold tracking-[0.18em] uppercase">
-        Flickschusterei
+        Behelfe
       </p>
     </div>
     <p className="text-foreground mt-2 text-sm leading-6">
@@ -127,17 +127,17 @@ Die Ursache liegt nicht an der Software selbst, sondern an der Bauart von Standa
       Standardsoftware verkauft sich über Breite: für 15 Mitarbeiter genauso wie für 400, für
       Kanzleien wie für Digitalagenturen. Bezahlt wird diese Breite mit Konfigurierbarkeit:
       Custom-Felder, freie Workflows, generische Reporting-Engines. Hat euer Geschäft eigene Kanten,
-      wird aus Konfiguration schnell Flickschusterei.
+      wird aus Konfiguration schnell ein Behelf nach dem anderen.
     </p>
   </div>
   <div className="border-border bg-background-secondary rounded-2xl border p-6">
     <p className="text-brand-600 font-mono text-xs font-semibold tracking-wider">02</p>
     <p className="font-display text-foreground mt-2 text-lg leading-snug font-semibold">
-      Schnittstellen aus einer anderen Zeit
+      Schnittstellen für einzelne Datensätze
     </p>
     <p className="text-foreground-secondary mt-3 text-sm leading-6">
-      Datenbankschemata aus den frühen 2000ern, SOAP-APIs mit einer REST-Fassade überklebt,
-      CSV-Import mit fester Spaltenreihenfolge. Innerhalb der Software merkt man davon nichts. Beim
+      Die Schnittstellen einer Branchensoftware sind für den Austausch einzelner Datensätze gebaut:
+      ein Kunde, ein Projekt, eine Rechnung. Innerhalb der Software merkt man davon nichts. Beim
       ersten Anbinden von CRM, Data Warehouse oder BI schon.
     </p>
   </div>
@@ -148,15 +148,13 @@ Die Ursache liegt nicht an der Software selbst, sondern an der Bauart von Standa
     </p>
     <p className="text-foreground-secondary mt-3 text-sm leading-6">
       Jedes größere Release wirft dieselben Fragen auf: Läuft der Workaround weiter? Hat sich das
-      Feld-Verhalten geändert? Funktioniert das Reporting noch? Wir hatten Kunden, die Updates zwei
-      Jahre lang verschoben haben, aus reiner Risikoabwägung.
+      Feld-Verhalten geändert? Funktioniert das Reporting noch? Manche Häuser verschieben Updates
+      deshalb über Jahre, aus reiner Risikoabwägung.
     </p>
   </div>
 </div>
 
-An diesem Punkt ist aus der Standardsoftware Legacy-Software geworden, also Altsoftware, nur dass die Lizenzgebühren weiterlaufen.
-
-Es fehlt in diesen Häusern nie an Software. Der Bitkom hat 2024 gut 1.100 Unternehmen ab 20 Beschäftigten befragt: 98 Prozent setzen mindestens eine ERP-Lösung ein, 91 Prozent ein CRM. Die Systeme sind also da. Die Frage ist, ob sie zum eigenen Geschäft passen.
+An diesem Punkt verhält sich die Standardsoftware wie Altsoftware: Niemand fasst sie mehr gern an, und die Lizenz läuft weiter.
 
 ## Womit die Gespräche anfangen
 
@@ -204,6 +202,8 @@ Die technische Diskussion kommt später. Und dann gibt es zwei mögliche Antwort
     </div>
   </div>
 </div>
+
+Eine dritte Antwort gehört dazu: ein anderes Standardprodukt. Wer nach einer Vertec-Alternative sucht, meint meist genau das. Für ein Haus unter dreißig Leuten mit branchenüblichem Ablauf ist es oft der vernünftigere Weg, und dafür sind wir die Falschen.
 
 Antwort B passt längst nicht immer. Wenn sie passt, dann aus einem einfachen Grund: Eine eigene Anwendung darf spezifisch sein. Sie bildet genau ein Geschäftsmodell ab, nämlich eures. Die Logik steht im Datenmodell statt in einer Sammlung von Custom-Feldern, deren Bedeutung irgendwo dokumentiert ist.
 
@@ -269,7 +269,7 @@ Mit dem Satz "wir lösen jetzt ab" sind wir vorsichtig. In unseren Projekten hat
   <div className="border-border bg-background-secondary relative rounded-2xl border p-6">
     <p className="text-brand-600 font-mono text-xs font-semibold tracking-wider">Phase 1</p>
     <p className="font-display text-foreground mt-2 text-lg leading-snug font-semibold">
-      Discovery
+      Workshop
     </p>
     <p className="text-foreground-secondary mt-3 text-sm leading-6">
       Aufgenommen werden die tatsächlichen Kernprozesse. Was muss das Unternehmen
@@ -293,7 +293,8 @@ Mit dem Satz "wir lösen jetzt ab" sind wir vorsichtig. In unseren Projekten hat
     </p>
     <p className="text-foreground-secondary mt-3 text-sm leading-6">
       Die neue Lösung läuft parallel zur alten. Daten werden importiert, Teilbereiche schrittweise übergeben. Altwerte
-      werden übernommen, die Historie bleibt nutzbar.
+      werden übernommen, die Historie bleibt nutzbar. Der erste Bereich läuft nach vier bis sechs
+      Wochen, jeder weitere braucht ein bis drei Monate.
     </p>
   </div>
   <div className="border-brand-300 bg-card dark:border-brand-800 relative rounded-2xl border p-6 shadow-[0_22px_55px_rgba(34,43,74,0.08)]">
@@ -303,12 +304,14 @@ Mit dem Satz "wir lösen jetzt ab" sind wir vorsichtig. In unseren Projekten hat
     </p>
     <p className="text-foreground-secondary mt-3 text-sm leading-6">
       Erst wenn die neue Lösung den kompletten Prozess abdeckt und stabil läuft, wird die Altlösung
-      heruntergefahren. Keine Deadline-Kompromisse.
+      heruntergefahren. Der Stichtag steht im Plan, abgeschaltet wird trotzdem erst, wenn es läuft.
     </p>
   </div>
 </div>
 
 Das ist weniger spektakulär als ein Komplettaustausch, dafür risikoärmer. Für den Mittelstand ist es meist der einzig gangbare Weg, weil das Tagesgeschäft weiterlaufen muss. Wie wir eine Ablösung konkret angehen, steht auf der Seite [Standardsoftware ablösen](/standardsoftware-abloesung/).
+
+Bei FKC hat der Umbau elf Monate gedauert, von März 2025 bis Februar 2026, bei laufendem Betrieb. Ein vergleichbares Projekt würden wir heute in vier bis sechs Monaten umsetzen, weil die Bausteine von damals inzwischen bereitliegen. Wie es dem Betrieb vor und nach dem Wechsel ging, erzählt der Geschäftsführer in der [Fallstudie](/blog/fkc-standardsoftware-individualloesung/).
 
 ## Wann Standardsoftware die richtige Wahl bleibt
 
@@ -363,21 +366,3 @@ In vier Konstellationen raten wir aktiv vom Eigenbau ab:
 
 In allen diesen Fällen ist eine Individualentwicklung teuer und bringt wenig. Wir sagen das in Erstgesprächen auch so, wenn es so ist.
 
-<div className="not-prose my-10" data-reveal="fade-up">
-  <div className="border-border bg-background-secondary rounded-2xl border p-6 sm:p-7">
-    <p className="text-brand-600 text-xs font-semibold tracking-[0.18em] uppercase">Quellen</p>
-    <ul className="mt-4 space-y-3 text-sm leading-6 [&_li>a>p]:inline [&_li>p]:inline">
-      <li className="text-foreground-secondary">
-        <a
-          href="https://www.bitkom.org/Digital-Office-Index-2024"
-          className="text-brand-600 hover:text-brand-500 dark:text-brand-400 dark:hover:text-brand-300 underline underline-offset-2"
-        >
-          Bitkom, Digital Office Index 2024
-        </a>
-        , Bitkom Research, September 2024. 1.103 Unternehmen ab 20 Beschäftigten in Deutschland,
-        telefonische Befragung. 98 Prozent setzen mindestens eine ERP-Lösung ein, 91 Prozent ein
-        CRM.
-      </li>
-    </ul>
-  </div>
-</div>

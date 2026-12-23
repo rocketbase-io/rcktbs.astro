@@ -63,8 +63,10 @@ interface Props {
   vergleichKurz?: boolean;
   /** Kontakt am Ende: Terminbuchung oder Quiz mit Rückruf. Standard: Seite bucht, Funnel fragt. */
   kontakt?: 'termin' | 'quiz';
+  /** Tür-Seiten mit Terminbuchung: Knopf im Hero, springt zum Kontakt. */
+  heroKnopf?: boolean;
 }
-const { tor, modus = 'funnel', headline = tor.headline, faqs = tor.fragenUndAntworten, blogTuer, zitat, mehrTitel, vergleichKurz = false } = Astro.props;
+const { tor, modus = 'funnel', headline = tor.headline, faqs = tor.fragenUndAntworten, blogTuer, zitat, mehrTitel, vergleichKurz = false, heroKnopf = false } = Astro.props;
 const headlineTeile = headline.split('|');
 /** Kompakter Hero mit Fakten-Kacheln (nur Tore mit `faktenKarten`). */
 const kompakt = !!tor.faktenKarten?.length;
@@ -84,7 +86,9 @@ const varianten = !istSeite && tor.varianten?.length ? tor.varianten : null;
  * Software-Check (nur Formular): Knopf auch mobil im ersten Bildschirm und das Bild darunter. Ohne
  * Knopf oben kam der Kontakt erst über die Leiste nach dem Scrollen (Welle 3: 0 Leads, 2026-11-23).
  */
-const ctaVorBild = nurFormular && !istSeite;
+const ctaVorBild = (nurFormular || !!tor.ctaOben) && !istSeite;
+/** Ablöse-Seiten: H1 mit langem Wort, bei 1024 px schmaler gesetzt, Hintergrund ohne Linien im Text. */
+const langesWort = heroKnopf || !!tor.ctaOben;
 const mitFall = Astro.slots.has('fall');
 
 const martenBild = await getImage({ src: founderPortrait, width: 112, format: 'webp' });
@@ -121,7 +125,7 @@ const quizProps = {
 };
 ---
 
-<section class:list={['schlank-hero relative overflow-x-clip', kompakt && 'ohne-deko']}>
+<section class:list={['schlank-hero relative overflow-x-clip', (kompakt || langesWort) && 'ohne-deko']}>
   <Blueprint />
   <div
     class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_60%_50%_at_30%_40%,var(--color-background)_0%,transparent_75%)] opacity-80"
@@ -154,7 +158,9 @@ const quizProps = {
         lang="de"
         class:list={[
           'font-display text-foreground mt-3 text-[2rem] leading-[1.1] font-bold tracking-tight text-balance sm:text-[2.75rem] sm:leading-[1.08]',
-          kompakt ? 'lg:text-[3.25rem] lg:leading-[1.06]' : 'lg:text-[3.75rem] lg:leading-[1.05]',
+          kompakt ? 'lg:text-[3.25rem] lg:leading-[1.06]' : langesWort
+              ? 'lg:text-[2.6rem] xl:text-[3.75rem] xl:leading-[1.05]'
+              : 'lg:text-[3.75rem] lg:leading-[1.05]',
         ]}
         data-hero-h1
       >
@@ -196,7 +202,7 @@ const quizProps = {
         )
       }
     </div>
-    <div class:list={['min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center', ctaVorBild && 'max-lg:order-last', kompakt && 'lg:pl-4']}>
+    <div class:list={['min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center', (ctaVorBild || heroKnopf) && 'max-lg:order-last', kompakt && 'lg:pl-4']}>
       <slot name="hero" />
     </div>
     <div class:list={['lg:self-start', kompakt && 'sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-4']}>
@@ -209,15 +215,21 @@ const quizProps = {
                 <Icon name="arrow-right" size="sm" />
               </Button>
             )}
-            <Button variant="link" href="#beweis">
-              So funktioniert es
+            {heroKnopf && !mitQuiz && (
+              <Button size="lg" href="#kontakt">
+                Kostenloses Erstgespräch
+                <Icon name="arrow-right" size="sm" />
+              </Button>
+            )}
+            <Button variant="link" href={heroKnopf ? '#ausprobieren' : '#beweis'}>
+              {heroKnopf ? 'Erst ausprobieren' : 'So funktioniert es'}
               <Icon name="arrow-right" size="sm" />
             </Button>
           </div>
         ) : (
           <div class:list={[kompakt ? 'mb-4 sm:mb-0' : 'mb-4', ctaVorBild ? 'block' : 'hidden sm:block']}>
             <Button size="lg" href="#quiz" class={ctaVorBild ? 'max-sm:w-full' : undefined}>
-              {heroCta}
+              {tor.ctaOben ? <><span class="sm:hidden">Erstgespräch anfragen</span><span class="max-sm:hidden">{heroCta}</span></> : heroCta}
               <Icon name="arrow-right" size="sm" />
             </Button>
           </div>
@@ -313,9 +325,10 @@ const quizProps = {
                 <p class="font-display text-foreground mt-4 text-lg leading-6 font-bold text-balance lg:text-base xl:text-lg">{k.sorge}</p>
                 <p class="text-foreground-secondary mt-1.5 mb-4 text-[0.9rem] leading-6">{k.text}</p>
                 <div class="bg-brand-500/[0.06] mt-auto rounded-xl px-4 py-2.5 lg:mt-0 lg:h-full">
-                  <p class="text-brand-600 dark:text-brand-300 font-mono text-[0.65rem] font-semibold tracking-[0.18em] uppercase">Wir prüfen</p>
+                  <p class="text-brand-600 dark:text-brand-300 font-mono text-[0.65rem] font-semibold tracking-[0.18em] uppercase">{tor.probleme?.pruefenLabel ?? 'Wir prüfen'}</p>
                   <p class="text-foreground mt-1 flex gap-2 text-[0.9rem] leading-6 font-semibold">
-                    <Icon name="check" size="sm" class="text-brand-500 mt-1 shrink-0" />
+                    {/* Haken nur beim „Wir prüfen“, vor einer schlechten Nachricht wäre er falsch. */}
+                    {!tor.probleme?.pruefenLabel && <Icon name="check" size="sm" class="text-brand-500 mt-1 shrink-0" />}
                     {k.pruefen}
                   </p>
                 </div>
@@ -374,6 +387,9 @@ const quizProps = {
     </section>
   )
 }
+
+{/* Slot `nachProbleme`: eigene, ganze Abschnitte direkt nach den Sorgen (Ablöse-Seiten: Mockups). */}
+<slot name="nachProbleme" />
 
 {/* Mit Fall (Slot `fall`) wandern die Logos nach unten zum Fall, sonst stehen sie hier. */}
 {!mitFall && <ClientLogoStrip heading="Aus Projekten mit" logos={tor.logos} variant="light" uniform class="py-8" />}
@@ -479,7 +495,8 @@ const quizProps = {
   )
 }
 
-<section id="heute" class:list={['scroll-mt-20 pb-14 lg:pb-32', mitFall && 'pt-14 lg:pt-32', tor.ohneVergleich && 'hidden']}>
+{!tor.ohneVergleich && (
+<section id="heute" class:list={['scroll-mt-20 pb-14 lg:pb-32', mitFall && 'pt-14 lg:pt-32']}>
   <div class="container max-w-6xl">
     <h2 class="font-display text-foreground text-2xl font-bold tracking-tight text-balance sm:text-4xl">
       {tor.vergleichTitel}
@@ -519,6 +536,7 @@ const quizProps = {
     }
   </div>
 </section>
+)}
 
 {
   mehrTitel && (
@@ -592,6 +610,7 @@ const quizProps = {
 <section
   class:list={[
     tor.faqAbgesetzt ? 'bg-background-secondary border-border border-y py-14 lg:py-24' : 'pt-14 lg:pt-28',
+    heroKnopf && 'pb-14 lg:pb-24',
   ]}
 >
   {/* Abgesetzt: zweispaltig in derselben Breite wie die Abschnitte darüber (max-w-6xl), Überschrift

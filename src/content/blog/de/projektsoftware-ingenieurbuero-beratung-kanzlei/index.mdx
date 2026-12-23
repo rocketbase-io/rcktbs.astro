@@ -3,10 +3,10 @@ title: "Wenn die Projektsoftware nicht mehr mitwächst"
 seoTitle: "Projektsoftware für Ingenieurbüros: 4 Warnsignale"
 description: "Ingenieurbüros, Beratungen und Kanzleien nutzen dieselben Projektsysteme - und stoßen an dieselben Grenzen. Vier Signale, dass die Software bremst."
 publishedAt: 2026-08-20
-updatedAt: 2026-08-21
+updatedAt: 2026-12-24
 author: "Marten Prieß"
-image: "./hero.png"
-imageAlt: "Astronaut über Pläne und Unterlagen an einem Arbeitstisch gebeugt"
+image: './teaser.png'
+imageAlt: 'Vier Signale, dass die Projektsoftware im Ingenieurbüro, in der Beratung oder Kanzlei bremst'
 tags:
   [
     'projektsoftware',
@@ -160,8 +160,7 @@ Ein einzelnes Signal ist normal. Kritisch wird es, wenn drei oder vier gleichzei
           Treffen drei oder vier Signale bei euch zu?
         </p>
         <p className="text-foreground-secondary mt-1.5 text-sm leading-6">
-          In einer halben Stunde lässt sich einordnen, ob eine Ablösung sich rechnet oder der
-          Bestand noch trägt.
+          In einer halben Stunde lässt sich einordnen, ob ein genauerer Blick lohnt oder der Bestand noch trägt.
         </p>
       </div>
       <div className="shrink-0">
@@ -176,7 +175,7 @@ Ein einzelnes Signal ist normal. Kritisch wird es, wenn drei oder vier gleichzei
 
 ## Ein konkreter Fall aus der Beratung
 
-Bei [FKC Consulting](/referenzen/fkc-consulting/) lag genau diese Konstellation vor. Eine etablierte Standardsoftware sollte das Beratungsgeschäft tragen, wurde aber binnen weniger Jahre eher zur Last: Der eigene Angebots- und Projektprozess passte nur über Umwege hinein, das Team fing immer mehr von Hand auf, und für Steuerung und Prognosen fehlten die Auswertungen im nötigen Detail.
+Bei [FKC CONSULT GmbH](/referenzen/fkc-consulting/) lag genau diese Konstellation vor. Eine etablierte Standardsoftware sollte das Beratungsgeschäft tragen, wurde aber binnen weniger Jahre eher zur Last: Der eigene Angebots- und Projektprozess passte nur über Umwege hinein, das Team fing immer mehr von Hand auf, und für Steuerung und Prognosen fehlten die Auswertungen im nötigen Detail.
 
 Der entscheidende Konstruktionsfehler saß tiefer als in der Bedienung. **Angebot und Durchführung waren im Standard so miteinander verwoben, dass sich Plan und Ergebnis kaum noch gegenüberstellen ließen.** Damit fällt die wichtigste Steuerungsfrage eines projektgetriebenen Hauses weg: Haben wir das geliefert, was wir kalkuliert haben, und wo genau sind wir davon abgewichen?
 
@@ -211,7 +210,7 @@ Der entscheidende Konstruktionsfehler saß tiefer als in der Bedienung. **Angebo
   </div>
 </div>
 
-Wichtig an diesem Fall ist weniger die Technik als die Reihenfolge: Aufgenommen wurde **der reale Prozess, nicht die bestehende Systemlandschaft**. Erst danach wurden Datenmigration und Anwendung geplant. Bestandsdaten aus proprietären Strukturen wurden herausgelöst, bereinigt und übernommen, die Historie blieb nutzbar.
+Wichtig an diesem Fall ist weniger die Technik als die Reihenfolge: Maßgeblich ist **der reale Prozess, nicht die bestehende Systemlandschaft**. Heute nehmen wir ihn auf, bevor Datenmigration und Anwendung geplant werden. Bei FKC haben wir einen Teil davon erst im Projekt nachgeholt, wie die [Fallstudie](/blog/fkc-standardsoftware-individualloesung/) beschreibt. Bestandsdaten aus proprietären Strukturen wurden herausgelöst, bereinigt und übernommen, die Historie blieb nutzbar.
 
 Das Muster dahinter ist übertragbar: Ein Ingenieurbüro rechnet über Leistungsphasen statt über Beratungstage, eine Kanzlei über Gegenstandswerte und Zeithonorare. Die Fachlogik unterscheidet sich, die Frage dahinter ist dieselbe.
 
@@ -272,7 +271,17 @@ Zwischen "alles bleibt" und "alles neu" liegen drei Wege, die in solchen Diskuss
   </div>
 </div>
 
-Wie so eine Ablösung schrittweise abläuft, von der Bestandsaufnahme über den Schnitt bis zur Abschaltung, steht auf der Seite [Standardsoftware ablösen](/standardsoftware-abloesung/). Dass dasselbe Muster auch außerhalb von Professional Services auftritt, zeigt der Artikel zu den [Grenzen der Branchensoftware](/blog/standardsoftware-vertec-centric-grenzen/).
+Wie so eine Ablösung schrittweise abläuft, von der Bestandsaufnahme über den Schnitt bis zur Abschaltung, steht auf der Seite [Standardsoftware ablösen](/standardsoftware-abloesung/). Was das für Häuser bedeutet, die mit Vertec arbeiten, steht im Artikel [Wenn Vertec nicht mehr zum Betrieb passt](/blog/standardsoftware-vertec-centric-grenzen/).
+
+## Worauf es bei der Datenübernahme ankommt
+
+Die häufigste Sorge vor einer Ablösung betrifft die alten Daten. Zu Recht: In ihnen steckt, was ein Kunde über die Jahre eingebracht hat, und kein Büro will das am Stichtag verlieren.
+
+Bei der FKC CONSULT GmbH lagen in der Branchensoftware nur die letzten drei Jahre. Projekte und Rechnungen davor steckten in älteren Systemen. Beides haben wir eingelesen und bereinigt, heute liegen über zwanzig Jahre Kundenhistorie in einer Anwendung.
+
+Drei Dinge haben sich dabei bewährt. Übernommen wird in Probeläufen, lange vor dem Stichtag, in eine Kopie, mit der das Team ein paar Tage arbeitet. Nach jedem Lauf werden Anzahlen und Summen zwischen alt und neu abgeglichen: so viele Kunden, so viele Projekte, dieser Rechnungsbetrag je Jahr. Und was nicht passt, etwa doppelt angelegte Kunden oder Felder, die über die Jahre drei Bedeutungen hatten, wird mit den Leuten geklärt, die es wissen, bevor es zählt.
+
+Eine Einschränkung gehört dazu. Gebaut haben wir das für eine Beratung. Umgezogen sind Kunden, Projekte und Rechnungen. In einem Ingenieurbüro kommen Zeichnungen und Berechnungen dazu, und die bleiben in der Fachsoftware, in der sie entstehen.
 
 ## Wann ihr beim Bestand bleiben solltet
 

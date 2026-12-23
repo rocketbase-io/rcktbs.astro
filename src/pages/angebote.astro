@@ -37,12 +37,12 @@ const ebenen: Ebene[] = [
   { titel: 'Beim Kunden', text: 'Der Kunde sieht das Angebot online in eurem Design.', image: kundeStart, alt: 'Angebotsseite beim Kunden mit Abschnitten und Leistungen' },
   { titel: 'Zusage', text: 'Der Kunde sagt mit einem Klick zu.', image: kundeAnnahme, alt: 'Zusage auf der Angebotsseite mit wählbaren Leistungen und Summe' },
 ];
-const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'bonprix-collection-planning')?.testimonial;
+const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'fkc-consulting')?.testimonial;
 ---
 
 <LandingLayout
-  title="Angebotssoftware nach eurer Kalkulation"
-  description="Software zur Angebotserstellung, die eure Preise rechnet wie eure Excel. Ihr seht den Gewinn vor dem Versand, der Kunde sagt online per Klick zu."
+  title="Angebotskalkulation-Software nach eurer Regel"
+  description="Software für Angebotskalkulation und Angebotserstellung, die eure Preise rechnet wie eure Excel. Ihr seht den Gewinn vor dem Versand, der Kunde sagt online per Klick zu."
   lang="de"
   extraSchemas={[serviceSchema, faqSchema]}
 >

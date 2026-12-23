@@ -30,7 +30,8 @@
     "test": "vitest",
     "test:e2e": "playwright test",
     "og:capture": "tsx scripts/capture-og-screenshots.ts",
-    "check:links": "tsx scripts/check-links.ts"
+    "check:links": "tsx scripts/check-links.ts",
+    "blog:teaser": "tsx scripts/blog-teaser/build.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",

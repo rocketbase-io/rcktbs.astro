@@ -1,0 +1,86 @@
+---
+/**
+ * Cockpit je Rolle, nach dem Vorbild der laufenden Kundenlösung (dort gibt es
+ * Geschäftsführung, Vertrieb, Team, Finanzen und weitere). Alle Werte sind Beispiele.
+ */
+import Fenster from './Fenster.astro';
+import { auslastungHeute, monate } from './rechnen';
+type Kachel = [string, string];
+const umsatz = [310, 285, 340, 372, 355, 390, 402, 348, 415, 430, 405, 380];
+const plan = [300, 300, 330, 350, 360, 380, 390, 360, 400, 410, 420, 400];
+const rollen: { id: string; t: string; kacheln: Kachel[]; bild: { t: string; werte: number[]; einheit: string; max: number; soll?: number[]; ab?: number; linie?: number } }[] = [
+  { id: 'chef', t: 'Geschäftsführung', kacheln: [['Umsatz bis heute', '3,65 Mio. €'], ['Bleibt übrig', '27 %'], ['Team ausgelastet', '86 %'], ['Noch nicht bezahlt', '96.400 €']],
+    bild: { t: 'Umsatz im Monat, in Tausend Euro', werte: umsatz, soll: plan, ab: 11, einheit: 'Tsd. €', max: 460 } },
+  { id: 'vertrieb', t: 'Vertrieb', kacheln: [['Offene Angebote', '41'], ['Angebote mit Zusage', '38 %'], ['Bis zur Zusage', '19 Tage'], ['Heute nachfassen', '5']],
+    bild: { t: 'Gewonnene Aufträge im Monat', werte: [6, 5, 8, 9, 7, 10, 11, 7, 12, 13, 9, 8], ab: 11, einheit: 'Aufträge', max: 14 } },
+  { id: 'team', t: 'Teamleitung', kacheln: [['Team ausgelastet', '86 %'], ['Heute nicht da', '3'], ['Noch einzuplanen', '34 Tage'], ['Wird bald frei', 'Aylin']],
+    bild: { t: 'Auslastung in den nächsten zwölf Monaten, in Prozent', werte: auslastungHeute, einheit: '%', max: 115, linie: 100 } },
+  { id: 'geld', t: 'Buchhaltung', kacheln: [['Noch nicht bezahlt', '96.400 €'], ['Überfällig', '8.700 €'], ['Kunden zahlen nach', '16 Tagen'], ['Rechnungen zu schreiben', '12']],
+    bild: { t: 'Zahlungen im Monat, in Tausend Euro', werte: [290, 305, 300, 338, 361, 349, 384, 372, 366, 408, 395, 370], ab: 11, einheit: 'Tsd. €', max: 440 } },
+];
+const zeigen = rollen.map((r) => ({
+  ...r,
+  saeulen: r.bild.werte.map((v, m) => ({
+    kommt: m >= (r.bild.ab ?? 12),
+    tip: `${monate[m]}: ${v} ${r.bild.einheit}${m >= (r.bild.ab ?? 12) ? ' erwartet' : ''}`,
+    stil: `height:${(v / r.bild.max) * 100}%`,
+  })),
+  linie: r.bild.soll?.map((v, m) => `${((m + 0.5) / 12) * 100},${100 - (v / r.bild.max) * 100}`).join(' '),
+}));
+---
+<Fenster aktiv="cockpit" titel="Cockpit">
+  <div data-cockpit>
+    <div class="co-rollen" role="tablist" aria-label="Cockpit für">{rollen.map((r, i) => <button type="button" role="tab" id={`co-t-${r.id}`} aria-controls={`co-p-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{r.t}</button>)}</div>
+    <div class="grid">
+      {zeigen.map((r, i) => (
+        <div class="co-panel" role="tabpanel" id={`co-p-${r.id}`} aria-labelledby={`co-t-${r.id}`} hidden={i > 0}>
+          <div class="co-kacheln">{r.kacheln.map(([t, z]) => <div class="k"><p class="k-t">{t}</p><p class="k-z mt-1">{z}</p></div>)}</div>
+          <div class="co-unten">
+            <div><p class="flex flex-wrap items-baseline justify-between gap-2"><span class="k-t">{r.bild.t}</span>{r.bild.ab && <span class="k-n co-leg">{r.linie && <span class="plan">geplant</span>}<span class="kommt">erwartet</span></span>}</p>
+              <div class="saeulen mt-5" style="--h:clamp(9rem, 17vw, 12.5rem)" role="img" aria-label={`${r.bild.t}, Januar bis Dezember`}>
+                {r.bild.linie && <p class="linie-h" style={`bottom:${(r.bild.linie / r.bild.max) * 100}%`}><b>voll, 100 %</b></p>}
+                {r.saeulen.map((x) => <span data-tip={x.tip}><i style={x.stil} class:list={[x.kommt && 'kommt']} /></span>)}
+                {r.linie && <svg class="co-linie" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={r.linie} /></svg>}
+              </div>
+              <div class="achse" aria-hidden="true">{monate.map((m) => <span>{m}</span>)}</div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Fenster>
+<style is:global>
+  .co-rollen { display: flex; gap: 0.25rem; overflow-x: auto; margin-bottom: 1.6rem; border-radius: 0.8rem; background: var(--mk-flaeche); padding: 0.25rem; scrollbar-width: none; }
+  .co-rollen button { min-height: 2.75rem; flex: 1 0 auto; cursor: pointer; border-radius: 0.6rem; padding: 0 1rem; font-size: 0.92rem; font-weight: 600; color: var(--color-foreground-muted); transition: background-color 0.2s, color 0.2s; }
+  @container (max-width: 479px) { .co-rollen { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; } .co-rollen button { padding: 0 0.5rem; } }
+  .co-rollen [aria-selected='true'] { background: var(--color-card); color: var(--color-foreground); box-shadow: 0 1px 3px oklch(30% 0.05 262 / 0.2); }
+  .co-panel { grid-area: 1 / 1; display: grid; min-width: 0; gap: 1.75rem; transition: opacity 0.35s; } .co-panel[hidden] { display: grid; visibility: hidden; opacity: 0; transition: none; }
+  .co-kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+  .co-kacheln { gap: 1.1rem 1.5rem; } .co-kacheln .k { border: 0; background: none; padding: 0; } .co-kacheln .k-z { margin-top: 0.1rem; }
+  @container (min-width: 480px) { .co-kacheln { grid-template-columns: repeat(4, auto); justify-content: space-between; } .co-kacheln .k-z { font-size: 1.4rem; } }
+  .co-unten { display: grid; gap: 0.85rem; }
+  .co-linie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .co-linie polyline { fill: none; stroke: var(--color-foreground); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+  .co-leg { display: flex; gap: 1rem; } .co-leg span { display: flex; align-items: center; gap: 0.4rem; } .co-leg .plan::before { content: ''; width: 1.1rem; border-top: 2px dashed var(--color-foreground); } .co-leg .kommt::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; background: color-mix(in oklab, var(--c1) 38%, var(--color-card)); }
+</style>
+<script>
+  import { jeElement } from '../werkzeuge/start';
+  jeElement('[data-cockpit]', (root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const waehlen = (i: number, fokus = false) => tabs.forEach((t, j) => {
+      t.setAttribute('aria-selected', String(i === j));
+      t.tabIndex = i === j ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = i !== j;
+      if (i === j && fokus) t.focus();
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => waehlen(i));
+      t.addEventListener('keydown', (e) => {
+        const z = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (z === undefined) return;
+        e.preventDefault();
+        waehlen((z + tabs.length) % tabs.length, true);
+      });
+    });
+  });
+</script>

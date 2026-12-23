@@ -1,0 +1,102 @@
+---
+/**
+ * Leiste unter der Kopfzeile: zeigt beim Scrollen, in welchem Abschnitt man ist und was noch kommt.
+ * Erscheint, sobald der Knopf im Hero aus dem Bild ist. Rechts der Sprung zum Erstgespräch, der im
+ * Kontakt-Abschnitt selbst verschwindet. Ohne JavaScript bleibt die Leiste verborgen, die Seite
+ * funktioniert auch so.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+const punkte = [
+  ['kunden', 'Kunden'],
+  ['klemmt', 'Problem'],
+  ['loesungen', 'Lösungen'],
+  ['umstieg', 'Ablauf'],
+  ['vergleich', 'Vergleich'],
+  ['fragen', 'Fragen'],
+] as const;
+---
+<nav class="ww" aria-label="Abschnitte dieser Seite" data-wegweiser inert>
+  <div class="container ww-innen">
+    <div class="ww-liste" data-liste>
+      <ul>
+        {punkte.map(([id, t]) => <li><a href={`#${id}`} data-ziel={id}>{t}{id === 'loesungen' && <span data-zaehler aria-hidden="true" />}</a></li>)}
+        <li class="ww-strich" data-strich aria-hidden="true" />
+      </ul>
+    </div>
+    <a href="#kontakt" class="ww-knopf"><span class="lang">Erstgespräch vereinbaren</span><span class="kurz">Erstgespräch</span><Icon name="arrow-right" size="sm" /></a>
+  </div>
+</nav>
+<style is:global>
+  .ww { position: fixed; z-index: 40; top: calc(4rem + 1px); left: 0; right: 0; border-bottom: 1px solid var(--color-border); background: color-mix(in oklab, var(--color-background) 90%, transparent); backdrop-filter: blur(14px); translate: 0 -100%; opacity: 0; visibility: hidden; transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s, visibility 0.35s; }
+  .ww.da { translate: 0 0; opacity: 1; visibility: visible; }
+  .ww-innen { display: flex; align-items: center; gap: 0.75rem; }
+  .ww-liste { min-width: 0; flex: 1; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-left: -0.75rem; mask-image: linear-gradient(90deg, transparent, #000 0.75rem, #000 calc(100% - 1.5rem), transparent); } .ww-liste::-webkit-scrollbar { display: none; }
+  .ww ul { position: relative; display: flex; width: max-content; padding-right: 1.5rem; }
+  .ww li > a { display: flex; min-height: 2.9rem; align-items: center; gap: 0.4rem; padding: 0 0.75rem; font-size: 0.92rem; font-weight: 600; white-space: nowrap; color: var(--color-foreground-muted); transition: color 0.25s; }
+  .ww li > a:hover, .ww li > a[aria-current] { color: var(--color-foreground); } .ww a:focus-visible { outline: 2px solid var(--c1); outline-offset: -3px; border-radius: 0.5rem; }
+  .ww [data-zaehler]:not(:empty) { border-radius: 99px; background: color-mix(in oklab, var(--c1) 14%, var(--color-background)); padding: 0 0.45rem; font-size: 0.75rem; line-height: 1.3rem; font-variant-numeric: tabular-nums; color: var(--c1); }
+  .ww-strich { position: absolute; left: 0; bottom: 0; width: var(--b, 0); height: 2.5px; translate: var(--x, 0) 0; border-radius: 99px 99px 0 0; background: var(--c1); opacity: 0; transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s; } .ww-strich.an { opacity: 1; }
+  .ww-knopf { display: inline-flex; flex: none; min-height: 2.5rem; align-items: center; gap: 0.4rem; border-radius: 99px; background: var(--color-foreground); padding: 0 0.95rem 0 1.05rem; font-size: 0.88rem; font-weight: 600; white-space: nowrap; color: var(--color-background); transition: opacity 0.25s, scale 0.25s, visibility 0.25s; } .ww-knopf:hover { opacity: 0.86; } .ww-knopf { line-height: 1; } .ww-knopf svg { display: block; flex: none; transition: translate 0.2s; } .ww-knopf:hover svg { translate: 3px 0; }
+  .ww.am-ziel .ww-knopf { visibility: hidden; opacity: 0; scale: 0.94; }
+  .ww-knopf .lang { display: none; } @media (min-width: 640px) { .ww-knopf .lang { display: inline; } .ww-knopf .kurz { display: none; } .ww li > a { padding: 0 0.9rem; } }
+  /* Sprungziele landen unter Kopfzeile und Leiste */
+  .ab section[id] { scroll-margin-top: calc(4rem + 2.9rem + 2px); }
+  @media (prefers-reduced-motion: no-preference) { html:has(.ww) { scroll-behavior: smooth; } }
+  @media (prefers-reduced-motion: reduce) { .ww, .ww-strich { transition: none; } }
+</style>
+<script>
+  import { jeElement } from '../werkzeuge/start';
+  jeElement('[data-wegweiser]', (nav) => {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-ziel]')];
+    const ziele = links.map((a) => document.getElementById(a.dataset.ziel ?? ''));
+    // Sobald der Knopf im Hero aus dem Bild ist, übernimmt die Leiste.
+    const held = document.querySelector('.ab-held a[href="#kontakt"]') ?? document.querySelector('.ab-held');
+    const kontakt = document.getElementById('kontakt');
+    let folie = { i: 0, n: 0 };
+    const liste = nav.querySelector<HTMLElement>('[data-liste]')!;
+    const strich = nav.querySelector<HTMLElement>('[data-strich]')!;
+    const zaehler = nav.querySelector<HTMLElement>('[data-zaehler]');
+    const kopf = document.querySelector('nav.fixed');
+    let aktiv = -2;
+    let zahl = '';
+    let wartet = false;
+    const zeigen = () => {
+      const a = links[aktiv];
+      strich.classList.toggle('an', !!a);
+      if (!a) return;
+      strich.style.setProperty('--x', `${a.offsetLeft}px`);
+      strich.style.setProperty('--b', `${a.offsetWidth}px`);
+      liste.scrollTo({ left: a.offsetLeft - (liste.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    const messen = () => {
+      wartet = false;
+      if (!nav.isConnected) return window.removeEventListener('scroll', melden);
+      const oben = (kopf?.getBoundingClientRect().bottom ?? 64) + nav.offsetHeight;
+      const linie = oben + (window.innerHeight - oben) * 0.3;
+      const da = !!held && held.getBoundingClientRect().bottom < oben;
+      nav.classList.toggle('da', da);
+      nav.inert = !da;
+      let i = -1;
+      ziele.forEach((z, k) => { if (z && z.getBoundingClientRect().top <= linie) i = k; });
+      const amZiel = !!kontakt && kontakt.getBoundingClientRect().top <= linie;
+      nav.classList.toggle('am-ziel', amZiel);
+      if (amZiel) i = -1;
+      const neu = links[i]?.dataset.ziel === 'loesungen' && folie.n ? `${folie.i + 1}/${folie.n}` : '';
+      if (i === aktiv && neu === zahl) return;
+      if (zaehler && neu !== zahl) zaehler.textContent = neu;
+      zahl = neu;
+      if (i !== aktiv) links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      aktiv = i;
+      zeigen();
+    };
+    function melden() {
+      if (wartet) return;
+      wartet = true;
+      requestAnimationFrame(messen);
+    }
+    document.addEventListener('schau:wechsel', (e) => { folie = (e as CustomEvent<{ i: number; n: number }>).detail; melden(); });
+    window.addEventListener('scroll', melden, { passive: true });
+    window.addEventListener('resize', () => { melden(); zeigen(); });
+    messen();
+  });
+</script>

@@ -1,0 +1,68 @@
+---
+/** Plan gegen Wirklichkeit. Der Regler fährt durch die Wochen, das Ergebnis steht früh fest. */
+import Fenster from './Fenster.astro';
+import { euro, istStunden, planStunden, projektStand } from './rechnen';
+const START = 5;
+const s = projektStand(START);
+const MAX = 150;
+const punkte = (w: number[]) => w.map((v, i) => `${(i / 11) * 100},${100 - (v / MAX) * 100}`).join(' ');
+---
+<Fenster aktiv="projekt" titel="Projekt Nordbau" stand={`Woche ${START} von 12`}>
+  <div class="pj" data-projekt>
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-1"><p class="k-t">Stunden im Projekt</p><p class="k-n flex gap-4"><span class="pj-leg plan">geplant</span><span class="pj-leg ist">gebraucht</span></p></div>
+      <div class="pj-bild" role="img" aria-label="Verlauf der geplanten und gebrauchten Stunden über zwölf Wochen">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {[0, 50, 100].map((v) => <line x1="0" x2="100" y1={100 - (v / MAX) * 100} y2={100 - (v / MAX) * 100} class="gitter" />)}
+          <polyline points={punkte(planStunden)} class="plan" /><polyline points={punkte(istStunden.slice(0, START))} class="ist" data-ist />
+        </svg>
+        <span class="pj-punkt" data-punkt style={`left:${((START - 1) / 11) * 100}%;top:${100 - (s.ist / MAX) * 100}%`}><b data-punktwert>{s.ist} Std.</b></span>
+      </div>
+      <label class="mt-2 block"><span class="k-t">Zieht den Regler durch die Wochen</span><input class="mk-regler" type="range" min="1" max="12" value={START} autocomplete="off" aria-valuetext={`Woche ${START}`} data-woche /></label>
+    </div>
+    <div class="pj-fazit">
+      <div><p class="k-t" data-uebrig>Bleibt voraussichtlich übrig</p><p class="k-z" data-gewinn>{euro(s.gewinn)}</p><p class="k-n">geplant waren {euro(18000 - 120 * 110)}</p></div>
+      <div class="mk-ergebnis" data-ton="schlecht" aria-live="polite" data-projekttext><span data-text>{`Es läuft auf ${s.ende} statt 120 Stunden hinaus. Jetzt könnt ihr noch mit dem Kunden reden.`}</span></div>
+    </div>
+  </div>
+</Fenster>
+<style is:global>
+  .pj { display: grid; gap: 1.5rem; }
+  .pj-fazit { display: grid; gap: 1rem; } @container (min-width: 480px) { .pj-fazit { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2rem; } }
+  .pj-bild { position: relative; height: 12.5rem; margin: 1rem 0.6rem 0 0; border-bottom: 1px solid var(--color-border-strong); }
+  .pj-bild svg { width: 100%; height: 100%; overflow: visible; }
+  .pj-bild :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pj-bild .gitter { stroke: var(--color-border); stroke-width: 1; } .pj-bild .plan { stroke: var(--color-foreground-muted); stroke-dasharray: 6 5; } .pj-bild .ist { stroke: var(--c2); stroke-width: 3; }
+  .pj-punkt { position: absolute; width: 1rem; height: 1rem; translate: -50% -50%; border-radius: 99px; background: var(--c2); box-shadow: 0 0 0 3px var(--color-card); }
+  .pj-punkt b { position: absolute; bottom: 1.3rem; left: 50%; translate: -50% 0; white-space: nowrap; border-radius: 0.4rem; background: var(--color-card); padding: 0 0.3rem; font-size: 0.85rem; }
+  .pj-punkt.links b { translate: -90% 0; }
+  .pj-leg { display: flex; align-items: center; gap: 0.4rem; } .pj-leg::before { content: ''; width: 1.1rem; border-top: 3px solid var(--c2); } .pj-leg.plan::before { border-top: 2px dashed var(--color-foreground-muted); }
+</style>
+<script>
+  import { jeElement, wischSicher } from '../werkzeuge/start';
+  import { euro, istStunden, projektStand } from './rechnen';
+  jeElement('[data-projekt]', (root) => {
+    const regler = root.querySelector<HTMLInputElement>('[data-woche]')!;
+    const fe = root.closest('.fe')!;
+    wischSicher(regler);
+    regler.addEventListener('input', () => {
+      const w = Number(regler.value);
+      const s = projektStand(w);
+      const y = (v: number) => 100 - (v / 150) * 100;
+      root.querySelector('[data-ist]')!.setAttribute('points', istStunden.slice(0, w).map((v, i) => `${(i / 11) * 100},${y(v)}`).join(' '));
+      const p = root.querySelector<HTMLElement>('[data-punkt]')!;
+      p.style.left = `${((w - 1) / 11) * 100}%`;
+      p.style.top = `${y(s.ist)}%`;
+      p.classList.toggle('links', w > 10);
+      root.querySelector('[data-punktwert]')!.textContent = `${s.ist} Std.`;
+      root.querySelector('[data-gewinn]')!.textContent = euro(s.gewinn);
+      fe.querySelector('[data-uebrig]')!.textContent = w === 12 ? 'Bleibt übrig' : 'Bleibt voraussichtlich übrig';
+      regler.setAttribute('aria-valuetext', `Woche ${w}`);
+      fe.querySelector('[data-stand]')!.textContent = w === 12 ? 'Abgeschlossen' : `Woche ${w} von 12`;
+      const box = fe.querySelector<HTMLElement>('[data-projekttext]')!;
+      const gut = s.mehr < 5;
+      box.dataset.ton = gut ? 'gut' : 'schlecht';
+      box.querySelector('[data-text]')!.textContent = gut ? 'Noch läuft alles nach Plan.' : w === 12 ? `Am Ende waren es ${s.ende} statt 120 Stunden. Gewusst habt ihr es seit Woche 3.` : `Es läuft auf ${s.ende} statt 120 Stunden hinaus. Jetzt könnt ihr noch mit dem Kunden reden.`;
+    });
+  });
+</script>

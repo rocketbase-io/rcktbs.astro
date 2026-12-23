@@ -1,0 +1,69 @@
+---
+/** Was wäre wenn. Szenarien zu- und abschalten, die Auslastung über zwölf Monate zieht mit. */
+import Fenster from './Fenster.astro';
+import { deuten, monate, simulieren } from './rechnen';
+const start = simulieren(['neu']);
+const urteil = deuten(start);
+const HOCH = 130;
+const ohne = simulieren([]);
+const saeulen = start.map((v, i) => ({ tip: `${monate[i]}: ${v} %`, h: `height:${(v / HOCH) * 100}%`, voll: v > HOCH / 1.3, heute: `bottom:${((ohne[i] ?? 0) / HOCH) * 100}%` }));
+const was: string[][] = [
+  ['neu', 'Zwei große Kunden mehr', 'ab April'],
+  ['mehr', 'Eine Person mehr im Team', 'ab April'],
+  ['geht', 'Jemand geht in Rente', 'ab Juli'],
+  ['endet', 'Ein Jahresvertrag endet', 'ab September'],
+];
+---
+<Fenster aktiv="simulation" titel="Was wäre, wenn?" stand="Nur durchgespielt">
+  <div class="si" data-simulation>
+    <div class="grid content-start gap-2" role="group" aria-label="Was durchgespielt wird">
+      {was.map(([id, t, ab]) => <button type="button" class="si-wahl" data-was={id} aria-pressed={id === 'neu' ? 'true' : 'false'}><i aria-hidden="true" /><span><b>{t}</b><small>{ab}</small></span></button>)}
+    </div>
+    <div class="min-w-0">
+      <p class="flex flex-wrap items-center justify-between gap-2"><span class="k-t">So voll ist das Team (10 Leute)</span><span class="k-n flex items-center gap-2"><i class="si-heute" />heutiger Plan</span></p>
+      <div class="saeulen mt-6" style="--h:clamp(12rem, 26vw, 17rem)" role="img" aria-label="Auslastung des Teams je Monat in Prozent" data-bild>
+        <p class="linie-h" style={`bottom:${(100 / HOCH) * 100}%`}><b>voll, 100 %</b></p>
+        {saeulen.map((x) => <span data-tip={x.tip}><i class:list={[x.voll && 'voll']} style={x.h} /><u style={x.heute} /></span>)}
+      </div>
+      <div class="achse" aria-hidden="true">{monate.map((m) => <span>{m}</span>)}</div>
+      <div class="mk-ergebnis mt-5" data-ton={urteil.ton} aria-live="polite"><span data-text>{urteil.text}</span></div>
+    </div>
+  </div>
+</Fenster>
+<style is:global>
+  .si { display: grid; gap: 1.5rem; }
+  @container (min-width: 440px) { .si { gap: 1.1rem; } .si > [role='group'] { grid-template-columns: 1fr 1fr; } }
+  .si-wahl { display: flex; min-height: 3.6rem; align-items: center; gap: 0.8rem; border-radius: 0.8rem; border: 1px solid var(--color-border-strong); background: var(--color-card); padding: 0.5rem 0.9rem; text-align: left; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+  .si-wahl:hover { border-color: var(--c1); }
+  .si-wahl[aria-pressed='true'] { border-color: var(--c1); background: color-mix(in oklab, var(--c1) 12%, var(--color-card)); }
+  .si-wahl b { display: block; font-size: 0.9rem; line-height: 1.2rem; font-weight: 600; } .si-wahl small { font-size: 0.78rem; color: var(--color-foreground-muted); }
+  .si-wahl > i { position: relative; width: 2.1rem; height: 1.25rem; flex: none; border-radius: 99px; background: var(--color-border-strong); transition: background-color 0.2s; }
+  .si-wahl > i::after { content: ''; position: absolute; top: 0.15rem; left: 0.15rem; width: 0.95rem; height: 0.95rem; border-radius: 99px; background: #fff; transition: left 0.2s; }
+  .si-wahl[aria-pressed='true'] > i { background: var(--c1); } .si-wahl[aria-pressed='true'] > i::after { left: 1rem; }
+  .saeulen i.voll { background: var(--mk-schlecht); }
+  .saeulen u { position: absolute; width: min(90%, 2rem); border-top: 2px solid var(--color-foreground); text-decoration: none; }
+  .si-heute { display: inline-block; width: 1.1rem; border-top: 2px solid var(--color-foreground); }
+</style>
+<script>
+  import { jeElement } from '../werkzeuge/start';
+  import { deuten, monate, simulieren, type Szenario } from './rechnen';
+  jeElement('[data-simulation]', (root) => {
+    const knoepfe = [...root.querySelectorAll<HTMLButtonElement>('[data-was]')];
+    const saeulen = [...root.querySelectorAll<HTMLElement>('.saeulen > span')];
+    knoepfe.forEach((k) => k.addEventListener('click', () => {
+      k.setAttribute('aria-pressed', String(k.getAttribute('aria-pressed') !== 'true'));
+      const werte = simulieren(knoepfe.filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.dataset.was as Szenario));
+      werte.forEach((v, i) => {
+        const s = saeulen[i]!;
+        s.dataset.tip = `${monate[i]}: ${v} %`;
+        const balken = s.querySelector('i')!;
+        balken.style.height = `${(v / 130) * 100}%`;
+        balken.classList.toggle('voll', v > 100);
+      });
+      const u = deuten(werte);
+      const box = root.querySelector<HTMLElement>('.mk-ergebnis')!;
+      box.dataset.ton = u.ton;
+      box.querySelector('[data-text]')!.textContent = u.text;
+    }));
+  });
+</script>

@@ -1,0 +1,74 @@
+---
+/** Wochenplan. Tom wird krank, die Software schlägt vor, wer übernimmt. */
+import Fenster from './Fenster.astro';
+const leute: [string, string][] = [
+  ['Tom', 'Berater'], ['Lea', 'Beraterin'], ['Ben', 'Berater'], ['Aylin', 'Beraterin'],
+];
+const jobs: { z: number; s: number; l: number; t: string; ziel?: number; ton: number }[] = [
+  { z: 0, s: 0, l: 2, t: 'Nordbau, Begehung', ziel: 1, ton: 1 },
+  { z: 0, s: 3, l: 2, t: 'Holz Maier, Schulung', ziel: 2, ton: 1 },
+  { z: 1, s: 2, l: 3, t: 'Klinik Süd, Prüfung', ton: 1 },
+  { z: 2, s: 0, l: 3, t: 'Markt am Ring', ton: 1 },
+  { z: 3, s: 0, l: 2, t: 'Stadtwerk Aue', ton: 1 },
+  { z: 3, s: 2, l: 3, t: 'Urlaub', ton: 0 },
+];
+---
+<Fenster aktiv="planung" titel="Einsatzplan" stand="Alles besetzt">
+  <div data-plan-woche>
+    <div class="ep">
+      <div class="ep-tage" aria-hidden="true">{['Mo', 'Di', 'Mi', 'Do', 'Fr'].map((t) => <span>{t}</span>)}</div>
+      <div class="ep-leute">{leute.map(([n, r]) => <p><b>{n}</b><span class="k-n">{r}</span></p>)}</div>
+      <div class="ep-feld">
+        <p class="ep-krank" data-krank>krank gemeldet</p>
+        {jobs.map((j) => <p class:list={['ep-job', j.ton === 0 && 'frei']} style={`--z:${j.z};--s:${j.s};--l:${j.l}`} data-ziel={j.ziel}>{j.t}</p>)}
+      </div>
+    </div>
+    <div class="ep-fuss"><div class="mk-ergebnis" aria-live="polite" data-text-box><span data-text>Alle Termine der Woche sind besetzt.</span></div><button type="button" class="mk-knopf" data-weiter>Tom meldet sich krank</button></div>
+  </div>
+</Fenster>
+<style is:global>
+  .ep { --n: 4; --hoehe: 4rem; display: grid; grid-template-columns: clamp(4.6rem, 16cqw, 6.5rem) minmax(0, 1fr); }
+  .ep-tage { grid-column: 2; display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: 0.5rem; text-align: center; font-size: 0.82rem; font-weight: 600; color: var(--color-foreground-muted); }
+  .ep-leute p { display: flex; height: var(--hoehe); flex-direction: column; justify-content: center; border-top: 1px solid var(--color-border); font-size: 0.92rem; line-height: 1.2rem; }
+  .ep-feld { position: relative; height: calc(var(--n) * var(--hoehe)); background: repeating-linear-gradient(0deg, transparent 0 calc(var(--hoehe) - 1px), var(--color-border) calc(var(--hoehe) - 1px) var(--hoehe)), repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 20%); border-top: 1px solid var(--color-border); }
+  .ep-job, .ep-krank { position: absolute; top: calc(var(--z) * var(--hoehe) + 0.4rem); left: calc(var(--s) * 20% + 0.25rem); display: flex; width: calc(var(--l) * 20% - 0.5rem); height: calc(var(--hoehe) - 0.85rem); align-items: center; overflow: hidden; border-radius: 0.6rem; background: color-mix(in oklab, var(--c1) 17%, var(--color-card)); border-left: 4px solid var(--c1); padding: 0 0.6rem; font-size: clamp(0.75rem, 1.6vw, 0.88rem); line-height: 1.1rem; font-weight: 600; transition: top 0.8s cubic-bezier(0.5, 0, 0.2, 1), background-color 0.3s, border-color 0.3s, box-shadow 0.3s; }
+  .ep-job { hyphens: auto; overflow-wrap: anywhere; }
+  .ep-job.frei { border-color: var(--color-border-strong); background: repeating-linear-gradient(-45deg, var(--mk-flaeche) 0 6px, var(--color-border) 6px 7px); color: var(--color-foreground-muted); }
+  .ep-job.offen { z-index: 2; background: color-mix(in oklab, var(--mk-schlecht) 18%, var(--color-card)); border-color: var(--mk-schlecht); }
+  .ep-job.neu { z-index: 2; background: color-mix(in oklab, var(--c3) 20%, var(--color-card)); border-color: var(--c3); }
+  .ep-krank { --z: 0; --s: 0; --l: 5; justify-content: center; border: 1px dashed var(--mk-schlecht); background: color-mix(in oklab, var(--mk-schlecht) 7%, var(--color-card)); opacity: 0; transition: opacity 0.4s; }
+  .ep-krank.an { opacity: 1; }
+  .ep-fuss { display: grid; gap: 0.8rem; margin-top: 1.2rem; }
+  @container (min-width: 480px) { .ep-fuss { grid-template-columns: 1fr auto; } .ep-fuss .mk-knopf { min-width: 12rem; } }
+</style>
+<script>
+  import { jeElement } from '../werkzeuge/start';
+  jeElement('[data-plan-woche]', (root) => {
+    const jobs = [...root.querySelectorAll<HTMLElement>('[data-ziel]')];
+    const knopf = root.querySelector<HTMLButtonElement>('[data-weiter]')!;
+    const box = root.querySelector<HTMLElement>('[data-text-box]')!;
+    const krank = root.querySelector('[data-krank]')!;
+    const stufen = [
+      ['Tom meldet sich krank', 'Alle Termine der Woche sind besetzt.', 'gut', 'Alles besetzt'],
+      ['Vorschlag übernehmen', 'Zwei Termine sind offen. Lea hat Montag und Dienstag Zeit, Ben Donnerstag und Freitag.', 'schlecht', '2 Termine offen'],
+      ['Noch einmal', 'Lea und Ben übernehmen. Beide sehen es sofort auf dem Handy.', 'gut', 'Neu verteilt'],
+    ] as const;
+    let s = 0;
+    knopf.addEventListener('click', () => {
+      s = (s + 1) % 3;
+      const [k, t, ton, st] = stufen[s]!;
+      const stand = root.closest('.fe')!.querySelector<HTMLElement>('[data-stand]')!;
+      stand.textContent = st;
+      stand.dataset.ton = s === 1 ? 'schlecht' : '';
+      knopf.textContent = k;
+      box.querySelector('[data-text]')!.textContent = t;
+      box.dataset.ton = ton;
+      krank.classList.toggle('an', s === 2);
+      jobs.forEach((j) => {
+        j.classList.toggle('offen', s === 1);
+        j.classList.toggle('neu', s === 2);
+        j.style.setProperty('--z', s === 2 ? j.dataset.ziel! : '0');
+      });
+    });
+  });
+</script>

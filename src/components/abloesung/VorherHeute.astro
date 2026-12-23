@@ -1,0 +1,159 @@
+---
+/**
+ * Hero-Bild der Ablöse-Seiten: links die Branchensoftware mit Excel und Zettel daneben, rechts die
+ * eigene Software. Der Regler schiebt die Grenze, beim Laden fährt sie einmal selbst. Beide
+ * Oberflächen sind gezeichnet und zeigen erfundene Werte, keine Ansicht von FKC. Die Leiste darunter
+ * trägt die belegte Zahl aus der Fallstudie.
+ */
+import './werkzeuge/mockup.css';
+import fkcLogo from '@/assets/client-logos/fkc_logo.svg';
+
+const reihen = [
+  ['P-2023-0417', 'Betreuung', 'offen'],
+  ['P-2024-0417', 'Betreuung', 'offen'],
+  ['P-2024-0418', 'Betreuung (alt)', '??'],
+  ['P-2025-0417', 'Betreuung NEU', 'offen'],
+  ['P-2025-0419', 'Betreuung', 'gesperrt'],
+  ['P-2026-0417', 'Betreuung', 'offen'],
+];
+const saeulen = [62, 68, 71, 76, 80, 84, 82, 88, 92, 97, 90, 86];
+---
+
+<figure class="mk vh mx-auto w-full max-w-xl lg:max-w-none" data-vh>
+  <div class="vh-buehne">
+    <div class="vh-alt" aria-hidden="true">
+      <p class="vh-titel">Projektverwaltung</p>
+      <p class="vh-menue"><span>Datei</span><span>Projekte</span><span>Extras</span><span>Module</span><span>Fenster</span></p>
+      <div class="vh-tabelle">
+        <p class="vh-kopf"><span>Projekt</span><span>Bezeichnung</span><span>Status</span></p>
+        {reihen.map((r) => <p>{r.map((z) => <span>{z}</span>)}</p>)}
+      </div>
+      <div class="vh-dialog">
+        <p>Welches Projekt ist das richtige?</p>
+        <p class="vh-klicks">Schritt 4 von 11</p>
+        <span>Weiter</span>
+      </div>
+      <div class="vh-excel">
+        <p>Liste_NEU_2.xlsx</p>
+        <div>{Array.from({ length: 20 }, (_, i) => <span class:list={[(i * 7) % 5 === 0 && 'ist-rot']} />)}</div>
+      </div>
+      <p class="vh-zettel">BWA kommt erst nächsten Monat!</p>
+    </div>
+
+    <div class="vh-neu" aria-hidden="true">
+      <div class="vh-seite"><i /><i class="an" /><i /><i /><i /></div>
+      <div class="vh-inhalt">
+        <p class="font-display text-[clamp(0.95rem,2.6vw,1.25rem)] leading-tight font-bold text-right">So steht ihr da.</p>
+        <div class="vh-kacheln">
+          <p><span>Rechnungen</span><b>fertig</b></p>
+          <p><span>Verträge laufen aus</span><b>4</b></p>
+        </div>
+        <div class="vh-karte">
+          <p>Die nächsten zwölf Monate</p>
+          <div class="vh-saeulen">{saeulen.map((s, i) => <span style={`height:${s}%`} class:list={[i === 9 && 'voll']} />)}</div>
+        </div>
+        <p class="vh-hinweis">Im Oktober wird es eng.</p>
+      </div>
+    </div>
+
+    <span class="vh-marke vh-marke-l" aria-hidden="true">Vorher</span>
+    <span class="vh-marke vh-marke-r" aria-hidden="true">Heute</span>
+    <span class="vh-griff" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></span>
+    <input type="range" min="6" max="94" autocomplete="off" aria-valuetext="58 Prozent eigene Software sichtbar" value="42" class="vh-regler" aria-label="Zwischen Branchensoftware und eigener Software vergleichen" data-regler />
+  </div>
+  <figcaption class="vh-beleg">
+    <img src={fkcLogo.src} alt="FKC CONSULT" width="120" height="40" class="h-6 w-auto shrink-0 sm:h-7" />
+    <p class="min-w-0"><b data-beleg>Alle Monatsrechnungen in 1 Tag statt 5.</b> <span class="max-sm:hidden">Seit Februar 2026 mit eigener Software.</span></p>
+  </figcaption>
+  <p class="text-foreground-muted mt-2.5 text-center text-xs">Gezeichnete Beispielansicht. Zieht den Regler.</p>
+</figure>
+<script is:inline>
+  // Kommt jemand über eine Anzeige, steht unter dem Bild die Zahl, um die es dort ging.
+  (() => {
+    const u = (new URLSearchParams(location.search).get('utm_content') || '').toUpperCase();
+    const belege = {
+      'AB-LIZENZ': '55 Lizenzen bezahlt, 3 genutzt. Heute keine Lizenz mehr je Kopf.',
+      'AB-KOSTEN': 'Niedriger sechsstelliger Betrag, verteilt über elf Monate.',
+    };
+    const code = Object.keys(belege).find((k) => u.includes(k));
+    const ziel = document.querySelector('[data-beleg]');
+    if (code && ziel) ziel.textContent = belege[code];
+  })();
+</script>
+
+<style is:global>
+  @property --vh { syntax: '<percentage>'; inherits: true; initial-value: 42%; }
+  .vh { --vh: 42%; }
+  .vh.faehrt { animation: vh-fahrt 2.6s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both; }
+  @keyframes vh-fahrt { 0% { --vh: 92%; } 60% { --vh: 14%; } 100% { --vh: 42%; } }
+  .vh-buehne { position: relative; aspect-ratio: 10 / 8.4; overflow: hidden; border-radius: 1.4rem; border: 1px solid var(--color-border-strong); box-shadow: 0 40px 80px -36px oklch(30% 0.09 265 / 0.55); isolation: isolate; user-select: none; }
+  .vh-alt, .vh-neu { position: absolute; inset: 0; }
+  .vh-alt { background: oklch(88% 0.008 90); color: oklch(30% 0.01 260); font-size: clamp(0.66rem, 1.9vw, 0.78rem); line-height: 1.4; }
+  .vh-titel { background: oklch(52% 0.02 255); color: #fff; padding: 0.4em 0.9em; font-weight: 600; }
+  .vh-menue { display: flex; gap: 1.2em; padding: 0.4em 0.9em; border-bottom: 1px solid oklch(74% 0.01 90); }
+  .vh-tabelle { margin: 0.8em 0.9em; background: oklch(96% 0.004 90); border: 1px solid oklch(70% 0.01 90); }
+  .vh-tabelle p { display: grid; grid-template-columns: 1fr 1.3fr 0.7fr; }
+  .vh-tabelle span { padding: 0.36em 0.6em; border-right: 1px solid oklch(84% 0.006 90); border-bottom: 1px solid oklch(84% 0.006 90); white-space: nowrap; overflow: hidden; }
+  .vh-kopf { background: oklch(82% 0.008 90); font-weight: 700; }
+  .vh-dialog { position: absolute; top: 33%; left: 4%; width: 34%; padding: 1em; background: oklch(93% 0.005 90); border: 1px solid oklch(55% 0.02 255); box-shadow: 0 14px 30px -10px oklch(20% 0.02 260 / 0.6); }
+  .vh-dialog p:first-child { font-weight: 700; }
+  .vh-klicks { margin: 0.3em 0 0.9em; color: oklch(48% 0.17 27); font-weight: 600; }
+  .vh-dialog span { display: inline-block; padding: 0.25em 1.1em; border: 1px solid oklch(60% 0.01 90); background: oklch(86% 0.006 90); }
+  .vh-excel { position: absolute; bottom: 11%; left: 4%; width: 35%; background: #fff; border: 1px solid oklch(60% 0.09 150); rotate: -2.5deg; box-shadow: 0 14px 30px -12px oklch(20% 0.02 260 / 0.6); }
+  .vh-excel p { background: oklch(48% 0.11 152); color: #fff; padding: 0.3em 0.7em; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .vh-excel div { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .vh-excel div span { height: 1.35em; border-right: 1px solid oklch(88% 0.01 150); border-bottom: 1px solid oklch(88% 0.01 150); }
+  .vh-excel .ist-rot { background: oklch(83% 0.09 27); }
+  .vh-zettel { position: absolute; right: 7%; bottom: 20%; width: 30%; padding: 1em 0.9em; background: oklch(93% 0.12 100); color: oklch(30% 0.05 80); font-weight: 700; rotate: 4deg; box-shadow: 0 12px 24px -12px oklch(40% 0.08 80 / 0.7); }
+
+  .vh-neu { display: flex; background: var(--color-background); clip-path: inset(0 0 0 var(--vh)); }
+  .vh-seite { display: flex; width: 9%; flex-direction: column; align-items: center; gap: 0.9rem; padding-top: 1.1rem; background: oklch(24% 0.045 265); }
+  .vh-seite i { width: 38%; aspect-ratio: 1; border-radius: 0.3rem; background: oklch(100% 0 0 / 0.24); }
+  .vh-seite i.an { background: var(--color-brand-400); }
+  .vh-inhalt { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: clamp(0.55rem, 1.8vw, 0.9rem); padding: clamp(0.8rem, 2.8vw, 1.4rem); padding-bottom: 3.1rem; }
+  .vh-kacheln { display: grid; width: 60%; margin-left: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.4rem, 1.4vw, 0.7rem); }
+  .vh-kacheln p, .vh-karte { border-radius: 0.8rem; border: 1px solid var(--color-border); background: var(--color-card); padding: clamp(0.5rem, 1.7vw, 0.85rem); }
+  .vh-kacheln span, .vh-karte > p { display: block; font-size: 0.75rem; line-height: 1.3; font-weight: 600; color: var(--color-foreground-muted); }
+  @media (max-width: 479px) { .vh-kacheln { width: 66%; } .vh-kacheln p { padding-inline: 0.45rem; } .vh-kacheln span { font-size: 0.7rem; } }
+  .vh-kacheln b { display: block; margin-top: 0.2rem; font-family: var(--font-display); font-size: clamp(1.05rem, 3.4vw, 1.6rem); line-height: 1.1; }
+  .vh-karte > p { text-align: right; }
+  .vh-karte { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 0.6rem; }
+  .vh-saeulen { display: flex; min-height: 0; flex: 1; align-items: flex-end; gap: 3.5%; }
+  .vh-saeulen span { flex: 1; border-radius: 0.3rem 0.3rem 0 0; background: color-mix(in oklab, var(--mk-blau) 60%, var(--color-card)); }
+  .vh-saeulen .voll { background: var(--mk-schlecht); }
+  .vh-hinweis { border-radius: 0.7rem; background: color-mix(in oklab, var(--mk-blau) 13%, var(--color-card)); padding: 0.55rem 0.8rem; font-size: clamp(0.75rem, 1.9vw, 0.82rem); line-height: 1.35; font-weight: 700; text-align: right; }
+
+  .vh-marke { position: absolute; bottom: 0.8rem; z-index: 2; border-radius: 99px; padding: 0.3rem 0.85rem; font-size: 0.8rem; line-height: 1.2rem; font-weight: 700; color: #fff; }
+  .vh-marke-l { left: 0.8rem; background: oklch(42% 0.01 260); }
+  .vh-marke-r { right: 0.8rem; background: var(--color-brand-700, var(--color-brand-600)); }
+  .vh-griff { position: absolute; inset-block: 0; left: var(--vh); z-index: 3; width: 3px; translate: -50% 0; background: #fff; box-shadow: 0 0 0 1px oklch(30% 0.05 265 / 0.25); pointer-events: none; }
+  .vh-griff svg { position: absolute; top: 50%; left: 50%; width: 2.9rem; height: 2.9rem; translate: -50% -50%; border-radius: 99px; background: #fff; color: oklch(35% 0.08 262); padding: 0.75rem; box-shadow: 0 6px 20px oklch(25% 0.08 265 / 0.45); }
+  .vh-regler { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .vh-buehne:has(.vh-regler:focus-visible) { outline: 3px solid var(--mk-blau); outline-offset: 3px; }
+  .vh-beleg { display: flex; align-items: center; gap: 0.9rem; margin: 0.8rem 0 0; border-radius: 1rem; border: 1px solid var(--color-border); background: var(--color-card); padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.3rem; }
+  @media (max-width: 479px) { .vh-beleg { flex-direction: column; align-items: flex-start; gap: 0.4rem; } }
+  .vh-marke { transition: opacity 0.2s; }
+  .vh-marke.aus { opacity: 0; }
+  .dark .vh-beleg img { box-sizing: content-box; border-radius: 0.5rem; background: #fff; padding: 0.35rem 0.5rem; }
+</style>
+
+<script>
+  import { jeElement, ruhig, wischSicher } from './werkzeuge/start';
+  jeElement('[data-vh]', (root) => {
+    if (!ruhig()) {
+      root.classList.add('faehrt');
+      root.addEventListener('animationend', () => root.classList.remove('faehrt'));
+    }
+    const regler = root.querySelector<HTMLInputElement>('[data-regler]')!;
+    const [links, rechts] = root.querySelectorAll('.vh-marke');
+    wischSicher(regler);
+    regler.addEventListener('input', () => {
+      root.classList.remove('faehrt');
+      root.style.setProperty('--vh', `${regler.value}%`);
+      const v = Number(regler.value);
+      links!.classList.toggle('aus', v < 22);
+      rechts!.classList.toggle('aus', v > 78);
+      regler.setAttribute('aria-valuetext', `${100 - v} Prozent eigene Software sichtbar`);
+    });
+  });
+</script>

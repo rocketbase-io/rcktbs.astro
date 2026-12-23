@@ -4,8 +4,8 @@ seoTitle: 'Angebotskalkulation: Marge vor dem Versand'
 description: 'Betreuungs- und Wartungsverträge rechnen alle gleich. Warum die Form des Angebots entscheidet und wie ihr die Marge vor dem Versand seht.'
 publishedAt: 2026-09-14
 author: 'Marten Prieß'
-image: './hero.png'
-imageAlt: 'Astronaut studiert einen Bauplan, im Hintergrund eine Rakete'
+image: './teaser.png'
+imageAlt: '64 Prozent der B2B-Einkäufer können den digitalen Auftritt eines Anbieters nicht von dem eines anderen unterscheiden (Gartner, 2021)'
 tags: ['angebote', 'vertrieb', 'kalkulation', 'deckungsbeitrag', 'prozesse', 'individualsoftware']
 doors: ['angebot']
 featured: false
@@ -13,7 +13,7 @@ draft: false
 locale: de
 cta:
   headline: 'Wie viele Angebote schreibt ihr im Monat, und wer rechnet sie?'
-  body: 'Wir schauen uns eure Kalkulationsregel an, so wie sie heute in Excel oder im Kopf liegt, und sagen euch, ob sie sich in ein Angebot übersetzen lässt, das sich selbst rechnet.'
+  body: 'Im Erstgespräch erzählt ihr, wie eure Kalkulationsregel heute in Excel oder im Kopf liegt. Wir sagen, ob sie sich in ein Angebot übersetzen lässt, das sich selbst rechnet, und ob ein Workshop dafür lohnt.'
 ---
 
 import Button from '@/components/ui/form/Button/Button.astro';
@@ -28,9 +28,9 @@ Dasselbe gilt für Wartungsverträge nach Prüfzyklus, für Energieaudits nach N
 
 ## Der Kunde kann euch nicht unterscheiden
 
-Das ist gemessen. Gartner hat im Dezember 2020 über 1.100 B2B-Einkäufer befragt: [64 Prozent können den Unterschied zwischen dem digitalen Auftritt eines Anbieters und dem eines anderen nicht erkennen](https://www.gartner.com/en/newsroom/press-releases/gartner-says-b2b-sales-organizations-need-to-give-customers-a-se). Forrester zählt in seiner [Befragung von über 16.000 Einkäufern](https://www.forrester.com/blogs/state-of-business-buying-2024/) im Schnitt 13 Personen, die an einer Kaufentscheidung beteiligt sind, und 81 Prozent, die mit ihrem Anbieter unzufrieden sind.
+Für den digitalen Auftritt ist das gemessen. Gartner hat im Dezember 2020 über 1.100 B2B-Einkäufer befragt: [64 Prozent können den Unterschied zwischen dem digitalen Auftritt eines Anbieters und dem eines anderen nicht erkennen](https://www.gartner.com/en/newsroom/press-releases/gartner-says-b2b-sales-organizations-need-to-give-customers-a-se). Forrester zählt in seiner [Befragung von über 16.000 Einkäufern](https://www.forrester.com/blogs/state-of-business-buying-2024/) im Schnitt 13 Personen, die an einer Kaufentscheidung beteiligt sind, und 81 Prozent, die mit ihrem Anbieter unzufrieden sind.
 
-Dreizehn Leute, von denen die meisten euren Berater nie gesehen haben. Was sie sehen, ist das Angebot.
+Forrester zählt dabei auch große Beschaffungen. Bei einem Betreuungsvertrag sind es weniger Leute, das Prinzip bleibt: Mehrere entscheiden mit, und die meisten haben euren Berater nie gesehen. Was sie sehen, ist das Angebot. Das ist unsere Lesart, gemessen hat es keine der Studien.
 
 <div className="not-prose my-10 grid gap-4 sm:grid-cols-3" data-reveal="fade-up">
   <div className="border-border bg-background-secondary rounded-2xl border p-6">
@@ -44,30 +44,28 @@ Dreizehn Leute, von denen die meisten euren Berater nie gesehen haben. Was sie s
   <div className="border-border bg-background-secondary rounded-2xl border p-6">
     <p className="font-display text-foreground text-4xl font-bold tracking-tight">17 %</p>
     <div className="text-foreground-secondary mt-2 text-sm leading-6">
-      ihres Kaufprozesses verbringen B2B-Kunden im Gespräch mit Anbietern. Den Rest der Zeit
-      arbeiten sie mit dem, was ihr ihnen geschickt habt.
+      ihres Kaufprozesses verbringen B2B-Kunden im Gespräch mit Anbietern. Den Rest der Zeit recherchieren und beraten sie ohne euch.
     </div>
     <p className="text-foreground-muted mt-3 text-xs">Harvard Business Review, 2022</p>
   </div>
   <div className="border-border bg-background-secondary rounded-2xl border p-6">
     <p className="font-display text-foreground text-4xl font-bold tracking-tight">13</p>
     <div className="text-foreground-secondary mt-2 text-sm leading-6">
-      Personen sind im Schnitt an einer B2B-Kaufentscheidung beteiligt. Die meisten davon lesen nur
-      das Dokument.
+      Personen sind im Schnitt an einer B2B-Kaufentscheidung beteiligt.
     </div>
     <p className="text-foreground-muted mt-3 text-xs">Forrester, State of Business Buying 2024</p>
   </div>
 </div>
 
-Brent Adamson, der die Gartner-Forschung zum B2B-Kauf über Jahre geleitet hat, nennt in der [Harvard Business Review](https://hbr.org/2022/01/sensemaking-for-sales) die Zahl, die das Gewicht verschiebt: 17 Prozent des Kaufprozesses verbringen Kunden im Gespräch mit potenziellen Anbietern, über alle Anbieter zusammen. Ein Angebot arbeitet in den anderen 83 Prozent. Es liegt auf dem Tisch, wenn der Berater nicht dabei ist.
+Brent Adamson, der die Gartner-Forschung zum B2B-Kauf über Jahre geleitet hat, nennt in der [Harvard Business Review](https://hbr.org/2022/01/sensemaking-for-sales) die Zahl, die das Gewicht verschiebt: 17 Prozent des Kaufprozesses verbringen Kunden im Gespräch mit potenziellen Anbietern, über alle Anbieter zusammen. In den anderen 83 Prozent seid ihr nicht im Raum. Euer Angebot schon.
 
 ## Was ein Angebot leisten muss, wenn der Preis gleich ist
 
 Gartner beschreibt seit 2019, was Kunden in dieser Lage brauchen, und nennt es Sense Making: Einordnung statt noch mehr Information. In der [Befragung von über 1.000 B2B-Kunden](https://www.gartner.com/en/newsroom/press-releases/2019-07-29-gartner-reveals-new-b2b-sales-approach-to-win-in-toda) fanden 89 Prozent die Informationen, die ihnen begegneten, hochwertig. Überfordert fühlten sie sich trotzdem, und zwar von der Menge. Gartner beziffert diesen zweiten Teil nicht. Trafen sie auf widersprüchliche Angaben, entschieden sie sich um 153 Prozent häufiger für eine kleinere, weniger einschneidende Lösung als geplant. Von den Verkäufern, die beim Einordnen halfen, schlossen laut Gartner 80 Prozent Geschäfte ab, die der Kunde hinterher nicht bereute.
 
-Die aktuellste Zahl stammt vom März 2026: Käufer mit hoher Entscheidungssicherheit berichten [doppelt so häufig von einem guten Abschluss](https://www.gartner.com/en/newsroom/press-releases/2026-03-09-gartner-sales-survey-finds-67-percent-of-b2b-buyers-prefer-a-rep-free-experience) wie Käufer mit geringer. Und McKinsey nennt im [B2B Pulse 2026](https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/the-surprising-economics-of-b2b-growth-the-new-survival-threshold-and-what-it-takes-to-thrive) als häufigsten Grund für einen Anbieterwechsel widersprüchliche Informationen zwischen den Teams eines Anbieters. Der Berater hat am Telefon etwas anderes gesagt als das, was im Angebot steht.
+Im März 2026 kam eine weitere Zahl dazu: Käufer mit hoher Entscheidungssicherheit berichten [doppelt so häufig von einem guten Abschluss](https://www.gartner.com/en/newsroom/press-releases/2026-03-09-gartner-sales-survey-finds-67-percent-of-b2b-buyers-prefer-a-rep-free-experience) wie Käufer mit geringer. Und McKinsey nennt im [B2B Pulse 2026](https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/the-surprising-economics-of-b2b-growth-the-new-survival-threshold-and-what-it-takes-to-thrive) als häufigsten Grund für einen Anbieterwechsel widersprüchliche Informationen zwischen den Teams eines Anbieters. Der Berater hat am Telefon etwas anderes gesagt als das, was im Angebot steht.
 
-Für ein Angebot, das gegen vier fast gleiche antritt, folgen daraus drei Aufgaben.
+Für ein Angebot, das gegen zwei fast gleiche antritt, folgen daraus drei Aufgaben.
 
 <div className="not-prose my-10 grid gap-4 md:grid-cols-3" data-reveal="fade-up">
   <div className="border-border bg-background-secondary rounded-2xl border p-6">
@@ -241,15 +239,15 @@ Eine belastbare Statistik über die Kosten eines Angebots im Dienstleistungsmitt
 
 Das Fachmagazin handwerk.com rechnet in seinem [Angebotsrechner](https://handwerk.com/steuern-und-finanzen/angebotsrechner-so-teuer-sind-ihre-angebote-wirklich) mit sechs Stunden pro Angebot bei 75 Euro je Stunde, also 450 Euro. Bei einer Auftragsquote von 30 Prozent kostet jeder gewonnene Auftrag 1.500 Euro an Angebotsarbeit. Das ist ein Rechenbeispiel ohne Erhebung dahinter, und es rechnet mit zehn Angeboten im Monat. Für eine Betreuung nach Vorschrift sind sechs Stunden zu viel, eine Stunde ist realistisch. Wer dreißig solcher Angebote im Monat schreibt, verbringt dreißig Stunden damit, eine Regel abzuschreiben, die eine Maschine kennt. Diese Annahme stammt von uns und steht so nicht im Rechenbeispiel.
 
-Wie viel von einem Vertriebstag überhaupt für den Verkauf übrig bleibt, misst Salesforce seit Jahren. In der [aktuellen Ausgabe von State of Sales](https://www.salesforce.com/news/stories/state-of-sales-report-announcement-2026/) mit gut 4.000 Befragten sind es 40 Prozent der Arbeitszeit. Der Rest geht in Verwaltung, Datenpflege und Dokumente. Das ist ein globaler Durchschnitt über alle Branchen und gilt nicht speziell für Betreuungsverträge. Die Richtung stimmt trotzdem: Die Stunde am Angebot ist die Stunde, die nicht beim Kunden stattfindet.
+Wie viel von einem Vertriebstag überhaupt für den Verkauf übrig bleibt, misst Salesforce seit Jahren. In der [Ausgabe 2026 von State of Sales](https://www.salesforce.com/news/stories/state-of-sales-report-announcement-2026/) mit gut 4.000 Befragten sind es 40 Prozent der Arbeitszeit. Der Rest geht in Verwaltung, Datenpflege und Dokumente. Das ist ein globaler Durchschnitt über alle Branchen und gilt nicht speziell für Betreuungsverträge. Die Richtung stimmt trotzdem: Die Stunde am Angebot ist die Stunde, die nicht beim Kunden stattfindet.
 
 Der Anbieter Proposify wertet in seinem [State of Proposals 2024](https://www.proposify.com/state-of-proposals-2024) 1,3 Millionen Angebote von seiner eigenen Plattform aus. Gewonnene Angebote hatten im Schnitt elf Seiten, verlorene dreizehn, und 85 Prozent der gewonnenen enthielten Bilder. Das sind Daten eines Herstellers über seine eigenen Kunden, ohne Kontrollgruppe. Als Hinweis taugen sie trotzdem: Kürzer und anschaulicher gewinnt gegen länger und vollständiger.
 
-Was der Bitkom für das Handwerk gemessen hat, passt in dieses Bild, auch wenn die Branche eine andere ist. In der [Studie Digitalisierung des Handwerks 2025](https://www.bitkom.org/Bitkom/Publikationen/Digitalisierung-des-Handwerks) mit 504 befragten Betrieben berichten 89 Prozent, dass Kunden individuellere Angebote erwarten, und 87 Prozent, dass Kunden deutlich preissensibler geworden sind. 68 Prozent versenden ihre Angebote digital. Nur 19 Prozent zeigen ihre Leistung mit Software. Die Erwartung steigt, der Preisdruck steigt, und fast alle schicken weiter ein PDF.
+Was der Bitkom für das Handwerk gemessen hat, passt in dieses Bild, auch wenn die Branche eine andere ist. In der [Studie Digitalisierung des Handwerks 2025](https://www.bitkom.org/Bitkom/Publikationen/Digitalisierung-des-Handwerks) mit 504 befragten Betrieben berichten 89 Prozent, dass Kunden individuellere Angebote erwarten, und 87 Prozent, dass Kunden deutlich preissensibler geworden sind. 68 Prozent versenden ihre Angebote digital. Nur 19 Prozent zeigen ihre Leistung mit Software. Die Erwartung steigt, der Preisdruck steigt, und die wenigsten zeigen ihre Leistung anders als im Dokument.
 
 ## Aus der Praxis
 
-Für [FKC Consulting](/referenzen/fkc-consulting/), eine Beratung für Arbeitsschutz, Datenschutz und Weiterbildung, haben wir genau diese Regel in Bausteine übersetzt. Die Vorschrift gibt die Einsatzzeit je Beschäftigten und Betreuungsgruppe vor, der Baustein rechnet daraus die Stunden, teilt sie auf Vor-Ort-Termine, Remote-Arbeit und Administration und holt die Fahrzeit vom Standort des zuständigen Beraters. Der Deckungsbeitrag steht am Baustein und am Vertrag, bevor das Angebot als Webseite oder PDF beim Kunden ankommt.
+Für [FKC CONSULT GmbH](/referenzen/fkc-consulting/), eine Beratung für Arbeitsschutz, Datenschutz und Weiterbildung, haben wir genau diese Regel in Bausteine übersetzt. Die Vorschrift gibt die Einsatzzeit je Beschäftigten und Betreuungsgruppe vor, der Baustein rechnet daraus die Stunden, teilt sie auf Vor-Ort-Termine, Remote-Arbeit und Administration und holt die Fahrzeit vom Standort des zuständigen Beraters. Der Deckungsbeitrag steht am Baustein und am Vertrag, bevor das Angebot als Webseite oder PDF beim Kunden ankommt.
 
 Der Vertriebler wählt einen Baustein und trägt zwei Zahlen ein. Das Rechnen übernimmt das System.
 
@@ -259,9 +257,9 @@ Das Modell braucht einen wiederholbaren Ausgangspunkt. Es liefert einen begründ
 
 Es passt trotzdem nicht überall. Ergibt sich der Aufwand erst aus einer Begehung, oder sind sich zwei Aufträge nie ähnlich genug für denselben Ausgangspunkt, dann ist die Regel eine Attrappe, an der man vorbeiarbeitet. Das Modell lohnt dort, wo eine Vorschrift, eine Norm oder ein Zyklus den Rahmen setzt und die Kunst im Rest liegt: in der Aufteilung, in den Zusatzleistungen, im Preis.
 
-Und es passt nicht bei fünf Angeboten im Monat. Der Umbau trägt sich über die Stunden, die er spart, und über die Marge, die er sichtbar macht. Unter zehn Angeboten im Monat reicht eine gute Vorlage. Wer überwiegend in Ausschreibungen antritt, bekommt das Format ohnehin vorgegeben, und dort zählt die Regel nur intern.
+Und es passt nicht bei fünf Angeboten im Monat. Der Umbau trägt sich über die Stunden, die er spart, und über die Marge, die er sichtbar macht. Unter zwanzig Angeboten im Monat reicht meist eine gute Vorlage. Wer überwiegend in Ausschreibungen antritt, bekommt das Format ohnehin vorgegeben, und dort zählt die Regel nur intern.
 
-Der Fall, in dem es sich immer rechnet, ist der aus dem ersten Absatz: drei Angebote auf dem Tisch, vier Prozent Unterschied, dreizehn Leute, die entscheiden. Dann ist das Angebot das Produkt.
+Der Fall, in dem es sich immer rechnet, ist der aus dem ersten Absatz: drei Angebote auf dem Tisch, vier Prozent Unterschied, mehrere Leute, die mitentscheiden. Dann ist das Angebot das Produkt.
 
 <div className="not-prose my-10" data-reveal="fade-up">
   <div className="border-border bg-background-secondary rounded-2xl border p-6 sm:p-7">

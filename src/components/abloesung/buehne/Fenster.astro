@@ -1,0 +1,32 @@
+---
+/**
+ * Das Softwarefenster, das alle Mockups gemeinsam haben: Menü links, oben der Auftrag mit seinem
+ * Stand. So bleibt es über alle Stationen erkennbar dieselbe Software. Im Hero (`verlinkt`) führen
+ * die Menüpunkte zu den Stationen darunter.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+interface Props { aktiv: string; titel: string; stand?: string; verlinkt?: boolean; class?: string }
+const { aktiv, titel, stand, verlinkt = false, class: k } = Astro.props;
+const menue = [
+  ['ueberblick', 'layers', 'Überblick'],
+  ['vertrieb', 'users', 'Vertrieb'], ['angebot', 'edit', 'Angebote'], ['planung', 'layout', 'Einsatzplan'], ['simulation', 'toggle-left', 'Simulation'],
+  ['projekt', 'box', 'Projekte'], ['rechnung', 'file-text', 'Rechnungen'], ['cockpit', 'trending-up', 'Cockpit'],
+] as const;
+---
+<div class:list={['fe mk', k]}>
+  <div class="fe-menue" aria-hidden={verlinkt ? undefined : 'true'}>
+    <p class="fe-marke" aria-hidden="true"><i />Eure Software</p>
+    {menue.map(([id, icon, t]) => {
+      const Tag = verlinkt && id !== aktiv ? 'a' : 'span';
+      return <Tag href={Tag === 'a' ? `#${id}` : undefined} class:list={['fe-punkt', id === aktiv && 'an']}><Icon name={icon} size="sm" />{t}</Tag>;
+    })}
+  </div>
+  <div class="fe-inhalt">
+    <div class="fe-kopf">
+      <p class="fe-titel">{titel}</p>
+      {stand && <p class="fe-stand" data-stand>{stand}</p>}
+      <span class="fe-beispiel">Beispiel</span>
+    </div>
+    <div class="fe-flaeche"><slot /></div>
+  </div>
+</div>

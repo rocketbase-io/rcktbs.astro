@@ -60,6 +60,18 @@
   to = "/f/eigene-software/"
   status = 301
 
+# Die Anzeigen-Landing zur Ablösung heißt seit dem 23.12.2026 wie ihre Landingpage
+# (/standardsoftware-abloesung/). Die frühere Adresse leitet weiter, UTM-Parameter bleiben erhalten.
+[[redirects]]
+  from = "/f/branchensoftware"
+  to = "/f/standardsoftware-abloesung/"
+  status = 301
+
+[[redirects]]
+  from = "/f/branchensoftware/"
+  to = "/f/standardsoftware-abloesung/"
+  status = 301
+
 # Alte Startseite, auf die noch ein Link von itsteps.de zeigt.
 [[redirects]]
   from = "/de"
@@ -191,3 +203,54 @@
   to = "/"
   status = 301
   force = false
+
+# Alte Funnels aus funnels.ts (anderer Name, Ich-Form, KI als Aufhänger), seit 2026-12-24 auf die
+# aktuellen Anzeigen-Landings. force, weil die alten Seiten noch gebaut werden.
+[[redirects]]
+  from = "/f/code-check"
+  to = "/f/software-check/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/code-check/"
+  to = "/f/software-check/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/software-analyse"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/software-analyse/"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/zeitfresser"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/zeitfresser/"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/live-zahlen"
+  to = "/f/zahlen/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/live-zahlen/"
+  to = "/f/zahlen/"
+  status = 301
+  force = true
+

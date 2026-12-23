@@ -1,0 +1,47 @@
+---
+title: 'Sechs Jahre ohne Update: was mit Software passiert, die niemand pflegt'
+seoTitle: 'Software ohne Updates: Risiken und Kosten'
+description: 'Eine Anwendung lief knapp sechs Jahre ohne Updates, weil dafür nie Geld da war. Was in dieser Zeit passiert und warum das Nachholen teurer ist als die Pflege.'
+publishedAt: 2026-12-24
+author: 'Marten Prieß'
+image: './teaser.png'
+imageAlt: 'Sechs Jahre lief eine Anwendung ohne Updates, weil für Pflege nie Geld da war'
+tags: ['wartung', 'updates', 'sicherheit', 'altsoftware', 'software-check']
+doors: ['check']
+featured: false
+draft: true
+locale: de
+cta:
+  headline: 'Wann hat eure Anwendung das letzte Update bekommen?'
+  body: 'Wenn ihr es nicht wisst, ist das schon die Antwort. Im Erstgespräch klären wir, ob ein Software-Check lohnt. Er zeigt, was dringend ist und was warten kann.'
+---
+
+Eine Anwendung, die wir gebaut haben, lief danach knapp sechs Jahre ohne Updates. Der Kunde arbeitete jeden Tag damit, sie tat, was sie sollte, und für Pflege war nie Geld da.
+
+Von außen sah man ihr nichts an. Das ist das Tückische an ungepflegter Software: Sie hört nicht auf zu funktionieren. Sie wird nur jeden Monat ein Stück schwerer zu retten.
+
+## Was in sechs Jahren passiert
+
+Eine Anwendung besteht zum kleineren Teil aus eigenem Code. Der größere Teil sind Bibliotheken, eine Laufzeitumgebung, eine Datenbank, ein Betriebssystem. Für jedes dieser Teile erscheinen Sicherheitskorrekturen, und für jedes endet irgendwann die Unterstützung. Danach findet jemand eine Lücke, und niemand schließt sie mehr.
+
+Parallel ändert sich die Umgebung. Browser verhalten sich anders, der Mailanbieter verlangt eine neue Anmeldung, die angebundene Buchhaltung schaltet ihre alte Schnittstelle ab. Jede dieser Änderungen ist klein. Trifft sie auf eine Anwendung, die sechs Jahre stillstand, lässt sie sich oft nur beheben, indem man erst alles andere nachzieht.
+
+Das Dritte ist Wissen. Wer nach sechs Jahren in den Code schaut, findet Entscheidungen, deren Grund niemand mehr kennt, in Werkzeugen, die er lange nicht benutzt hat. Auch wir.
+
+## Warum Nachholen teurer ist
+
+Ein Update von einer Version auf die nächste ist Routine: einspielen, Tests laufen lassen, fertig. Sechs Jahre auf einmal sind ein Umbau. Zwischen den Versionen liegen Änderungen, die sich gegenseitig voraussetzen, und manche Bibliothek gibt es gar nicht mehr. Die Arbeit, die man sich jeden Monat gespart hat, fällt dann in einem Stück an, und obendrauf kommt das Risiko, dass beim Umbau etwas bricht, das vorher lief.
+
+Dieselbe Lücke finden wir im Software-Check bei jungen Systemen. Bei [Delta-Sport](/blog/software-check-ki-gebaute-systeme/) bekam die Laufzeitumgebung des Live-Systems schon vor dem Start keine Sicherheitsupdates mehr. Das System war neu, mit KI gebaut, gut dokumentiert. An Pflege hatte nur niemand gedacht.
+
+## Woran ihr es bei euch merkt
+
+Drei Fragen reichen. Wann wurde zuletzt etwas eingespielt, das kein neues Feature war? Wer bekommt eine Nachricht, wenn die Anwendung nachts ausfällt? Und wann hat zuletzt jemand ein Backup zurückgespielt, um zu sehen, ob es geht?
+
+Fällt euch zu keiner eine Antwort ein, läuft eure Software so wie die aus dem ersten Absatz.
+
+## Was wir daraus gemacht haben
+
+Heute geht bei uns kein Angebot mehr ohne den Teil raus, der nach dem Bau kommt. Pflege ist ein eigener Posten mit festem Monatsbetrag, im ersten Jahr im Preis enthalten. Wie er sich zusammensetzt, steht im Beitrag über [die Kosten nach dem Bau](/blog/eigene-software-laufende-kosten/).
+
+Wer eigene Software will und für Pflege kein Budget hat, dem raten wir ab. Das kostet uns Aufträge. Es erspart beiden Seiten das Gespräch im sechsten Jahr.

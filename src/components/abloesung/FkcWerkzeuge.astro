@@ -1,0 +1,134 @@
+---
+/**
+ * Bühne mit bedienbaren Mockups: je Vorteil aus der Fallstudie FKC ein kleines Werkzeug. Links die
+ * Auswahl, rechts das Fenster, unter lg die Auswahl als Wisch-Leiste darüber.
+ *
+ * Tür-Seite: alle fünf, je mit passendem Blogartikel. Anzeigen-Landing: vier, ohne Links nach außen.
+ * `utm`: Kommt jemand über eine Anzeige, ist gleich das Werkzeug offen, um das es dort ging.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import Umplanen from './werkzeuge/Umplanen.astro';
+import Vorausblick from './werkzeuge/Vorausblick.astro';
+import Rechnungslauf from './werkzeuge/Rechnungslauf.astro';
+import Lizenzen from './werkzeuge/Lizenzen.astro';
+import Angebot from './werkzeuge/Angebot.astro';
+
+interface Props {
+  variante?: 'funnel' | 'seite';
+}
+const { variante = 'funnel' } = Astro.props;
+const seite = variante === 'seite';
+
+const alle = [
+  { id: 'monat', icon: 'file-text', titel: 'Rechnungen am Monatsende', kurz: 'Rechnungen', fkc: 'Früher fünf Tage mit drei Assistentinnen. Heute ein Tag mit einer.', utm: 'AB-MONAT', blog: ['geschaeftszahlen-metabase-individualsoftware', 'Wenn der Monatsabschluss zum Projekt wird'] },
+  { id: 'umplanen', icon: 'users', titel: 'Umplanen, wenn jemand geht', kurz: 'Umplanen', fkc: 'Mit der Branchenlösung dauerte das Tage und lief über Excel. Heute spielt es die Assistenz in der Software durch.', utm: '', blog: ['projektsoftware-ingenieurbuero-beratung-kanzlei', 'Wenn die Projektsoftware nicht mehr mitwächst'] },
+  { id: 'voraus', icon: 'trending-up', titel: 'Sehen, was in zwölf Monaten ist', kurz: 'Vorausblick', fkc: 'Der Chef schaut auf die künftige Auslastung und sucht neue Leute, bevor das Team überlastet ist.', utm: 'AB-VORAUS', blog: ['unternehmensnachfolge-kaufpreis-live-zahlen', 'Was ein Betrieb wert ist, dessen Zahlen im Kopf des Inhabers liegen'] },
+  { id: 'lizenz', icon: 'copy', titel: 'Keine Lizenz je Kopf', kurz: 'Lizenzen', fkc: 'Bezahlt waren 55 Lizenzen für den Programmteil mit den Auswertungen. Geöffnet haben es 3 Leute.', utm: 'AB-LIZENZ,AB-KOSTEN', blog: ['standardsoftware-vertec-centric-grenzen', 'Wenn Vertec nicht mehr zum Betrieb passt'] },
+  { id: 'angebot', icon: 'edit', titel: 'Preise, die sich selbst rechnen', kurz: 'Angebote', fkc: 'Der Preis kommt aus der eigenen Regel statt aus einer Excel daneben. Kunden sagen, es wirkt professioneller.', utm: '', blog: ['angebotskalkulation-regel-deckungsbeitrag', 'Angebote nach eurer Regel rechnen'] },
+];
+const werkzeuge = seite ? alle : alle.filter((w) => w.id !== 'angebot');
+---
+
+<section id="ausprobieren" class="wz scroll-mt-16 py-14 lg:py-28" data-werkzeuge>
+  <noscript><style is:inline>.wz-leiste{display:none!important}.wz-panel[hidden]{display:block!important;margin-top:2rem}</style></noscript>
+  <div class="container max-w-6xl">
+    <p class="text-xs font-semibold tracking-[0.18em] text-[oklch(80%_0.08_257)] uppercase">Zum Ausprobieren</p>
+    <h2 class="font-display mt-3 max-w-3xl text-[1.75rem] leading-[1.12] font-bold tracking-tight text-balance text-white sm:text-[2.5rem] lg:text-[3rem]">
+      Das kann Software, die für euren Betrieb gebaut ist
+    </h2>
+    <p class="mt-4 max-w-2xl text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
+      {werkzeuge.length === 5 ? 'Fünf' : 'Vier'} Dinge, die sich bei FKC CONSULT geändert haben. Klickt euch durch.
+    </p>
+
+    <div class="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div class="wz-leiste" role="tablist" aria-label="Werkzeug wählen">
+        {
+          werkzeuge.map((w, i) => (
+            <button type="button" role="tab" id={`wz-t-${w.id}`} aria-controls={`wz-p-${w.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="wz-tab" data-tab={w.id} data-utm={w.utm || undefined}>
+              <Icon name={w.icon} size="sm" class="shrink-0" />
+              <span class="lg:hidden">{w.kurz}</span>
+              <span class="hidden lg:inline">{w.titel}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="min-w-0">
+        {
+          werkzeuge.map((w, i) => (
+            <div role="tabpanel" id={`wz-p-${w.id}`} aria-labelledby={`wz-t-${w.id}`} class="wz-panel" hidden={i !== 0}>
+              <div class="bg-card text-foreground overflow-hidden rounded-[1.5rem] shadow-[0_50px_100px_-40px_rgba(0,0,0,0.8)]">
+                <div class="border-border bg-background-secondary flex items-center justify-between gap-3 border-b px-4 py-2.5 sm:px-6">
+                  <p class="font-display text-[0.95rem] font-bold">{w.titel}</p>
+                  <p class="text-foreground-muted shrink-0 text-xs font-semibold">Beispiel</p>
+                </div>
+                <div class="p-4 sm:p-6 lg:p-7">
+                  {w.id === 'monat' && <Rechnungslauf />}
+                  {w.id === 'umplanen' && <Umplanen />}
+                  {w.id === 'voraus' && <Vorausblick />}
+                  {w.id === 'lizenz' && <Lizenzen />}
+                  {w.id === 'angebot' && <Angebot />}
+                </div>
+              </div>
+              <div class="mt-5 grid gap-2 px-1 text-[0.95rem] leading-7 text-white/80">
+                <p><strong class="text-white">So ist es bei FKC:</strong> {w.fkc}</p>
+                {seite && (
+                  <a href={`/blog/${w.blog[0]}/`} class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-[oklch(84%_0.07_257)] underline-offset-4 hover:underline">
+                    Im Blog: {w.blog[1]}
+                    <Icon name="arrow-right" size="sm" class="shrink-0" />
+                  </a>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wz { position: relative; background: radial-gradient(60% 55% at 78% 30%, oklch(42% 0.11 262 / 0.75), transparent 70%), radial-gradient(45% 50% at 8% 95%, oklch(38% 0.09 250 / 0.6), transparent 70%), oklch(19% 0.035 265); }
+  .wz-leiste { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; margin-inline: -1.5rem; padding: 0.25rem 1.5rem; scroll-padding-inline: 1.5rem; }
+  .wz-leiste::-webkit-scrollbar { display: none; }
+  .wz-tab { display: flex; min-height: 2.75rem; flex: none; align-items: center; gap: 0.6rem; border-radius: 99px; padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; color: oklch(100% 0 0 / 0.8); background: oklch(100% 0 0 / 0.08); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+  .wz-tab:hover { background: oklch(100% 0 0 / 0.15); color: #fff; }
+  .wz-tab[aria-selected='true'] { background: #fff; color: oklch(25% 0.05 265); }
+  .wz-tab:focus-visible, .wz-panel a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  @media (min-width: 1024px) {
+    .wz-leiste { position: sticky; top: 6rem; flex-direction: column; margin: 0; padding: 0; overflow: visible; }
+    .wz-tab { min-height: 3.75rem; border-radius: 1rem; padding: 0.7rem 1.1rem; text-align: left; font-size: 1rem; line-height: 1.35rem; }
+  }
+  .wz-panel:not([hidden]) { animation: wz-rein 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes wz-rein { from { opacity: 0; translate: 0 14px; } }
+  @media (prefers-reduced-motion: reduce) { .wz-panel:not([hidden]) { animation: none; } }
+</style>
+
+<script>
+  import { jeElement, ruhig } from './werkzeuge/start';
+  jeElement('[data-werkzeuge]', (root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const waehlen = (tab: HTMLButtonElement, fokus = false) => {
+      tabs.forEach((t) => {
+        const an = t === tab;
+        t.setAttribute('aria-selected', String(an));
+        t.tabIndex = an ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !an;
+      });
+      const leiste = tab.parentElement!;
+      leiste.scrollTo({ left: tab.offsetLeft - leiste.clientWidth / 2 + tab.offsetWidth / 2, behavior: ruhig() ? 'auto' : 'smooth' });
+      if (fokus) tab.focus({ preventScroll: true });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => waehlen(t));
+      t.addEventListener('keydown', (e) => {
+        const ziel = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (ziel === undefined) return;
+        e.preventDefault();
+        waehlen(tabs[(ziel + tabs.length) % tabs.length]!, true);
+      });
+    });
+    const utm = (new URLSearchParams(location.search).get('utm_content') ?? '').toUpperCase();
+    const passend = utm && tabs.find((t) => t.dataset.utm?.split(',').some((u) => utm.includes(u)));
+    if (passend) waehlen(passend);
+  });
+</script>

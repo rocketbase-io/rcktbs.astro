@@ -174,6 +174,10 @@
 }
 
 /* ---------- Ablöseplan ---------- */
+:where(.z-app) .ap-live,
+.ap-live {
+  --ab-neu: oklch(50% 0.13 152);
+}
 .ap-grid {
   background-image: linear-gradient(to right, var(--z-grid) 1px, transparent 1px);
   background-size: calc(100% / var(--ap-monate, 12)) 100%;
@@ -186,14 +190,14 @@
   display: flex;
   align-items: center;
   padding: 0 0.5rem;
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
 }
 .ap-bau {
   background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--z-blue) 22%, transparent) 0 6px, color-mix(in oklch, var(--z-blue) 12%, transparent) 6px 12px);
-  color: var(--z-blue);
+  color: var(--z-text);
 }
 .ap-live {
   background: var(--ab-neu);
@@ -205,7 +209,7 @@
 }
 .ap-lesen {
   background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--z-muted) 22%, transparent) 0 6px, transparent 6px 12px);
-  color: var(--z-muted);
+  color: var(--z-text);
   border: 1px dashed color-mix(in oklch, var(--z-muted) 50%, transparent);
 }
 .ap-ws {
@@ -220,11 +224,16 @@
   transform: translate(-50%, -50%) rotate(45deg);
   border-radius: 0.2rem;
   background: var(--af-url, #fff);
-  border: 2.5px solid var(--z-amber);
+  border: 2.5px solid color-mix(in oklab, var(--z-amber) 72%, black);
   cursor: pointer;
   transition:
     transform 0.15s ease,
     background 0.2s ease;
+}
+.ap-ms::after {
+  content: '';
+  position: absolute;
+  inset: -0.8rem;
 }
 .ap-ms:hover {
   transform: translate(-50%, -50%) rotate(45deg) scale(1.15);

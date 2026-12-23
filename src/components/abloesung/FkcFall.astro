@@ -1,0 +1,104 @@
+---
+/**
+ * Ein echtes Projekt als Beleg: FKC CONSULT GmbH, nacherzählt aus der Fallstudie
+ * `fkc-standardsoftware-individualloesung`. Steht auf der Anzeigen-Landing /f/eigene-software/
+ * im Slot `fall` von SchlankPage, nach dem Muster von check/DeltaSportFall.astro.
+ *
+ * Nur Zahlen und Sätze, die so in der freigegebenen Fallstudie stehen. Die Branchenlösung wird
+ * hier nicht beim Namen genannt. Bewusst ohne Link zum Artikel, damit niemand den Funnel verlässt.
+ */
+import { getImage } from 'astro:assets';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import WischHinweis from '@/components/ui/WischHinweis.astro';
+import portraitFrankenfeld from '@/assets/testimonials/frankenfeld.jpeg';
+import fkcLogo from '@/assets/client-logos/fkc_logo.svg';
+
+const portrait = await getImage({ src: portraitFrankenfeld, width: 112, format: 'webp' });
+
+const punkte = [
+  {
+    icon: 'clock',
+    bereich: 'Monatsende',
+    titel: 'Aus fünf Tagen wurde einer',
+    text: 'Alle Monatsrechnungen brauchten früher rund fünf Arbeitstage mit drei Assistentinnen. Heute ist es ein Tag mit einer Assistenz.',
+  },
+  {
+    icon: 'users',
+    bereich: 'Lizenzen',
+    titel: '55 bezahlt, 3 genutzt',
+    text: 'Das Controlling-Modul der Branchenlösung wurde nach Köpfen im Betrieb berechnet. Geöffnet haben es drei Leute. Diese Rechnung gibt es nicht mehr.',
+  },
+  {
+    icon: 'table',
+    bereich: 'Steuerung',
+    titel: 'Auslastung, bevor es eng wird',
+    text: 'Auslastung je Team und Berater und das Vertragsvolumen, das nächstes Jahr ausläuft, stehen im System. Die Suche nach neuen Leuten beginnt rechtzeitig.',
+  },
+] as const;
+
+const rahmen = ['Über 20 Jahre Kundenhistorie übernommen', 'Umbau bei laufendem Betrieb', 'Über tausend laufende Kundenprojekte'];
+---
+
+<article class="border-border bg-card overflow-hidden rounded-[1.75rem] border shadow-[0_30px_70px_-34px_rgba(34,43,74,0.35)]">
+  <header class="border-border/70 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b px-5 py-4 sm:px-10 sm:py-5">
+    <div class="flex items-center gap-4">
+      <img src={fkcLogo.src} alt="FKC CONSULT GmbH" width="96" height="48" class="h-9 w-auto sm:h-12" loading="lazy" />
+      <span class="bg-border h-8 w-px" aria-hidden="true"></span>
+      <span class="text-brand-600 dark:text-brand-300 font-mono text-[0.7rem] font-semibold tracking-[0.18em] uppercase">Ein echtes Projekt</span>
+    </div>
+    <p class="text-foreground-muted text-sm max-sm:hidden">Arbeitsschutz und Beratung · über 50 Mitarbeiter · seit Februar 2026 im Betrieb</p>
+  </header>
+
+  <div class="p-5 sm:px-10 sm:py-8">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-14">
+      <div>
+        <h2 class="font-display text-foreground text-[1.5rem] leading-[1.12] font-bold tracking-tight text-balance sm:text-[2.5rem]">
+          Was sich bei FKC
+          <span class="text-brand-500 block">geändert hat.</span>
+        </h2>
+        <p class="text-foreground-secondary mt-3 text-[0.95rem] leading-6 sm:text-base sm:leading-7">
+          Über zwanzig Jahre eigene Software, drei Jahre Branchenlösung, dann zurück. Der Geschäftsführer kennt beide Seiten aus dem eigenen Betrieb.
+        </p>
+      </div>
+      <figure class="bg-background-secondary flex items-start gap-3 rounded-2xl p-3.5 sm:gap-4 sm:p-5">
+        <img src={portrait.src} alt="" width="56" height="56" class="h-9 w-9 shrink-0 rounded-full object-cover sm:h-11 sm:w-11" loading="lazy" />
+        <div class="min-w-0">
+          <blockquote class="font-display text-foreground text-[0.95rem] leading-6 font-semibold text-balance sm:text-[1.05rem] sm:leading-7">
+            „Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“
+          </blockquote>
+          <figcaption class="text-foreground-muted mt-1 text-sm">Jörg Frankenfeld, Geschäftsführer FKC CONSULT GmbH</figcaption>
+        </div>
+      </figure>
+    </div>
+
+    <ul class="-mx-5 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 sm:-mx-10 sm:scroll-px-10 sm:px-10 lg:mx-0 lg:mt-7 lg:grid lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0" data-wisch>
+      {
+        punkte.map((b, i) => (
+          <li class="border-l-brand-400 bg-background-secondary w-[84%] shrink-0 snap-start rounded-2xl border-l-[3px] p-4 sm:w-[46%] sm:p-5 lg:w-auto">
+            <p class="text-foreground-muted flex items-center gap-2 font-mono text-[0.65rem] font-semibold tracking-[0.16em] uppercase">
+              <Icon name={b.icon} size="xs" class="text-brand-600 shrink-0" />
+              0{i + 1} · {b.bereich}
+            </p>
+            <p class="font-display text-foreground mt-1.5 text-[1.05rem] font-bold text-balance">{b.titel}</p>
+            <p class="text-foreground-secondary mt-1 text-[0.9rem] leading-6">{b.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <WischHinweis anzahl={punkte.length} class="mt-3" />
+
+    <div class="border-border/70 mt-5 grid gap-x-3 gap-y-1.5 border-t pt-4 text-xs sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:pt-5 sm:text-sm">
+      <span class="text-foreground-muted font-mono text-[0.65rem] font-semibold tracking-[0.18em] uppercase">Der Rahmen</span>
+      {
+        rahmen.map((g) => (
+          <span class="text-foreground-secondary flex items-center gap-1.5">
+            <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[oklch(68%_0.17_150/0.16)] text-[oklch(48%_0.13_150)]">
+              <Icon name="check" size="xs" />
+            </span>
+            {g}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</article>
