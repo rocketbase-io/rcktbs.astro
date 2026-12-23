@@ -85,6 +85,25 @@ const pz = (y: number) => `${((y / H) * 100).toFixed(2)}%`;
     .fl-ende b { margin-top: 0.7rem; writing-mode: horizontal-tb; font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.1rem); line-height: 1.1; letter-spacing: -0.03em; white-space: nowrap; }
     .fl-ende :is(em, small) { position: static; width: auto; height: auto; clip-path: none; } .fl-ende em { margin-top: 0.15rem; font-size: 0.95rem; line-height: 1.3rem; font-weight: 600; } .fl-ende small { margin-top: 0.45rem; font-size: 0.8rem; line-height: 1.1rem; font-weight: 500; color: rgb(255 255 255 / 0.72); }
   }
+  /* Handy: statt des Flusses eine Liste. Jede Zeile sagt, ob der Strang hineinpasst oder daneben läuft. */
+  @media (max-width: 699px) {
+    .fl-bild { height: auto; margin-top: 1.5rem; } .fl-bild > svg, .fl-kasten { display: none; }
+    .fl ul { display: grid; gap: 0.5rem; }
+    .fl li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; min-height: 3.5rem; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 0.9rem; background: oklch(25% 0.045 262); padding: 0.5rem 0.6rem 0.5rem 0.55rem; transition: border-color 0.4s; }
+    .fl[data-weg='fest'] li.aussen { border-color: color-mix(in oklab, var(--warm) 55%, transparent); }
+    .fl li > span { position: static; width: auto; translate: none; }
+    .fl-was { justify-content: flex-start; gap: 0.65rem; border: 0; background: none; padding: 0; text-align: left; font-size: 0.95rem; line-height: 1.25rem; }
+    .fl-was i { display: flex; width: 2.1rem; height: 2.1rem; flex: none; align-items: center; justify-content: center; border-radius: 0.55rem; background: rgb(255 255 255 / 0.12); color: #a9c8f3; }
+    .fl-wie { border-radius: 99px; padding: 0.35rem 0.75rem 0.35rem 0.6rem; font-size: 0.82rem; line-height: 1.15rem; white-space: nowrap; } .fl-wie > span { display: inline-flex; align-items: center; justify-self: end; gap: 0.35rem; }
+    .fl-wie svg { display: block; flex: none; color: #a9c8f3; } .fl[data-weg='fest'] .aussen .fl-wie svg { color: var(--warm); } .fl[data-weg='eigen'] .fl-wie svg { color: #fff; }
+    .fl[data-weg='fest'] .aussen .fl-wie { box-shadow: none; }
+    .fl-ende { position: static; width: auto; height: auto; margin-top: 0.75rem; translate: none; }
+    .fl-ende > span { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.9rem; border-radius: 0.9rem; padding: 0.9rem 1rem; text-align: left; }
+    .fl-ende i { display: flex; width: 2.6rem; height: 2.6rem; grid-row: span 3; align-items: center; justify-content: center; border-radius: 99px; background: var(--warm); color: oklch(24% 0.06 50); } .fl-ende .e i { background: #fff; color: #2c578f; }
+    .fl-ende b { writing-mode: horizontal-tb; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.9rem; letter-spacing: -0.03em; }
+    .fl-ende :is(em, small) { position: static; width: auto; height: auto; clip-path: none; } .fl-ende em { font-size: 0.98rem; line-height: 1.3rem; font-weight: 600; } .fl-ende small { font-size: 0.82rem; line-height: 1.2rem; color: rgb(255 255 255 / 0.72); }
+    .fl-n { margin-top: 1.5rem; text-align: left; font-size: 1.15rem; }
+  }
   @media (prefers-reduced-motion: reduce) { .fl .lauf { animation: none; } }
 </style>
 <script>

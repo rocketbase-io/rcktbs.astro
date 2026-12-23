@@ -33,6 +33,7 @@ const schritte = [
         </li>
       ))}
     </ol>
+    <p class="al-preis"><Icon name="info" size="sm" /><span><b>Zur Einordnung:</b> Bei einer Beratung mit über 50 Leuten war es ein niedriger sechsstelliger Betrag. Euren festen Preis kennt ihr, bevor ihr entscheidet.</span></p>
     <div class="al-plan">
       <p class="al-titel">So sieht das über sieben Monate aus</p>
       <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
@@ -58,6 +59,7 @@ const schritte = [
     .al-weg li:not(:last-child)::before { content: ''; position: absolute; top: 1.35rem; left: 3.5rem; right: -1.25rem; border-top: 2px dashed color-mix(in oklab, var(--c1) 45%, transparent); }
     .al-pfeil { position: absolute; top: 0.85rem; right: -1.75rem; display: block; color: var(--c1); }
   }
+  .al-preis { display: flex; max-width: 46rem; align-items: flex-start; gap: 0.7rem; margin-top: clamp(1.75rem, 3.5vw, 2.5rem); border-radius: 1rem; background: color-mix(in oklab, var(--c1) 9%, var(--color-background)); padding: 0.9rem 1.1rem; line-height: 1.55rem; color: var(--color-foreground-secondary); } .al-preis svg { flex: none; margin-top: 0.25rem; color: var(--c1); } .al-preis b { font-weight: 600; color: var(--color-foreground); }
   .al-plan { margin-top: clamp(2.5rem, 5vw, 4rem); }
   .al-titel { margin-bottom: 1rem; font-weight: 600; } .al-fuss { margin-top: 0.75rem; font-size: 0.88rem; color: var(--color-foreground-muted); }
 </style>

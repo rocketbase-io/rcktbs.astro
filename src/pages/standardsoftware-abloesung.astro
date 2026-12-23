@@ -64,7 +64,7 @@ const stationen: Station[] = [
   {
     id: 'vertrieb', icon: 'users', bereich: 'Vertrieb', titel: 'Wen ihr heute anrufen müsst, steht nur im Kopf', Bild: Pipeline,
     text: 'Öffnet der Kunde euer Angebot, seht ihr das sofort.',
-    gross: '40 %', grund: 'ihrer Arbeitszeit verkaufen Vertriebsleute wirklich. Der Rest geht in Verwaltung und Listen.', quelle: 'Salesforce, State of Sales 2026',
+    gross: '40 %', grund: 'ihrer Arbeitszeit verkaufen Vertriebsleute wirklich. Der Rest geht in Verwaltung und Listen.', quelle: 'Salesforce, State of Sales 2026', quelleLink: '/blog/angebotskalkulation-regel-deckungsbeitrag/',
     blog: ['angebotsprozess-anfrage-bis-zusage', 'Von der Anfrage bis zur Zusage'],
   },
   {
@@ -100,7 +100,7 @@ const stationen: Station[] = [
 ---
 
 <LandingLayout
-  title="Branchensoftware ablösen: Alternative zu Vertec & Centric"
+  title="Branchensoftware ablösen: Alternative zu Vertec"
   description="Branchensoftware wie Vertec oder Centric Stück für Stück durch eigene Software ablösen. Aus einem echten Projekt: Monatsrechnungen in 1 Tag statt 5."
   lang="de"
   routeId="standardsoftwareAbloesung"
@@ -116,6 +116,7 @@ const stationen: Station[] = [
       <div class="container ab-nacht ab-held-text">
         <div class="ab-held-unten">
           <div>
+            <p class="ab-fuer"><Icon name="users" size="sm" />Für Beratungen, Ingenieurbüros und Kanzleien ab etwa 30 Leuten</p>
             <h1>Branchensoftware ablösen, wenn sie zum Korsett wird</h1>
             <p class="ab-lead">Wir bauen euch eine Software, die so arbeitet wie ihr. Vom ersten Angebot bis zur Rechnung, Stück für Stück. Die alte läuft weiter, bis die neue alles kann.</p>
             <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -186,11 +187,12 @@ const stationen: Station[] = [
               <p>{f.a}</p>
             </details>
           ))}
+          <button type="button" class="ab-mehr" data-alle-fragen>Alle {faqs.length} Fragen zeigen<Icon name="chevron-down" size="sm" /></button>
         </div>
       </div>
     </section>
 
-    <BlogQuerverweis tuer="abloesung" />
+    <div class="ab-lesen"><BlogQuerverweis tuer="abloesung" /></div>
 
     <section class="ab-sek ab-nacht scroll-mt-16" id="kontakt">
       <div class="container">
@@ -201,8 +203,12 @@ const stationen: Station[] = [
             <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt.</p>
             <div class="as-knoepfe">
               <Button size="lg" href={contactLinks.cal} target="_blank">Erstgespräch buchen<Icon name="arrow-up-right" size="sm" /></Button>
-              <a href={`mailto:${contactLinks.email}`}><Icon name="mail" size="sm" />{contactLinks.email}</a>
             </div>
+            <a class="as-zweit" href={`mailto:${contactLinks.email}?subject=${encodeURIComponent('Branchensoftware ablösen: wo es bei uns hakt')}&body=${encodeURIComponent('Das nutzen wir heute:\n\nDa hakt es:\n\nSo viele Leute sind wir:\n')}`}>
+              <i><Icon name="mail" size="sm" /></i>
+              <span><b>Lieber erst schreiben?</b>Drei Sätze reichen: was ihr nutzt, wo es hakt und wie viele ihr seid.</span>
+              <Icon name="arrow-right" size="sm" />
+            </a>
             <ul class="as-eck">
               <li><b>30</b>Minuten</li>
               <li><b>0 €</b>kostenlos</li>
@@ -218,3 +224,9 @@ const stationen: Station[] = [
     </section>
   </div>
 </LandingLayout>
+<script>
+  import { jeElement } from '@/components/abloesung/werkzeuge/start';
+  // Handy: erst die wichtigsten Fragen, der Rest auf Wunsch.
+  jeElement('[data-alle-fragen]', (knopf) => knopf.addEventListener('click', () => knopf.parentElement?.classList.add('alle')));
+</script>
+

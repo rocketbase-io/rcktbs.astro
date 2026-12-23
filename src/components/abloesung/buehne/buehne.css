@@ -79,7 +79,7 @@ a.fe-punkt:hover { background: color-mix(in oklab, var(--c1) 10%, transparent); 
 .st-kopf > p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.7rem; color: var(--color-foreground-secondary); text-wrap: pretty; }
 .st-beleg { border-left: 3px solid var(--c1); padding: 0.15rem 0 0.2rem 1.35rem; line-height: 1.6rem; color: var(--color-foreground-secondary); text-wrap: pretty; }
 .st-gross { margin-bottom: 0.35rem; font-family: var(--font-display); font-size: clamp(2.1rem, 3.2vw, 2.6rem); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; color: var(--c1); }
-.st-quelle { margin-top: 0.35rem; font-size: 0.82rem; line-height: 1.2rem; color: var(--color-foreground-muted); } .st-quelle a { text-decoration: underline; text-underline-offset: 3px; } .st-quelle a:hover { color: var(--color-foreground); }
+.st-quelle { margin-top: 0.35rem; font-size: 0.82rem; line-height: 1.2rem; color: var(--color-foreground-muted); } .st-quelle a { display: inline-block; margin-block: -0.7rem; padding-block: 0.7rem; text-decoration: underline; text-underline-offset: 3px; } .st-quelle a:hover { color: var(--color-foreground); }
 .st-grund .ab-link { margin-top: 0.9rem; }
 .st-bild { min-width: 0; }
 @media (min-width: 1024px) {
@@ -168,3 +168,34 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .ab-bereiche ul { display: flex; flex-wrap: wrap; gap: 0.5rem; } .ab-bereiche li { display: flex; min-height: 2.4rem; align-items: center; gap: 0.5rem; border-radius: 99px; background: color-mix(in oklab, #fff 9%, transparent); padding: 0 1rem 0 0.8rem; font-size: 0.92rem; font-weight: 500; }
 .ab-bereiche svg { color: var(--color-brand-300); } .ab-bereiche li:last-child { background: none; border: 1px dashed color-mix(in oklab, #fff 45%, transparent); padding-inline: 1rem; }
 @media (max-width: 767px) { .ab-bereiche li { min-height: 2.1rem; font-size: 0.85rem; padding: 0 0.8rem 0 0.65rem; } }
+
+/* Handy und Tablet: jede Lösung ist ein eigenes Band über die ganze Breite, mit Zähler. */
+@media (max-width: 1023px) {
+  .ab-reise { padding-block: 0; counter-reset: st; }
+  .st { counter-increment: st; gap: 1.5rem; margin-inline: -1.5rem; padding: clamp(2.75rem, 7vw, 4rem) 1.5rem clamp(3rem, 7vw, 4.25rem); }
+  .st + .st { margin-top: 0; border-top: 1px solid var(--color-border); } .st:nth-child(even) { background: var(--color-background); }
+  .st::before { content: 'Lösung ' counter(st) ' von 7'; display: flex; align-items: center; gap: 0.75rem; margin-bottom: -0.4rem; font-size: 0.82rem; line-height: 1.2rem; font-weight: 700; letter-spacing: 0.02em; color: var(--c1); }
+  .st-nr { margin-bottom: 0.9rem; }
+}
+/* Kontakt schmal: Marten als kleine Zeile statt großem Foto */
+@media (max-width: 679px) {
+  .ab-schluss { gap: 2rem; }
+  .ab-schluss figure { display: flex; max-width: none; align-items: center; gap: 1rem; overflow: visible; border-radius: 0; border-top: 1px solid var(--color-border-strong); background: none; padding-top: 1.5rem; }
+  .ab-schluss picture { flex: none; } .ab-schluss img { width: 4.75rem; aspect-ratio: 1; border-radius: 99px; object-position: center 12%; }
+  .ab-schluss figcaption { position: static; border-radius: 0; background: none; padding: 0; color: var(--color-foreground-muted); box-shadow: none; } .ab-schluss figcaption b { color: var(--color-foreground); }
+  .as-eck { gap: 0.75rem 2rem; }
+}
+/* Handy: weglassen, was es an anderer Stelle schon gibt */
+@media (max-width: 639px) {
+  .ab-bereiche, .st-grund .ab-link, .al-plan { display: none; }
+  .ab-lesen, .ck-haupt > :first-child { display: none; }
+  .ab-fragen > div:not(.alle) > details:nth-of-type(n + 8) { display: none; } .ab-fragen > div.alle > .ab-mehr { display: none; }
+  .ab-sek { padding-block: 3.75rem; } .ab-reise { padding-block: 0; }
+}
+.ab-mehr { display: none; width: 100%; min-height: 3rem; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; border: 1px solid var(--color-border-strong); border-radius: 99px; font-weight: 600; } @media (max-width: 639px) { .ab-mehr { display: flex; } }
+/* Diezinger schmal: nur Titel und Zitat */
+@media (max-width: 899px) { .ck-anders { display: none; } }
+.ab-fuer { display: inline-flex; align-items: center; gap: 0.55rem; margin-bottom: 1.25rem; font-size: 0.95rem; line-height: 1.4rem; font-weight: 600; color: var(--color-brand-300); } .ab-fuer svg { flex: none; }
+.as-zweit { display: grid; max-width: 33rem; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; margin-top: 1rem; border: 1px solid var(--color-border-strong); border-radius: 1rem; padding: 0.85rem 1rem; font-size: 0.95rem; line-height: 1.45rem; color: var(--color-foreground-secondary); transition: border-color 0.2s, background-color 0.2s; }
+.as-zweit:hover { border-color: var(--color-brand-300); background: rgb(255 255 255 / 0.05); } .as-zweit b { display: block; font-weight: 600; color: var(--color-foreground); } .as-zweit > i { display: flex; width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; border-radius: 99px; background: rgb(255 255 255 / 0.1); }
+.as-zweit > svg { transition: translate 0.2s; } .as-zweit:hover > svg { translate: 3px 0; }
