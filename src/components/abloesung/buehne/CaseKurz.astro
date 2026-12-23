@@ -47,7 +47,7 @@ const auslastung = [52, 60, 66, 78, 92, 100];
       <div class="ck-voll" role="img" aria-label="Auslastung der nächsten sechs Monate, im letzten wird es zu voll">{auslastung.map((a) => <i class:list={[a > 90 ? 'eng' : 'an']} style={`height:${a}%`} />)}</div>
       <h3>Zu viel Arbeit im Team</h3>
       <p class="ck-z"><small>früher erst hinterher</small><b>rechtzeitig</b></p>
-      <p>Der Chef sieht, welches Team bald zu voll ist, und sucht vorher neue Leute.</p>
+      <p>Chef oder Teamleiter sehen, welches Team bald zu voll ist, und suchen vorher neue Leute.</p>
     </li>
     <li>
       <div class="ck-koepfe" role="img" aria-label="55 Lizenzen bezahlt, 3 davon genutzt">{punkte(55).map((i) => <i class:list={[i < 3 && 'an']} />)}</div>
