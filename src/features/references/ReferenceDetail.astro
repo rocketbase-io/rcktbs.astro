@@ -262,6 +262,14 @@ const [heroShot, ...galerieShots] = resolvedScreenshots;
           portraitKey={item.testimonial.portraitKey}
           client={item.client}
         />
+        {'fallstudie' in item && item.fallstudie && (
+          <p class="mt-8 text-center">
+            <a href={item.fallstudie as string} class="text-brand-600 inline-flex items-center gap-2 text-sm font-semibold hover:gap-3">
+              Die ganze Geschichte in der Fallstudie lesen
+              <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        )}
       </div>
     </section>
   )}

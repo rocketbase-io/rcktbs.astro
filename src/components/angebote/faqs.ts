@@ -45,6 +45,10 @@ export const angeboteFaqs = [
     a: 'Wie oft das Angebot geöffnet wurde und wann zuletzt. Kein Gerät, kein Abschnitt, keine Lesezeit. Das reicht, um rechtzeitig nachzufassen, ohne jemanden zu überwachen.',
   },
   {
+    q: 'Arbeitet die Software mit Textbausteinen?',
+    a: 'Ja. Wiederkehrende Texte wie Leistungsbeschreibungen, Einleitungen und Bedingungen liegen als Textbausteine vor und werden im Angebot zusammengesetzt. Die Kalkulation rechnet dazu, sodass Text und Preis aus derselben Auswahl entstehen.',
+  },
+  {
     q: 'Wo laufen die Daten?',
     a: 'Auf Servern in Deutschland. Mails gehen aus eurem eigenen Postfach raus, nicht über einen fremden Versanddienst.',
   },

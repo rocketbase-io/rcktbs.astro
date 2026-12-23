@@ -191,3 +191,54 @@
   to = "/"
   status = 301
   force = false
+
+# Alte Funnels aus funnels.ts (anderer Name, Ich-Form, KI als Aufhänger), seit 2026-12-24 auf die
+# aktuellen Anzeigen-Landings. force, weil die alten Seiten noch gebaut werden.
+[[redirects]]
+  from = "/f/code-check"
+  to = "/f/software-check/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/code-check/"
+  to = "/f/software-check/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/software-analyse"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/software-analyse/"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/zeitfresser"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/zeitfresser/"
+  to = "/f/eigene-software/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/live-zahlen"
+  to = "/f/zahlen/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/live-zahlen/"
+  to = "/f/zahlen/"
+  status = 301
+  force = true
+

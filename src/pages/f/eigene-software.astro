@@ -22,6 +22,7 @@ import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro
 import HeuteAbloesung from '@/components/abloesung/HeuteAbloesung.astro';
 import kundenstandorte from '@/assets/references/kundenstandorte-uebersicht-demo-1920.png';
 import { eigeneSoftware } from '@/data/funnelSchlank';
+import FkcFall from '@/components/abloesung/FkcFall.astro';
 ---
 
 <FunnelLayout
@@ -42,5 +43,6 @@ import { eigeneSoftware } from '@/data/funnelSchlank';
   <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
   <AbloeseplanMobil class="lg:hidden" />
   <HeuteAbloesung slot="heute" />
+  <FkcFall slot="fall" />
 </SchlankPage>
 </FunnelLayout>

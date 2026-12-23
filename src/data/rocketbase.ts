@@ -201,12 +201,12 @@ const casesRaw = [
       'Eine etablierte Standardsoftware sollte das Beratungsgeschäft tragen. Binnen weniger Jahre wurde sie eher zur Last. Der eigene Angebots- und Projektablauf passte nur über Umwege hinein, und das Team fing immer mehr von Hand auf. Für Steuerung und Prognosen fehlten die Auswertungen im nötigen Detail. Gleichzeitig steckten wertvolle Daten in Strukturen, aus denen sie erst herausgelöst werden mussten.',
     approach:
       'RocketBase arbeitete sich in das alte System ein und schrieb auf, wie FKC wirklich arbeitet. Darauf baute die Planung des Datenumzugs auf. In Vertec lagen nur die letzten drei Jahre, Projekte und Rechnungen davor steckten in älteren Systemen. Beides wurde eingelesen und bereinigt, sodass heute über 20 Jahre Kundenhistorie in einer Anwendung liegen. Darauf entstand eine eigene Anwendung für das Beratungsgeschäft. Der Vertrieb läuft auf einer Tafel mit Karten (Kanban-Board), das Angebot rechnet sich automatisch, Termine sind eingebaut, und die Rechnung geht direkt aus dem System raus. Angebot und Durchführung sind getrennt, damit sich Plan und Ergebnis vergleichen lassen.',
-    // TODO: Vorher/Nachher-Zahlen ergänzen (Minuten pro Angebot, Angebote pro Monat).
     impact:
       'Viele inhabergeführte Beratungen kennen das: Die Standardsoftware soll entlasten und bindet am Ende Personal. Beratungszeit ist das Produkt, also geht jede Stunde, die ins Auffangen statt in Kundenarbeit fließt, direkt von der Marge ab. Der zweite Effekt zeigt sich beim Kunden. FKC hat die eigenen Wettbewerber verglichen: Alle verschicken Angebote als Word oder PDF und klären Rückfragen per Mail. FKC schickt heute eine Web-Seite, auf der der Kunde Optionen an- und abwählt und die Summe mitläuft. Fehlende Angaben holt FKC über ein vorbefülltes Formular und sieht, wann das Angebot geöffnet wurde. Verwaltet eure Software mehr, als sie euch trägt, kennt ihr dieses Muster.',
     processFocus:
       'Der Kernablauf der Beratung vom Angebot über die Projektdurchführung bis zur Rechnung. In der Standardsoftware waren Angebot und Durchführung so verwoben, dass sich Plan und Ergebnis kaum noch vergleichen ließen.',
     outcomes: [
+      'Alle Monatsrechnungen an einem Arbeitstag mit einer Assistenz. Früher waren es rund fünf Arbeitstage mit drei Assistentinnen.',
       'Über 20 Jahre Projekte und Rechnungen an einem Ort. Erstmals ist sichtbar, was ein Kunde über die ganze Zeit eingebracht hat.',
       'Der echte Angebots- und Projektablauf steht im System, für alle nachvollziehbar',
       'Weniger Handarbeit im Tagesgeschäft, weil Vertrieb, Kalkulation und Rechnung ineinandergreifen',
@@ -262,6 +262,21 @@ const casesRaw = [
       { key: 'fkc-poroposal-presentation', alt: 'Angebotspräsentation' },
       { key: 'fkc-invoice', alt: 'Rechnungsansicht' },
     ],
+    fakten: [
+      { label: 'Branche', wert: 'Arbeitsschutz und Beratung' },
+      { label: 'Betrieb', wert: 'Über 50 Mitarbeiter, mehr als 700 Kunden' },
+      { label: 'Im Betrieb', wert: 'seit 1. Februar 2026' },
+    ],
+    fallstudie: '/blog/fkc-standardsoftware-individualloesung/',
+    testimonial: {
+      quote: 'Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.',
+      // Zweites Zitat aus der freigegebenen Fallstudie, für die Kundenstimmen auf der Startseite.
+      homeQuote:
+        'Viele glauben, Individualsoftware sei nicht bezahlbar. Dabei ist der Berg nach der Erstprogrammierung geschafft — und du hast keine Lizenzgebühren mehr, egal ob dreißig drauf zugreifen oder achtzig.',
+      author: 'Jörg Frankenfeld',
+      position: 'Geschäftsführer',
+      portraitKey: 'frankenfeld',
+    },
   },
   {
     slug: 'schlosserei-diezinger',

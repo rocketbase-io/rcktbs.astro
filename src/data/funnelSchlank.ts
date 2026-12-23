@@ -351,6 +351,28 @@ export const eigeneSoftware: SchlankTor = {
   headline: 'Braucht ihr eine Software, die es so noch nicht gibt?',
   lead: 'Wir bauen sie. Vieles davon läuft schon bei anderen Betrieben, wir programmieren nur, was bei euch anders ist. Euer altes Programm läuft weiter, bis das Neue trägt.',
   leadMobil: 'Wir bauen sie. Vieles läuft schon bei anderen Betrieben, nur euer Teil ist neu.',
+  // Hooks der Anzeigen, gewählt über utm_content (enthält den Code). Zahlen und Zitat aus der
+  // freigegebenen FKC-Fallstudie. Die Codes sind neu (2026-12-24), die Anzeigen müssen sie tragen.
+  varianten: [
+    {
+      utm: 'ES-EXCEL',
+      headline: 'Ihr habt Standardsoftware.|Und daneben Excel.',
+      lead: 'Eigene Software rechnet nach eurer Regel und zeigt, was in sechs Monaten auf euch zukommt. Das alte Programm läuft weiter, bis das neue trägt.',
+      leadMobil: 'Eigene Software rechnet nach eurer Regel. Das alte Programm läuft weiter, bis das neue trägt.',
+    },
+    {
+      utm: 'ES-LIZENZ',
+      headline: '55 Lizenzen bezahlt.|3 Leute nutzen sie.',
+      lead: 'So rechnete das Controlling-Modul bei einem unserer Kunden: nach Köpfen im Betrieb. Eigene Software kostet nach Größe der Lösung, egal wie viele damit arbeiten.',
+      leadMobil: 'So rechnete das Modul bei einem Kunden: nach Köpfen. Eigene Software kostet nach Größe der Lösung.',
+    },
+    {
+      utm: 'ES-MONAT',
+      headline: 'Monatsrechnungen: fünf Tage.|Heute einer.',
+      lead: 'Bei einem Beratungshaus mit über 50 Leuten liegen Leistungen, Verträge und Rechnungen jetzt in einer Software, die die eigene Abrechnungsregel kennt.',
+      leadMobil: 'Bei einem Beratungshaus mit über 50 Leuten: alles in einer Software, die die eigene Regel kennt.',
+    },
+  ],
   fakten: ['Erster Abschnitt nach 4 bis 6 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
   logos: [
     { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
