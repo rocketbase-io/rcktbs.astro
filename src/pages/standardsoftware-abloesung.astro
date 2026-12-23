@@ -13,6 +13,7 @@ import LandingLayout from '@/layouts/LandingLayout.astro';
 import Button from '@/components/ui/form/Button/Button.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import BlogQuerverweis from '@/components/blog/BlogQuerverweis.astro';
+import Wegweiser from '@/components/abloesung/buehne/Wegweiser.astro';
 import Ablauf from '@/components/abloesung/buehne/Ablauf.astro';
 import StandardOderEigen from '@/components/abloesung/StandardOderEigen.astro';
 import Ueberblick from '@/components/abloesung/buehne/Ueberblick.astro';
@@ -51,7 +52,7 @@ const bereiche = [
   ['box', 'Projekte'], ['inbox', 'Rechnungen'], ['toggle-left', 'Simulationen'], ['trending-up', 'Cockpits'],
 ] as const;
 
-type Station = { id: string; icon: string; bereich: string; titel: string; text: string; Bild: typeof Pipeline; gross: string; grund: string; quelle?: string; blog?: [string, string] };
+type Station = { id: string; icon: string; bereich: string; titel: string; text: string; Bild: typeof Pipeline; gross: string; grund: string; quelle?: string; quelleLink?: string; blog?: [string, string] };
 /** Überschrift ist das Problem, Text und Mockup sind die Lösung. `gross` und `grund` sagen, warum es zählt, belegt im verlinkten Beitrag. */
 const stationen: Station[] = [
   {
@@ -92,7 +93,7 @@ const stationen: Station[] = [
   {
     id: 'cockpit', icon: 'trending-up', bereich: 'Cockpits', titel: 'Für eure Zahlen baut jemand jeden Monat eine Excel', Bild: Cockpit,
     text: 'Hier hat jeder sein eigenes Cockpit, immer aktuell und ohne Lizenz je Kopf.',
-    gross: '94 %', grund: 'von 85 geprüften Excel-Tabellen aus echten Firmen hatten mindestens einen Fehler.', quelle: 'Ray Panko, Auswertung von Prüfberichten',
+    gross: 'Jede Nacht', grund: 'gleicht die Software bei Stage Entertainment Planung und Buchhaltung ab. Vorher lief das über gewachsene Excel-Tabellen.', quelle: 'Referenz Stage Entertainment', quelleLink: '/referenzen/stage-cml/',
     blog: ['geschaeftszahlen-metabase-individualsoftware', 'Monatszahlen ohne Excel'],
   },
 ];
@@ -109,6 +110,7 @@ const stationen: Station[] = [
   ]}
 >
   <div class="ab">
+    <Wegweiser />
     <section class="ab-held">
       <div class="ab-nacht ab-himmel" aria-hidden="true"><i /><i /><i /></div>
       <div class="container ab-nacht ab-held-text">
@@ -131,7 +133,7 @@ const stationen: Station[] = [
       <div class="container ab-held-bild"><Ueberblick /></div>
     </section>
 
-    <section class="ab-sek">
+    <section class="ab-sek" id="kunden">
       <div class="container"><CaseKurz /></div>
     </section>
 
@@ -145,7 +147,7 @@ const stationen: Station[] = [
       </div>
     </section>
 
-    <section class="ab-sek ab-hauch ab-reise">
+    <section class="ab-sek ab-hauch ab-reise" id="loesungen">
       <div class="container">
         <h2 class="sr-only">Lösungen für jeden Bereich</h2>
         <div>
@@ -161,7 +163,7 @@ const stationen: Station[] = [
                 <div class="st-beleg">
                   <p class="st-gross">{s.gross}</p>
                   <p>{s.grund}</p>
-                  {s.quelle && <p class="st-quelle">{s.quelle}</p>}
+                  {s.quelle && <p class="st-quelle">{s.quelleLink ? <a href={s.quelleLink}>{s.quelle}</a> : s.quelle}</p>}
                 </div>
                 {s.blog && <a href={`/blog/${s.blog[0]}/`} class="ab-link">{s.blog[1]}<Icon name="arrow-right" size="sm" /></a>}
               </div>
@@ -174,7 +176,7 @@ const stationen: Station[] = [
     <Ablauf />
     <StandardOderEigen />
 
-    <section class="ab-sek">
+    <section class="ab-sek" id="fragen">
       <div class="container ab-fragen">
         <h2>Häufige Fragen</h2>
         <div>
@@ -190,10 +192,10 @@ const stationen: Station[] = [
 
     <BlogQuerverweis tuer="abloesung" />
 
-    <section class="ab-sek ab-hauch scroll-mt-16" id="kontakt">
+    <section class="ab-sek ab-nacht scroll-mt-16" id="kontakt">
       <div class="container">
-        <div class="ab-schluss ab-nacht">
-          <div class="as-text">
+        <div class="ab-schluss">
+          <div>
             <p class="as-marke"><i aria-hidden="true" />Erstgespräch mit Marten</p>
             <h2>Zeigt uns, wo es bei euch hakt</h2>
             <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt.</p>
