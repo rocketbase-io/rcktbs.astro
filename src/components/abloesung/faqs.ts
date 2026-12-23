@@ -46,7 +46,7 @@ export const abloesungFaqs = [
   },
   {
     q: 'Ist das nicht teurer als die Lizenz?',
-    a: 'In der Anschaffung oft ja. Bei einer Beratung mit über 50 Leuten war es ein niedriger sechsstelliger Betrag, verteilt über elf Monate, bis die Software im Betrieb lief. Rechnet dagegen die Lizenz, die jedes Jahr wieder anfällt, und die Stunden für Umwege und Excel. Ob es sich lohnt, sagen wir euch im Erstgespräch. Danach schreiben wir euren Ablauf auf. Dieser Schritt kostet Geld, den Preis nennen wir vorher. Dann bekommt ihr den festen Preis für die Software und entscheidet.',
+    a: 'In der Anschaffung oft ja. Zur Einordnung: Eine ganze Ablösung dauert vier bis sechs Monate. Bei einer Beratung mit über 50 Leuten, vom Vertrieb über die Einsatzplanung bis zur Rechnung, lag sie im niedrigen sechsstelligen Bereich. Der erste Bereich läuft nach vier bis sechs Wochen und ist entsprechend kleiner. Rechnet dagegen die Lizenz, die jedes Jahr wieder anfällt, und die Stunden für Umwege und Excel. Ob es sich lohnt, sagen wir euch im Erstgespräch. Danach schreiben wir euren Ablauf auf. Dieser Schritt kostet Geld, den Preis nennen wir vorher. Dann bekommt ihr den festen Preis für die Software und entscheidet.',
   },
   {
     q: 'Kann man so eine Software heute nicht einfach mit KI bauen?',

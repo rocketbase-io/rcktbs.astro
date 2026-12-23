@@ -657,7 +657,7 @@ export const softwareCheckFunnelKi: SchlankTor = {
 };
 
 /**
- * Branchensoftware ablösen, erzählt am Fall FKC Consult (Fallstudie „Nach drei Jahren
+ * Branchensoftware ablösen, erzählt am Fall FKC CONSULT (Fallstudie „Nach drei Jahren
  * Branchenlösung zurück zur eigenen Software“ im Blog). Jede Zahl und jedes Zitat
  * hier steht so in der Fallstudie: 55 Lizenzen und 3 Nutzer, 5 Tage und 1 Tag für die
  * Monatsrechnungen, elf Monate Umbau, über 50 Mitarbeiter, über 700 Kunden. Nichts dazuerfinden.
@@ -741,44 +741,44 @@ export const branchensoftware: SchlankTor = {
   ctaOben: true,
   martenZeile: ['Marten Prieß ruft euch selbst an.', '30 Minuten, kostenlos, ohne Vorbereitung.'],
   headline: 'Branchensoftware passt nicht mehr?|Löst sie Stück für Stück ab.',
-  lead: 'Wir bauen euch eine eigene Software, einen Bereich nach dem anderen. Das alte Programm läuft so lange weiter. Bei FKC Consult, einem Betrieb für Arbeitsschutz, dauern die Monatsrechnungen damit einen Tag statt fünf.',
-  leadMobil: 'Wir bauen euch eine eigene Software. Bei FKC Consult dauern die Monatsrechnungen damit einen Tag statt fünf.',
+  lead: 'Wir bauen euch eine eigene Software, einen Bereich nach dem anderen. Das alte Programm läuft so lange weiter. Bei FKC CONSULT, einem Betrieb für Arbeitsschutz, dauern die Monatsrechnungen damit einen Tag statt fünf.',
+  leadMobil: 'Wir bauen euch eine eigene Software. Bei FKC CONSULT dauern die Monatsrechnungen damit einen Tag statt fünf.',
   // Je Anzeige die passende Überschrift oben (utm_content enthält den Code). Reihenfolge egal,
   // kein Code steckt in einem anderen.
   varianten: [
     {
       utm: 'AB-LIZENZ',
       headline: '55 Lizenzen bezahlt.|3 Leute haben es geöffnet.',
-      lead: 'So war es bei FKC Consult mit dem Controlling-Modul der Branchenlösung. Heute läuft der Betrieb auf eigener Software, ohne Lizenz je Kopf. Wir zeigen euch, wie der Umstieg Stück für Stück geht.',
-      leadMobil: 'So war es bei FKC Consult mit dem Controlling-Modul. Heute hat der Betrieb eine eigene Software von uns, ohne Lizenz je Kopf.',
+      lead: 'So war es bei FKC CONSULT mit dem Controlling-Modul der Branchenlösung. Heute läuft der Betrieb auf eigener Software, ohne Lizenz je Kopf. Wir zeigen euch, wie der Umstieg Stück für Stück geht.',
+      leadMobil: 'So war es bei FKC CONSULT mit dem Controlling-Modul. Heute hat der Betrieb eine eigene Software von uns, ohne Lizenz je Kopf.',
     },
     {
       utm: 'AB-VORAUS',
       headline: '„Ich weiß, wo ich stehe.|Vorher wusste ich nie, wo ich stehe.“',
-      lead: 'Jörg Frankenfeld, Geschäftsführer von FKC Consult, über seine eigene Software. Wir haben sie gebaut. Sie zeigt ihm, wie voll seine Teams in den nächsten Monaten sind. Vorher sah er vieles erst im Nachhinein.',
-      leadMobil: 'Jörg Frankenfeld, Geschäftsführer von FKC Consult, über seine eigene Software. Wir haben sie gebaut, und wir bauen auch eure.',
+      lead: 'Jörg Frankenfeld, Geschäftsführer von FKC CONSULT, über seine eigene Software. Wir haben sie gebaut. Sie zeigt ihm, wie voll seine Teams in den nächsten Monaten sind. Vorher sah er vieles erst im Nachhinein.',
+      leadMobil: 'Jörg Frankenfeld, Geschäftsführer von FKC CONSULT, über seine eigene Software. Wir haben sie gebaut, und wir bauen auch eure.',
     },
     {
       utm: 'AB-MONAT',
       headline: 'Monatsrechnungen:|1 Tag statt 5.',
-      lead: 'Bei FKC Consult brauchten drei Assistentinnen rund fünf Arbeitstage für alle Monatsrechnungen. Mit der eigenen Software ist es ein Tag mit einer Assistenz. Umgebaut wurde bei laufendem Betrieb.',
-      leadMobil: 'Bei FKC Consult brauchten drei Assistentinnen rund fünf Tage für alle Monatsrechnungen. Mit der Software von uns ist es ein Tag mit einer.',
+      lead: 'Bei FKC CONSULT brauchten drei Assistentinnen rund fünf Arbeitstage für alle Monatsrechnungen. Mit der eigenen Software ist es ein Tag mit einer Assistenz. Umgebaut wurde bei laufendem Betrieb.',
+      leadMobil: 'Bei FKC CONSULT brauchten drei Assistentinnen rund fünf Tage für alle Monatsrechnungen. Mit der Software von uns ist es ein Tag mit einer.',
     },
     {
       utm: 'AB-ZURUECK',
       headline: '3 Jahre Branchenlösung.|Dann zurück zur eigenen Software.',
-      lead: 'FKC Consult arbeitete über 20 Jahre mit eigener Software, wechselte 2023 zum Standard und 2026 wieder zurück. Geschäftsführer Jörg Frankenfeld kennt beide Seiten aus dem eigenen Betrieb.',
-      leadMobil: 'FKC Consult wechselte 2023 zum Standard und 2026 wieder zurück. Die eigene Software haben wir gebaut. Wir bauen auch eure.',
+      lead: 'FKC CONSULT arbeitete über 20 Jahre mit eigener Software, wechselte 2023 zum Standard und 2026 wieder zurück. Geschäftsführer Jörg Frankenfeld kennt beide Seiten aus dem eigenen Betrieb.',
+      leadMobil: 'FKC CONSULT wechselte 2023 zum Standard und 2026 wieder zurück. Die eigene Software haben wir gebaut. Wir bauen auch eure.',
     },
     {
       utm: 'AB-KOSTEN',
       headline: 'Eigene Software kostet am Anfang mehr.|Dafür fällt die Lizenz je Kopf weg.',
-      lead: 'Bei FKC Consult war es ein niedriger sechsstelliger Betrag, verteilt über elf Monate. Seitdem zahlt der Betrieb keine Lizenz mehr je Kopf. Betrieb und Ausbau kosten weiter Geld. Euren festen Preis kennt ihr, bevor wir bauen.',
-      leadMobil: 'Bei FKC Consult war es ein niedriger sechsstelliger Betrag. Euren festen Preis kennt ihr, bevor wir bauen.',
+      lead: 'Bei FKC CONSULT lag die ganze Plattform, vom Vertrieb bis zur Rechnung für über 50 Leute, im niedrigen sechsstelligen Bereich. Seitdem zahlt der Betrieb keine Lizenz mehr je Kopf. Betrieb und Ausbau kosten weiter Geld. Euren festen Preis kennt ihr, bevor wir bauen.',
+      leadMobil: 'Bei FKC CONSULT lag die ganze Plattform für über 50 Leute im niedrigen sechsstelligen Bereich. Euren festen Preis kennt ihr, bevor wir bauen.',
     },
   ],
   fragenUndAntworten: [
-    { q: 'Was kostet das?', a: 'Das hängt davon ab, wie viel wir bauen. Ein Beispiel: FKC Consult hat über 50 Leute. Dort war es ein niedriger sechsstelliger Betrag, verteilt über elf Monate. Danach kosten Betrieb und Ausbau weiter Geld, aber die Lizenz je Kopf fällt weg. Euren festen Preis kennt ihr, bevor wir bauen.' },
+    { q: 'Was kostet das?', a: 'Das hängt davon ab, wie viel wir bauen. Zur Einordnung: Eine ganze Ablösung dauert vier bis sechs Monate. Bei FKC CONSULT, vom Vertrieb über die Einsatzplanung bis zur Rechnung für über 50 Leute, lag sie im niedrigen sechsstelligen Bereich. Der erste Bereich läuft nach vier bis sechs Wochen und ist entsprechend kleiner. Danach kosten Betrieb und Ausbau weiter Geld, aber die Lizenz je Kopf fällt weg. Euren festen Preis kennt ihr, bevor wir bauen.' },
     { q: 'Steht der Betrieb beim Umstieg still?', a: 'Nein. Euer altes Programm läuft weiter, ein Bereich nach dem anderen zieht um. Auch bei FKC lief der Betrieb während des Umbaus weiter, mit über tausend Projekten.' },
     { q: 'Hängen wir dann an euch?', a: 'Nein. Eure Daten könnt ihr jederzeit vollständig herunterladen. Wir bauen mit üblicher Technik, damit auch andere Entwickler weitermachen können. Wem der Code gehört, steht vor dem Start im Vertrag.' },
     { q: 'Vielleicht ist Bleiben besser?', a: 'Oft ja, vor allem wenn euer Ablauf dem Standard entspricht. Das sagen wir im Erstgespräch genauso klar, obwohl wir am Bauen verdienen.' },
