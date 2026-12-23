@@ -54,7 +54,7 @@ export const de = {
   services: {
     title: 'Leistungen',
     description:
-      'Von Discovery und Konzeption bis zu individueller Software, Integration und Betrieb.',
+      'Vom Workshop über individuelle Software und Integration bis zum Betrieb.',
   },
 
   contact: {

@@ -92,6 +92,10 @@ const blogPosts = await getCollection('blog', ({ data }) => {
   return data.locale === locale && (import.meta.env.PROD ? data.draft !== true : true);
 });
 
+// Quadratische Vorschaubilder aus `pnpm blog:teaser`: der breite Teaser trägt Text und wäre auf
+// 56 px beschnitten unlesbar. Ohne thumb.png bleibt es beim Artikelbild.
+const blogThumbs = import.meta.glob<{ default: ImageMetadata }>('/src/content/blog/*/*/thumb.png', { eager: true });
+
 const featuredBlogPosts = blogPosts
   .filter((post) => post.data.featured)
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
@@ -100,7 +104,7 @@ const featuredBlogPosts = blogPosts
     slug: post.id.replace(`${locale}/`, ''),
     title: post.data.title,
     description: post.data.description,
-    image: post.data.image,
+    image: blogThumbs[`/src/content/blog/${post.id}/thumb.png`]?.default ?? post.data.image,
     imageAlt: post.data.imageAlt,
   }));
 

@@ -1,18 +1,12 @@
 ---
 /**
- * Standardsoftware ablösen: keine vierte Tür, sondern „das Ganze“ quer über Angebot, Einsatz und
- * Zahlen. Inhalt in components/abloesung/AbloesungPage.astro. Seit 2026-10-07 neu, ohne Funnel.
+ * Standardsoftware ablösen: „das Ganze“ quer über Angebot, Einsatz und Zahlen.
+ * Inhalt in components/abloesung/AbloesungPage.astro, neu seit 2026-12-23 mit der FKC-Fallstudie
+ * als Beleg. Die Anzeigen-Landing dazu bleibt /f/eigene-software/.
  */
 import LandingLayout from '@/layouts/LandingLayout.astro';
-import { Image } from 'astro:assets';
-import Landschaft from '@/components/abloesung/Landschaft.astro';
-import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
-import Abloeseplan from '@/components/abloesung/Abloeseplan.astro';
-import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
-import HeuteAbloesung from '@/components/abloesung/HeuteAbloesung.astro';
-import kundenstandorte from '@/assets/references/kundenstandorte-uebersicht-demo-1920.png';
-import { eigeneSoftware, preisFrage } from '@/data/funnelSchlank';
-import { additionalCases, cases } from '@/data/rocketbase';
+import AbloesungPage from '@/components/abloesung/AbloesungPage.astro';
+import { preisFrage } from '@/data/funnelSchlank';
 import { abloesungFaqs } from '@/components/abloesung/faqs';
 import { createServiceSchema, createFAQSchema } from '@/lib/schema';
 
@@ -25,29 +19,15 @@ const serviceSchema = createServiceSchema({
   serviceType: 'Ablösung von Standardsoftware durch Individualentwicklung',
   areaServed: 'DE',
 });
-const stimme = [...cases, ...additionalCases].find((c) => c.slug === 'sam-vorteilsguru')?.testimonial;
+const faqs = [preisFrage, ...abloesungFaqs];
 ---
 
 <LandingLayout
-  title="Branchensoftware ablösen: Vertec, Centric & Co."
+  title="Branchensoftware ablösen: von Vertec zur eigenen Software"
   description="Eigene Software Stück für Stück einführen, das alte Programm läuft weiter, bis das Neue trägt. Alle Daten ziehen mit. Für Betriebe ab etwa 30 Leuten."
   lang="de"
   routeId="standardsoftwareAbloesung"
-  extraSchemas={[serviceSchema, createFAQSchema(abloesungFaqs.map((f) => ({ question: f.q, answer: f.a })))]}
+  extraSchemas={[serviceSchema, createFAQSchema(faqs.map((f) => ({ question: f.q, answer: f.a })))]}
 >
-  <SchlankPage mehrTitel="Aus vielen Programmen wird eins, Stück für Stück" tor={eigeneSoftware} modus="seite" blogTuer="abloesung" faqs={[preisFrage, ...abloesungFaqs]} headline="Eigene Software statt Branchensoftware, Schritt für Schritt" zitat={stimme}>
-  <Image
-    slot="hero"
-    src={kundenstandorte}
-    alt="Kundenstandorte und Berater auf einer Deutschlandkarte, Demo-Daten"
-    widths={[640, 960, 1280]}
-    sizes="(min-width: 1024px) 50vw, 100vw"
-    class="border-border w-full rounded-2xl border shadow-xl"
-    loading="eager"
-  />
-  <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
-  <AbloeseplanMobil class="lg:hidden" />
-  <HeuteAbloesung slot="heute" />
-  <Landschaft slot="mehr" />
-</SchlankPage>
+  <AbloesungPage />
 </LandingLayout>

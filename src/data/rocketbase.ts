@@ -7,7 +7,7 @@ export const strengths = [
   {
     title: 'Konzernniveau für den Mittelstand',
     description:
-      'Sechs Jahre bonprix, mehrere Jahre Statista: Was dort an Architektur funktioniert, bauen wir in einer Größe, die ihr auch ohne eigene IT-Abteilung betreiben könnt.',
+      'Fast zehn Jahre bonprix, mehrere Jahre Statista: Was dort an Architektur funktioniert, bauen wir in einer Größe, die ihr auch ohne eigene IT-Abteilung betreiben könnt.',
   },
   {
     title: 'Team statt Einzelkämpfer',
@@ -33,7 +33,7 @@ export const strengths = [
 
 export const serviceAreas = [
   {
-    title: 'Discovery & Prozessanalyse',
+    title: 'Workshop & Prozessanalyse',
     description:
       'Bevor wir über Umsetzung reden, schauen wir uns an, wie bei euch tatsächlich gearbeitet wird. Nicht wie es im Handbuch steht.',
     bullets: [
@@ -93,7 +93,7 @@ const casesRaw = [
     challenge:
       'Die Software für Produktdaten war in die Jahre gekommen. Alles hing in einem großen Oracle/.NET-System, und neue Anforderungen wie Kollektionen und flexiblere Produktstrukturen ließen sich kaum noch umsetzen. Abschalten ging nicht, denn die Fachbereiche arbeiteten jeden Tag damit.',
     approach:
-      'Von 2019 bis 2022 übernahm RocketBase die technische Konzeption, die Leitung und die Qualitätssicherung in einem gemischten Team in Hamburg und Indien. Wir bauten die Software Stück für Stück neu, aus kleinen, einzeln änderbaren Teilen. Daneben ordneten wir die Zusammenarbeit: Workshops, Übergaben, Zuständigkeiten. Auch die Oberflächen haben wir überarbeitet, damit sich Produkte und Stammdaten schneller erfassen lassen.',
+      'Von 2018 bis 2021 übernahm RocketBase die technische Konzeption, die Leitung und die Qualitätssicherung in einem gemischten Team in Hamburg und Indien. Wir bauten die Software Stück für Stück neu, aus kleinen, einzeln änderbaren Teilen. Daneben ordneten wir die Zusammenarbeit: Workshops, Übergaben, Zuständigkeiten. Auch die Oberflächen haben wir überarbeitet, damit sich Produkte und Stammdaten schneller erfassen lassen.',
     impact:
       'Die alte Software blieb die ganze Zeit in Betrieb, beide Datenstrukturen blieben kompatibel, und die Fachbereiche konnten jederzeit weiterarbeiten. Aus der einen großen Software wurden viele kleine Teile, und Kollektionen und flexiblere Produktstrukturen sind jetzt möglich.',
     processFocus: 'Pflege und Abstimmung von Produktdaten über mehrere Teams und Standorte hinweg.',
@@ -112,7 +112,7 @@ const casesRaw = [
     ],
     fakten: [
       { label: 'Branche', wert: 'Handel, E-Commerce' },
-      { label: 'Laufzeit', wert: '2019 bis 2022' },
+      { label: 'Laufzeit', wert: '2018 bis 2021' },
       { label: 'RocketBase', wert: '4 Personen' },
     ],
     screenshots: [
@@ -185,7 +185,7 @@ const casesRaw = [
   },
   {
     slug: 'fkc-consulting',
-    client: 'FKC Consulting',
+    client: 'FKC CONSULT GmbH',
     title: 'Von der Vertec-Welt zur individuellen Beratungsplattform',
     heading: 'Vertec abgelöst durch eine Software, die zum Beratungsgeschäft passt',
     description:

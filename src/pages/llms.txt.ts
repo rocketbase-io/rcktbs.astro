@@ -58,15 +58,15 @@ Sitz ist Winsen (Luhe) bei Hamburg, gearbeitet wird bundesweit.
 Ansprechpartner ist Marten Prieß (Gründer und Geschäftsführer). Der erste Schritt
 ist ein kostenloses Erstgespräch von 30 Minuten direkt mit ihm: ${contactLinks.cal}
 Bei Angebot, Einsatz, Zahlen und Ablösung folgt danach ein Workshop in drei
-Terminen, an dessen Ende ein Festpreis für die Umsetzung steht. Beim Software-Check
-richtet sich der Preis nach dem Umfang des Codes.
+Terminen, an dessen Ende ein Festpreis für die Umsetzung steht. Der Software-Check
+hat einen Festpreis von 2.400 € je System.
 
 ## Drei Bereiche, die Ablösung und der Software-Check
 
 - [Angebot und Kalkulation](${base}/angebote/): Angebote, die sich nach der eigenen Kalkulationsregel selbst rechnen, mit Deckungsbeitrag vor dem Versand, als Angebotsseite beim Kunden und Zusage per Klick.
 - [Einsatz und Abrechnung](${base}/einsatzplanung/): Plantafel mit Abwesenheiten, Ablauf je Auftrag, Einsatz je Vertrag, Leistungserfassung, Rechnung und Mahnwesen in einem System, statt Excel und Stundenzettel.
 - [Zahlen und Steuerung](${base}/zahlen/): Cockpit für Umsatz und Prognose, Auslastung bis zur Person, Deckungsbeitrag, auslaufende Verträge und Forderungen, live aus den vorhandenen Systemen.
-- [Standardsoftware ablösen](${base}/standardsoftware-abloesung/): Branchensoftware samt Excel drumherum Schritt für Schritt ablösen, im Parallelbetrieb und mit Übernahme der gesamten Datenhistorie (Beispiel: Vertec bei FKC Consulting).
+- [Standardsoftware ablösen](${base}/standardsoftware-abloesung/): Branchensoftware samt Excel drumherum Schritt für Schritt ablösen, im Parallelbetrieb und mit Übernahme der gesamten Datenhistorie (Beispiel: Vertec bei FKC CONSULT GmbH).
 - [Software-Check](${base}/software-check/): Bestehende oder mit KI gebaute Software nach OWASP ASVS und darüber hinaus prüfen, 2.400 € Festpreis je System, Architektur-Review und Fahrplan für den Cyber Resilience Act. Prüfbericht für Kunden und Auditoren. Kein Penetrationstest.
 
 ## Weitere Seiten

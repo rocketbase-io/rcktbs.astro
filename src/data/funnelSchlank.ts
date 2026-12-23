@@ -126,9 +126,9 @@ export const angebote: SchlankTor = {
   headline: 'Beim Angebotschreiben schon sehen, wie viel Gewinn übrig bleibt',
   lead: 'Wir bauen euch eine Software, die eure Preise so ausrechnet, wie ihr es heute in Excel macht. Euer Kunde sagt online mit einem Klick zu. Meldet er sich nicht, erinnert ihn die Software.',
   leadMobil: 'Software, die eure Preise so rechnet wie eure Excel. Euer Kunde sagt per Klick zu.',
-  fakten: ['Läuft nach 3 bis 6 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
+  fakten: ['Läuft nach 4 bis 6 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
   logos: [
-    { key: 'fkc_logo', name: 'FKC Consulting' },
+    { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
     { key: 'statista-logo', name: 'Statista' },
     { key: 'stage_logo', name: 'Stage Entertainment' },
     { key: 'diezinger_logo', name: 'Schlosserei Diezinger' },
@@ -160,7 +160,7 @@ export const angebote: SchlankTor = {
   ablauf: [
     { wann: 'Tag 1', titel: 'Erstgespräch', text: '30 Minuten am Bildschirm, kostenlos. Ihr zeigt uns euer schwierigstes Angebot und wisst danach, ob es passt.' },
     { wann: 'Woche 1 bis 2', titel: 'Genau hinschauen', text: 'Passt es, schreiben wir in einem bezahlten Schritt auf, wie ihr rechnet. Was er kostet, sagt euch Marten vorher. Danach bekommt ihr einen festen Preis.' },
-    { wann: 'Danach, 2 bis 4 Wochen', titel: 'Software bauen', text: 'Mit eurem Briefkopf. Euer altes System läuft weiter, bis das neue funktioniert.' },
+    { wann: 'Danach, 4 bis 6 Wochen', titel: 'Software bauen', text: 'Mit eurem Briefkopf. Euer altes System läuft weiter, bis das neue funktioniert.' },
   ],
   fragenUndAntworten: [
     preisFrage,
@@ -202,9 +202,9 @@ export const einsatz: SchlankTor = {
   headline: 'Bei jedem Ausfall sofort sehen, wer einspringen kann',
   lead: 'Wir bauen euch eine Software für Planung, Stundenzettel und Rechnung, nach eurem Ablauf. Was erledigt ist, wird zur Rechnung, und Stundenzettel tippt niemand mehr ab.',
   leadMobil: 'Software für Planung, Stundenzettel und Rechnung, nach eurem Ablauf gebaut.',
-  fakten: ['Läuft nach 4 bis 8 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
+  fakten: ['Läuft nach 4 bis 6 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
   logos: [
-    { key: 'fkc_logo', name: 'FKC Consulting' },
+    { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
     { key: 'diezinger_logo', name: 'Schlosserei Diezinger' },
     { key: 'mavox_logo', name: 'MAVOX Winterdienst' },
     { key: 'stage_logo', name: 'Stage Entertainment' },
@@ -235,7 +235,7 @@ export const einsatz: SchlankTor = {
   ablauf: [
     { wann: 'Tag 1', titel: 'Erstgespräch', text: '30 Minuten, kostenlos. Ihr erzählt, wie ihr heute plant, und wisst danach, ob es passt.' },
     { wann: 'Woche 1 bis 2', titel: 'Genau hinschauen', text: 'Passt es, schreiben wir in einem bezahlten Schritt euren Ablauf auf, so wie er wirklich läuft. Was er kostet, sagt euch Marten vorher. Danach bekommt ihr einen festen Preis.' },
-    { wann: 'Danach, 3 bis 6 Wochen', titel: 'Software bauen', text: 'Erfassung und Rechnung folgen Stufe für Stufe. Eure Wochenplanung bleibt, bis das Neue trägt.' },
+    { wann: 'Danach, 4 bis 6 Wochen', titel: 'Software bauen', text: 'Erfassung und Rechnung folgen Stufe für Stufe. Eure Wochenplanung bleibt, bis das Neue trägt.' },
   ],
   fragenUndAntworten: [
     preisFrage,
@@ -276,9 +276,9 @@ export const zahlen: SchlankTor = {
   headline: 'Jeden Tag sehen, wie der Betrieb läuft und wo er in drei Monaten steht',
   lead: 'Wir bauen euch eine Übersicht aus den Zahlen, die ihr schon habt: Umsatz, Auslastung und Verträge. BWA und Steuerberater bleiben. Ihr seht nur früher, was los ist.',
   leadMobil: 'Umsatz, Auslastung und Verträge auf einen Blick. Die BWA bleibt, ihr seht nur früher.',
-  fakten: ['Steht nach 5 bis 8 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
+  fakten: ['Steht nach 4 bis 6 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
   logos: [
-    { key: 'fkc_logo', name: 'FKC Consulting' },
+    { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
     { key: 'statista-logo', name: 'Statista' },
     { key: 'stage_logo', name: 'Stage Entertainment' },
     { key: 'diezinger_logo', name: 'Schlosserei Diezinger' },
@@ -351,9 +351,9 @@ export const eigeneSoftware: SchlankTor = {
   headline: 'Braucht ihr eine Software, die es so noch nicht gibt?',
   lead: 'Wir bauen sie. Vieles davon läuft schon bei anderen Betrieben, wir programmieren nur, was bei euch anders ist. Euer altes Programm läuft weiter, bis das Neue trägt.',
   leadMobil: 'Wir bauen sie. Vieles läuft schon bei anderen Betrieben, nur euer Teil ist neu.',
-  fakten: ['Erster Abschnitt nach 5 bis 8 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
+  fakten: ['Erster Abschnitt nach 4 bis 6 Wochen', 'Fester Preis, bevor wir anfangen', '2 bis 3 Stunden pro Woche für euch', 'Eure Daten bleiben in Deutschland'],
   logos: [
-    { key: 'fkc_logo', name: 'FKC Consulting' },
+    { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
     { key: 'diezinger_logo', name: 'Schlosserei Diezinger' },
     { key: 'statista-logo', name: 'Statista' },
     { key: 'stage_logo', name: 'Stage Entertainment' },
@@ -431,7 +431,7 @@ export const softwareCheck: SchlankTor = {
     { key: 'bonprix_logo', name: 'bonprix' },
     { key: 'statista-logo', name: 'Statista' },
     { key: 'stage_logo', name: 'Stage Entertainment' },
-    { key: 'fkc_logo', name: 'FKC Consulting' },
+    { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
   ],
   wasEsIst: {
     titel: 'Ein Prüfbericht von Leuten, die selbst Software bauen',

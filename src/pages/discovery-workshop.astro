@@ -22,7 +22,7 @@ const clientLogos = [
   { key: 'bonprix_logo', name: 'bonprix' },
   { key: 'statista-logo', name: 'Statista' },
   { key: 'stage_logo', name: 'Stage Entertainment' },
-  { key: 'fkc_logo', name: 'FKC Consulting' },
+  { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
   { key: 'mavox_logo', name: 'MAVOX Winterdienst' },
   { key: 'sam', name: 'Smart Active Media' },
   { key: 'yomei_logo', name: 'YOMEI' },
@@ -102,11 +102,11 @@ const processSteps = [
 
 const workshopUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const workshopServiceSchema = createServiceSchema({
-  name: 'Discovery-Workshop',
+  name: 'Workshop',
   description:
     'Strukturierter Außenblick auf Prozesse und Systemlandschaft: Datenflüsse, Prozessbilder, Mockups und eine priorisierte Handlungsempfehlung. Für Entscheider, die eine belastbare Entscheidungsgrundlage brauchen, bevor gebaut wird.',
   url: workshopUrl,
-  serviceType: 'Software-Discovery und Prozessanalyse',
+  serviceType: 'Workshop zur Prozessanalyse vor einem Softwareprojekt',
   areaServed: 'DE',
   offers: [
     {
@@ -136,13 +136,13 @@ const miniFaqs = [
   },
   {
     q: 'Bei uns läuft schon eine Anwendung, der wir nicht ganz trauen. Passt der Workshop dafür?',
-    a: 'Dafür ist der Workshop nicht gedacht. Für Software, die schon läuft oder die ihr selbst gebaut habt, gibt es den Software-Check. Dort zeigt ihr uns im kostenlosen Gespräch grob euren Code, danach bekommt ihr einen Preis je nach Umfang.',
+    a: 'Dafür ist der Workshop nicht gedacht. Für Software, die schon läuft oder die ihr selbst gebaut habt, gibt es den Software-Check. Er kostet 2.400 € Festpreis je System, der Bericht liegt nach vier bis fünf Werktagen vor. Vorher zeigt ihr uns in einem kostenlosen Gespräch, was gebaut ist.',
   },
 ];
 ---
 
 <PageLayout
-  title="Discovery-Workshop für Entscheider"
+  title="Workshop für Entscheider: drei Termine, 1.500 €"
   description="Drei Termine, ein Dokument, ein Festpreis für die Umsetzung: Wir nehmen euren Ablauf auf und empfehlen, was zu tun ist. Das Ergebnis gehört euch."
   lang={locale}
   routeId="discoveryWorkshop"

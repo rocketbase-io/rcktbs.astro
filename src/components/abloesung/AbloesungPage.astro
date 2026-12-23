@@ -1,436 +1,483 @@
 ---
 /**
- * Inhalt von /standardsoftware-abloesung/: keine vierte Tür, sondern die Antwort auf „und wenn es
- * mehr ist als eine Tür?“. Die Ablösung liegt quer über Angebot, Einsatz und Zahlen.
- * Entstanden 2026-10-07, ersetzt die alte Seite. Gleicher Aufbau wie die Türen, aber ohne Funnel.
+ * Inhalt von /standardsoftware-abloesung/, neu seit 2026-12-23.
  *
- * Die Visuals zeigen Sicherheit statt Funktionen: Landschaft vorher/nachher, Ablöseplan mit
- * Parallelbetrieb, Datenübernahme mit Prüfbericht. Beispieldaten; das Vorgehen bei der
- * Datenübernahme entspricht dem Projekt bei FKC (Vertec-Ablösung, über 20 Jahre Historie).
+ * Aufbau: erst der Zustand („Ihr habt Standardsoftware“), dann was eigene Software bringt, jeder
+ * Punkt mit einem Beleg aus der FKC-Fallstudie (blog/fkc-standardsoftware-individualloesung).
+ * Zweite Stimme: Schlosserei Diezinger (aus Excel, Standardtool nie gekauft), Texte aus rocketbase.ts.
+ * Danach die Einwände, die unter jeder Anzeige für Individualsoftware stehen (Betrieb, Kosten, KI),
+ * und erst dann das Vorgehen. Die Ablösung ist der Weg, der Gewinn steht davor.
  *
- * Keine Preise, auch kein „Festpreis“. Vertec wird nur im Zusammenhang mit FKC genannt.
+ * Alle Zahlen und Zitate stammen aus der freigegebenen Fallstudie. Die Branchenlösung wird hier wie
+ * dort nicht beim Namen genannt. Kein Preis, die elf Monate von FKC stehen nur im Artikel.
+ * Schreibweise „FKC CONSULT GmbH“ von Jörg Frankenfeld freigegeben (2026-12-23), danach kurz „FKC“.
  */
 import BlogQuerverweis from '@/components/blog/BlogQuerverweis.astro';
+import { Picture } from 'astro:assets';
 import Button from '@/components/ui/form/Button/Button.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
-import Blueprint from '@/components/hero-backgrounds/Blueprint.astro';
-import { ClientLogoStrip } from '@/components/ui/marketing/ClientLogoStrip';
 import SectionHeader from '@/components/angebote/SectionHeader.astro';
-import { Picture } from 'astro:assets';
+import { ClientLogoStrip } from '@/components/ui/marketing/ClientLogoStrip';
+import Abloeseplan from './Abloeseplan.astro';
+import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
+import portraitFrankenfeld from '@/assets/testimonials/frankenfeld.jpeg';
+import portraitDiezinger from '@/assets/testimonials/diezinger.jpeg';
 import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
 import fkcKanban from '@/assets/references/fkc-sales-kanban.png';
 import { contactLinks } from '@/data/rocketbase';
-import { getLocalizedPath } from '@/i18n/index';
-import HeuteAbloesung from './HeuteAbloesung.astro';
-import Landschaft from './Landschaft.astro';
-import Abloeseplan from './Abloeseplan.astro';
-import Datenuebernahme from './Datenuebernahme.astro';
+import { preisFrage } from '@/data/funnelSchlank';
 import { abloesungFaqs } from './faqs';
 import '@/components/angebote/frame.css';
 import '@/components/zahlen/zahlen.css';
 import './abloesung.css';
 
+const fallstudie = '/blog/fkc-standardsoftware-individualloesung/';
 
 const clientLogos = [
-  { key: 'fkc_logo', name: 'FKC Consulting' },
+  { key: 'fkc_logo', name: 'FKC CONSULT GmbH' },
   { key: 'diezinger_logo', name: 'Schlosserei Diezinger' },
   { key: 'statista-logo', name: 'Statista' },
   { key: 'stage_logo', name: 'Stage Entertainment' },
 ];
 
-const bausteine = [
+/** Was eigene Software bringt. Jeder Punkt trägt seinen Beleg von FKC: Zahl oder Zitat. */
+const gewinne = [
   {
-    nr: '01',
-    icon: 'edit',
-    titel: 'Angebot & Kalkulation',
-    text: 'Angebote, die nach eurer Regel rechnen, als Seite statt PDF, Zusage per Klick.',
-    href: '/angebote/',
+    titel: 'Das Monatsende dauert einen Tag',
+    text: 'Leistungen, Verträge und Rechnungen liegen in einem System, das eure Abrechnungsregel kennt. Die Monatsrechnungen entstehen aus dem, was ohnehin erfasst ist.',
+    zahlen: [
+      { wert: '5 Tage', text: 'früher, mit drei Assistentinnen' },
+      { wert: '1 Tag', text: 'heute, mit einer Assistenz' },
+    ],
   },
   {
-    nr: '02',
-    icon: 'users',
-    titel: 'Einsatz & Abrechnung',
-    text: 'Plantafel, Ablauf je Auftrag, Leistung, Rechnung und Mahnwesen in einem System.',
-    href: getLocalizedPath('einsatzplanung', 'de'),
+    titel: 'Ihr seht, was in sechs Monaten auf euch zukommt',
+    text: 'Eine Branchensoftware bildet den Tag ab: Termin, Auftrag, Rechnung. Eigene Software rechnet weiter. Wie viel Vertragsvolumen läuft nächstes Jahr aus, welches Team ist im dritten Quartal voll? Jörg Frankenfeld weiß, wie lange FKC für eine Stellenbesetzung braucht, und beginnt die Suche, bevor die Mannschaft überlastet ist.',
+    zitat: 'Ich wollte wissen, was in drei, sechs oder zwölf Monaten auf mich zukommt.',
   },
   {
-    nr: '03',
-    icon: 'table',
-    titel: 'Zahlen & Steuerung',
-    text: 'Umsatz, Auslastung bis zur Person und auslaufende Verträge, live statt am Monatsende.',
-    href: '/zahlen/',
+    titel: 'Die Regel steckt in der Software',
+    text: 'Scheidet ein Berater aus, spielt die Assistenz mehrere Verteilungen von Kunden und Beratern durch und bespricht sie mit der Teamleitung. Die gewählte Fassung wird per Knopfdruck umgesetzt. In der Branchenlösung hieß das: Excel-Listen ziehen und Projekte schieben, tagelang. Bei Diezinger fließen Urlaub, Krankheit und Berufsschule in die Planung ein, wer fehlt, lässt sich gar nicht erst verplanen.',
+    zitat: 'Das bietet dir keine standardisierte Software — die bietet dir immer nur einen Prozess.',
+  },
+  {
+    titel: 'Die Lizenz je Kopf entfällt',
+    text: 'Das Controlling-Modul der Branchenlösung wurde nach Köpfen im Betrieb berechnet. Geöffnet haben es drei Leute.',
+    zahlen: [
+      { wert: '55', text: 'Lizenzen bezahlt' },
+      { wert: '3', text: 'Mitarbeiter, die das Modul nutzten' },
+    ],
+    zitat: 'Viele glauben, Individualsoftware sei nicht bezahlbar. Dabei ist der Berg nach der Erstprogrammierung geschafft — und du hast keine Lizenzgebühren mehr, egal ob dreißig drauf zugreifen oder achtzig.',
+  },
+  {
+    titel: 'Was als Nächstes gebaut wird, entscheidet ihr',
+    text: 'Bei FKC stehen zwei Ausbaustufen an: Routen und Termine für mehr als 700 betreute Betriebe soll die Software optimieren, und was ein Berater beim Kunden erfasst, ist damit gebucht und abrechenbar. Bei einer Branchenlösung entscheidet über solche Ausbauten der Hersteller mit seiner Roadmap. In der Schlosserei Diezinger ist es eine Nummer kleiner und dasselbe Prinzip: Barcode-Scan und Anmeldung per Personalkarte am Werkstatt-Terminal kamen dazu, weil die Werkstatt sie brauchte.',
+    zitat: 'Die großen Tools waren uns zu kompliziert und zu teuer. Jetzt haben wir genau das, was wir brauchen, und wenn etwas fehlt, wird es ergänzt.',
+    autor: 'Lukas Diezinger, Schlosserei Diezinger',
   },
 ];
 
-const fkcFakten = [
-  { zahl: '3 → 20+', text: 'Jahre Kundenhistorie: In Vertec lagen drei, heute liegen über zwanzig in einer Anwendung.' },
-  { zahl: '1', text: 'System vom Vertrieb über Kalkulation und Termine bis zur Rechnung.' },
-  { zahl: 'Web', text: 'Angebote als Seite mit Optionen und mitlaufender Summe, während der Wettbewerb PDFs schickt.' },
+/** Die Einwände aus den Kommentarspalten unter Anzeigen für Individualsoftware. */
+const einwaende = [
+  {
+    q: '„Und wer betreibt das, wenn es fertig ist?“',
+    a: 'Wir. Hosting, Betrieb und Updates sind im ersten Jahr enthalten. Ab dem zweiten Jahr zahlt ihr dafür eine monatliche Pauschale, die an der Größe der Lösung hängt und nicht an der Zahl der Nutzer. Die Daten liegen in Deutschland. Eine eigene IT-Abteilung braucht ihr dafür nicht.',
+  },
+  {
+    q: '„Rechnet sich das über die Jahre?“',
+    a: 'In der Anschaffung kostet eigene Software mehr als eine Lizenz. Bei FKC war es bis zur lauffähigen Plattform ein niedriger sechsstelliger Betrag. Dagegen stehen Lizenzen, die jedes Jahr wieder fällig wären, und vier Arbeitstage im Monat allein bei den Rechnungen. Laufend bleibt ab dem zweiten Jahr die Betriebspauschale. Ob die Rechnung bei euch aufgeht, klärt der Workshop vor dem Bauen.',
+  },
+  {
+    q: '„Heute klopft man das mit KI zusammen.“',
+    a: 'KI verkürzt das Programmieren, das nutzen wir. Was gebaut wird, kommt weiterhin aus Gesprächen mit euch. Und wir prüfen selbst Systeme, die andere mit KI gebaut haben. Was dabei regelmäßig fehlt, wissen wir aus den Berichten: Rechte, Ausfälle, Betrieb.',
+    link: { href: '/software-check/', text: 'Zum Software-Check' },
+  },
+  {
+    q: '„Lohn, Buchhaltung, Arbeitsrecht baut niemand sauber nach.“',
+    a: 'Stimmt, und das soll auch niemand. Was bei euch läuft wie bei tausend anderen, bleibt im Standard und wird angebunden. Eigene Software bekommt der Teil, mit dem ihr euer Geld verdient.',
+  },
 ];
 
-const antworten = {
-  bleiben: {
-    label: 'Manchmal richtig',
-    titel: 'Im Standard bleiben',
-    text: 'Modul ergänzen, Workarounds aufräumen, ein Reporting daneben. Oft schneller und im ersten Moment günstiger. Für einen branchenüblichen Ablauf die richtige Wahl.',
-    note: 'Wenn ein Ablauf kein Vorteil gegenüber dem Wettbewerb sein soll, muss er nicht individuell sein. Das sagen wir im Erstgespräch auch so.',
-  },
-  abloesen: {
-    label: 'Wenn der Ablauf euer Vorteil ist',
-    titel: 'Ablösen, Schritt für Schritt',
-    text: 'Den Standard dort behalten, wo er passt: Buchhaltung, Lohn, alles, was bei euch läuft wie bei tausend anderen. Das, womit ihr euer Geld verdient, bekommt ein eigenes System.',
-    note: 'Keine Zusatzfelder mit Fragezeichen, keine Liste mit Sonderfällen. Euer Ablauf steckt im System, nicht im Kopf von zwei Leuten.',
-  },
-};
+const schritte = [
+  { titel: 'Anfangen', text: 'Mit dem Abschnitt, der heute am meisten Zeit kostet. Er läuft nach vier bis sechs Wochen.' },
+  { titel: 'Umziehen', text: 'Eure Daten ziehen mit, in Probeläufen geprüft gegen das Alte. Das alte Programm läuft daneben weiter.' },
+  { titel: 'Abschalten', text: 'Jeder weitere Bereich dauert ein bis drei Monate. Gekündigt wird die alte Lizenz, wenn das Neue den ganzen Ablauf trägt.' },
+];
 
 const weg = [
-  { number: '01', title: 'Erstgespräch', meta: '30 Minuten · kostenlos', text: 'Ihr erzählt, wo der Standard euch bremst. Wir sagen ehrlich, ob Ablösen sinnvoll ist oder ob ein Baustein daneben reicht.' },
-  { number: '02', title: 'Workshop', meta: 'drei Termine', text: 'Wir nehmen auf, womit ihr euer Geld verdient, legen den Schnitt fest (was bleibt, was geht) und skizzieren den Ablöseplan mit Datenübernahme.' },
-  { number: '03', title: 'Ablösung', meta: 'Baustein für Baustein', text: 'Zuerst der Teil, der am meisten Zeit kostet. Parallelbetrieb, Probeläufe, Stichtag. Betrieb und Updates im ersten Jahr inklusive.' },
+  { nr: '01', titel: 'Erstgespräch', meta: '30 Minuten · kostenlos', text: 'Ihr erzählt, wo ihr gegen euer Programm arbeitet. Wir sagen, ob Ablösen sich lohnt oder ein Baustein daneben reicht.' },
+  { nr: '02', titel: 'Workshop', meta: 'drei Termine · 1.500 €', text: 'Euer Ablauf, Schritt für Schritt aufgeschrieben, mit den Stellen, an denen Zeit verloren geht. Dazu der Schnitt: was bleibt, was geht, in welcher Reihenfolge. Das Dokument gehört euch.' },
+  { nr: '03', titel: 'Ablösung', meta: 'fester Preis vor dem Start', text: 'Bereich für Bereich, im Parallelbetrieb. Ihr plant zwei bis drei Stunden pro Woche ein.' },
 ];
+
+const faqs = [preisFrage, ...abloesungFaqs];
 ---
-
-<!-- HERO -->
-<section data-hero class="relative overflow-x-clip pt-16 lg:flex lg:min-h-[100svh] lg:flex-col">
-  <Blueprint />
-  <div
-    class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_60%_50%_at_30%_40%,var(--color-background)_0%,transparent_75%)] opacity-80"
-    aria-hidden="true"
-  >
-  </div>
-
-  <div
-    class="relative z-10 mx-auto w-full max-w-[84rem] px-5 pt-8 pb-16 sm:px-8 sm:pt-14 lg:grid lg:flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:px-12 lg:py-6"
-  >
-    <div class="text-center lg:text-left">
-      <p data-reveal="fade-down" class="text-brand-600 dark:text-brand-300 text-sm font-semibold tracking-[0.22em] uppercase">
-        Standardsoftware ablösen
-      </p>
-      <h1
-        data-reveal="fade-down"
-        lang="de"
-        class="font-display text-foreground mt-3 text-[2.6rem] leading-[1.05] font-bold tracking-tight text-balance sm:mt-5 sm:text-6xl xl:text-[4.25rem]"
-      >
-        Raus aus der Branchensoftware.
-        <span class="text-brand-500 block">Ohne Stillstand.</span>
+<!-- HERO: der Zustand, dann der Gewinn. Rechts die stärkste Stimme. -->
+<section class="relative overflow-x-clip pt-16">
+  <div class="mx-auto grid w-full max-w-[84rem] gap-10 px-5 pt-10 pb-14 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:px-12 lg:pt-20 lg:pb-20">
+    <div>
+      <p class="text-brand-600 dark:text-brand-300 text-sm font-semibold tracking-[0.22em] uppercase">Standardsoftware ablösen</p>
+      <h1 lang="de" class="font-display text-foreground mt-4 text-[2.4rem] leading-[1.06] font-bold tracking-tight text-balance sm:text-6xl xl:text-[4rem]">
+        Ihr habt Standardsoftware.
+        <span class="text-brand-500 block">Und daneben Excel.</span>
       </h1>
-      <p data-reveal class="text-foreground-muted mt-6 hidden flex-wrap items-center justify-center gap-x-2.5 gap-y-2 text-sm font-medium sm:flex lg:justify-start">
-        <span>Schluss mit</span>
-        {['verschobenen Updates', 'Zusatzfeldern', 'Excel daneben'].map((alt) => <span class="hero-alt border-border rounded-md border px-2 py-0.5">{alt}</span>)}
+      <p class="text-foreground-secondary mt-6 max-w-xl text-base leading-7 sm:text-lg sm:leading-8">
+        Eigene Software folgt eurem Ablauf, rechnet nach eurer Regel und zeigt, was in sechs Monaten
+        auf euch zukommt. Das alte Programm läuft weiter, bis das neue trägt.
       </p>
-      <p data-reveal class="text-foreground-secondary mx-auto mt-4 max-w-lg text-base leading-7 sm:mt-7 sm:text-lg sm:leading-8 lg:mx-0">
-        Wenn der Standard euren Ablauf nur noch über Sonderfälle trägt, lösen wir ihn ab. Schritt für
-        Schritt, im Parallelbetrieb, mit allen Daten.
-      </p>
-      <p class="text-foreground-muted border-border/70 bg-background/85 mx-auto mt-8 hidden max-w-lg rounded-xl border px-4 py-3 text-sm leading-6 backdrop-blur-sm lg:mx-0 lg:block">
-        Wenn es mehr ist als ein fehlender Teil: Angebot, Einsatz und Zahlen in einem System, das so
-        arbeitet wie ihr.
-      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Button size="lg" href={contactLinks.cal} target="_blank">
+          Erstgespräch buchen
+          <Icon name="arrow-up-right" size="sm" />
+        </Button>
+        <Button variant="outline" size="lg" href={fallstudie}>
+          Fallstudie FKC lesen
+          <Icon name="arrow-right" size="sm" />
+        </Button>
+      </div>
+      <p class="text-foreground-muted mt-5 text-sm">30 Minuten, kostenlos. Für Betriebe ab etwa 30 Leuten.</p>
     </div>
 
-    <div class="mt-7 sm:mt-10 lg:mt-0 lg:flex lg:items-center">
-      <div class="border-border bg-card/90 rounded-[2rem] border p-7 shadow-[0_22px_55px_rgba(34,43,74,0.10)] backdrop-blur-sm sm:p-9">
-        <p class="text-brand-600 text-xs font-semibold tracking-[0.22em] uppercase">So fängt es an</p>
-        <h2 class="font-display text-foreground mt-4 text-2xl font-bold tracking-tight">
-          30 Minuten über das, was euch am Standard bremst.
-        </h2>
-        <p class="text-foreground-secondary mt-4 text-base leading-7">
-          Ihr erzählt, wo ihr gegen das System arbeitet. Wir sagen ehrlich, ob Ablösen sinnvoll ist oder
-          ob ein Baustein daneben reicht. Kostenlos, ohne Folien.
+    <figure class="border-border bg-card rounded-[2rem] border p-7 shadow-[0_22px_55px_rgba(34,43,74,0.10)] sm:p-10">
+      <p class="text-brand-600 text-xs font-semibold tracking-[0.22em] uppercase">Nach drei Jahren Branchenlösung</p>
+      <blockquote class="font-display text-foreground mt-5 text-2xl leading-snug font-bold tracking-tight text-balance sm:text-[2rem]">
+        „Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“
+      </blockquote>
+      <figcaption class="border-border/70 mt-7 flex items-center gap-4 border-t pt-6">
+        <Picture src={portraitFrankenfeld} alt="Jörg Frankenfeld" widths={[56, 112]} sizes="56px" formats={['avif', 'webp']} class="h-14 w-14 shrink-0 rounded-full object-cover" loading="eager" />
+        <p class="text-sm leading-6">
+          <span class="text-foreground block font-semibold">Jörg Frankenfeld</span>
+          <span class="text-foreground-secondary">Geschäftsführer FKC CONSULT GmbH · über 50 Mitarbeiter, mehr als 700 Kunden</span>
         </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <Button size="lg" href={contactLinks.cal} target="_blank">
-            Erstgespräch buchen
-            <Icon name="arrow-up-right" size="sm" />
-          </Button>
-          <Button variant="outline" size="lg" href="/discovery-workshop/">
-            Der Workshop danach
-            <Icon name="arrow-right" size="sm" />
-          </Button>
+      </figcaption>
+    </figure>
+  </div>
+  <ClientLogoStrip heading="Aus Projekten mit" logos={clientLogos} variant="light" uniform class="py-10" />
+</section>
+
+<!-- BEKANNT: drei Beobachtungen aus einem Betrieb, der beides hatte -->
+<section class="bg-background-secondary border-border border-y py-16 lg:py-24">
+  <div class="container max-w-6xl">
+    <p class="font-mono text-xs font-semibold tracking-[0.2em] text-[oklch(58%_0.19_25)] uppercase">Kommt euch das bekannt vor?</p>
+    <h2 class="font-display text-foreground mt-4 max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+      Für alle gebaut, also für niemanden ganz.
+    </h2>
+    <p class="text-foreground-secondary mt-5 max-w-3xl text-base leading-7">
+      Als ihr die Branchensoftware gekauft habt, sprach alles dafür: schnell da, planbare Kosten,
+      niemand muss programmieren. Dann kamen die Zusatzfelder. Dann die Excel daneben, erst für die
+      Kalkulation, später für den Einsatzplan und die Auswertung für die Bank. Die FKC CONSULT GmbH hat das
+      drei Jahre lang erlebt, nach zwanzig Jahren auf eigener Software.
+    </p>
+
+    <div class="mt-12 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
+      <figure class="border-border bg-card rounded-2xl border p-6 sm:p-8">
+        <p class="text-foreground-muted text-xs font-semibold tracking-[0.18em] uppercase">Angepasst wird nur ein bisschen</p>
+        <blockquote class="text-foreground mt-4 text-lg leading-8 sm:text-xl">
+          „Du kommst in ein sehr starkes Korsett. Müssen die auch — die müssen updatefähig bleiben
+          für alle anderen. Die modifizieren schon noch für dich, aber die können auch nur ein Müh
+          verändern.“
+        </blockquote>
+        <figcaption class="text-foreground-secondary mt-4 text-sm">Jörg Frankenfeld</figcaption>
+      </figure>
+      <div class="grid gap-5">
+        <div class="border-border bg-card flex items-center gap-6 rounded-2xl border p-6">
+          <p class="font-display text-foreground text-4xl font-bold tracking-tight whitespace-nowrap">55 <span class="text-foreground-muted text-2xl">/</span> 3</p>
+          <p class="text-foreground-secondary text-sm leading-6">Lizenzen für ein Modul gekauft, weil nach Köpfen gerechnet wird. Drei Leute haben es geöffnet.</p>
         </div>
-        <div class="border-border/70 mt-6 flex items-center gap-3 border-t pt-5">
-          <Picture src={founderPortrait} alt="Marten Prieß" widths={[48, 96]} sizes="48px" formats={['avif', 'webp']} class="h-12 w-12 shrink-0 rounded-full object-cover" loading="lazy" />
-          <p class="text-sm leading-6">
-            <span class="text-foreground block font-semibold">Marten Prieß</span>
-            <span class="text-foreground-secondary">Gründer von RocketBase, führt das Gespräch selbst.</span>
+        <div class="border-border bg-card rounded-2xl border p-6">
+          <p class="text-foreground text-base leading-7 font-semibold">Aus Stunden wurden Tage.</p>
+          <p class="text-foreground-secondary mt-2 text-sm leading-6">
+            Kunden auf einen anderen Berater umzuplanen war in der alten Eigenentwicklung eine
+            Simulation und ein Klick. In der Branchenlösung: Excel-Listen und Schieben von Hand.
           </p>
         </div>
       </div>
     </div>
   </div>
-
-  <div class="relative z-10">
-    <a
-      href="#heute"
-      class="hero-scroll absolute top-0 left-1/2 z-20 hidden h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full lg:flex"
-      aria-label="Weiter nach unten"
-      data-hero-scroll
-    >
-      <span class="hero-scroll-icon flex"><Icon name="chevron-down" size="sm" /></span>
-    </a>
-    <ClientLogoStrip heading="Aus Projekten mit" logos={clientLogos} variant="light" uniform class="py-10 lg:py-11" />
-  </div>
 </section>
 
-<!-- HEUTE -->
-<section id="heute" class="heute-sec border-border relative scroll-mt-14 overflow-x-clip border-b pt-16 pb-12 sm:py-20 lg:py-24">
-  <div class="container grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
-    <div class="af-rise">
-      <p class="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.2em] text-[oklch(58%_0.19_25)] uppercase">
-        <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
-        Kommt euch das bekannt vor?
-      </p>
-      <h2 class="font-display text-foreground mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.35rem] lg:leading-[1.15]">
-        Angepasst, bis nichts mehr geht.{' '}
-        <span class="text-foreground-muted">Bezahlt wird trotzdem.</span>
-      </h2>
-      <p class="text-foreground-secondary mt-5 text-[0.95rem] leading-7">
-        Die Branchensoftware ist für alle gemacht, also für niemanden ganz. Euer Ablauf passt nur über
-        Zusatzfelder und Sonderfälle hinein. Jedes Update könnte etwas davon kaputt machen, also wird es
-        verschoben. Seit Jahren. Die Wartung läuft weiter.
-      </p>
-      <p class="text-foreground-secondary mt-4 text-[0.95rem] leading-7">
-        Daneben wächst Excel: für die Kalkulation, den Einsatzplan, die Auswertung für die Bank. Nicht
-        für Notfälle, sondern im Tagesgeschäft. Und was wie gerechnet wird, wissen zwei Leute im Haus.
-      </p>
-      <p class="text-foreground mt-4 text-[0.95rem] leading-7 font-semibold">
-        Irgendwann arbeitet ihr gegen das System statt damit.
-      </p>
-    </div>
-    <div class="af-rise">
-      <HeuteAbloesung />
-    </div>
-  </div>
-</section>
-
-<!-- 01 LANDSCHAFT -->
-<section class="bg-background relative overflow-x-clip py-24 lg:py-32">
-  <div class="bg-brand-300/10 pointer-events-none absolute top-40 left-1/2 h-[40rem] w-[60rem] -translate-x-1/2 rounded-full blur-[120px]" aria-hidden="true"></div>
-  <div class="relative z-10 container max-w-7xl">
+<!-- 01 WAS ES BRINGT: der Kern der Seite -->
+<section class="bg-background py-20 lg:py-28">
+  <div class="container max-w-6xl">
     <SectionHeader
       size="md"
       number="01"
-      eyebrow="Vorher, nachher"
-      title="Aus acht Systemen wird eins. Nicht über Nacht."
-      lead="Was ihr bei euch verdient, zieht Stück für Stück in eine Anwendung. Buchhaltung und Lohn bleiben, wo sie sind, und werden angebunden. Die Exporte von Hand fallen weg, eine nach der anderen."
+      eyebrow="Was eigene Software bringt"
+      title="Fünf Dinge, die sich ändern."
+      lead="Die Belege stammen aus zwei Betrieben. Bei der FKC CONSULT GmbH läuft seit Februar 2026 alles auf der neuen Plattform: vier Geschäftsbereiche, über tausend laufende Kundenprojekte. Die Schlosserei Diezinger plant ihre Werkstatt damit."
     />
-    <div class="af-rise mx-auto mt-14 max-w-6xl lg:mt-16">
-      <Landschaft />
-      <p class="z-note mt-4 text-center">Schaltet oben zwischen Heute, nach 3 und nach 6 Monaten. Beispiel.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 02 ABLÖSEPLAN -->
-<section class="bg-background-secondary border-border relative border-y py-24 lg:py-28">
-  <div class="relative z-10 container max-w-7xl">
-    <SectionHeader
-      size="md"
-      number="02"
-      eyebrow="Ablöseplan"
-      title="Das Tagesgeschäft läuft weiter."
-      lead="Kein großer Knall. Die neue Anwendung geht Baustein für Baustein live, das Altsystem läuft so lange parallel. Die Daten werden in Probeläufen übernommen, bis alles stimmt. Erst dann kommt der Stichtag."
-    />
-    <div class="af-rise mx-auto mt-14 max-w-6xl lg:mt-16">
-      <Abloeseplan />
-      <p class="z-note mt-4 text-center">Klickt auf die Meilensteine. Beispielplan für einen Betrieb mit drei Bausteinen.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 03 DATENÜBERNAHME -->
-<section class="bg-background relative overflow-x-clip py-24 lg:py-28">
-  <div class="relative z-10 container max-w-7xl">
-    <SectionHeader
-      size="md"
-      number="03"
-      eyebrow="Datenübernahme"
-      title="Eure Historie kommt mit. Auch die von vor dem jetzigen System."
-      lead="Alte Felder bekommen ihren richtigen Platz, Dubletten werden zusammengeführt, und am Ende steht ein Prüfbericht: Anzahlen und Summen alt gegen neu. Was nicht passt, klären wir mit euch, bevor es zählt."
-    />
-    <div class="af-rise mx-auto mt-14 max-w-6xl lg:mt-16">
-      <Datenuebernahme />
-      <p class="z-note mt-4 text-center">Vorgehen wie bei FKC, Zahlen sind Beispieldaten.</p>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="cta-band relative overflow-x-clip py-20 lg:py-24">
-  <div class="bg-grid-pattern pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_90%_at_80%_50%,black,transparent_75%)] opacity-[0.08]" aria-hidden="true"></div>
-  <div class="af-rise relative z-10 container grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16">
-    <div class="max-w-xl">
-      <h2 class="font-display text-foreground text-2xl font-bold tracking-tight text-balance sm:text-3xl lg:text-[2.25rem] lg:leading-tight">
-        Ablösen oder bleiben?
-      </h2>
-      <p class="text-brand-600 dark:text-brand-300 mt-2 text-sm font-semibold">30 Minuten · online · kostenlos</p>
-      <p class="text-foreground-secondary mt-4 text-[0.95rem] leading-7">
-        Erzählt uns, wo ihr gegen euer System arbeitet. Wir sagen ehrlich, ob sich eine Ablösung lohnt
-        oder ob ein Baustein daneben reicht.
-      </p>
-    </div>
-    <div class="lg:justify-self-end">
-      <Button size="lg" href={contactLinks.cal} target="_blank" class="bg-brand-500 hover:bg-brand-400 text-white shadow-[0_14px_34px_-12px_var(--color-brand-500)]">
-        <Icon name="arrow-up-right" size="sm" />
-        Erstgespräch buchen
-      </Button>
-    </div>
-  </div>
-</section>
-
-<!-- 04 BAUSTEINE -->
-<section class="bg-background relative overflow-x-clip py-24 lg:py-28">
-  <div class="relative z-10 container max-w-6xl">
-    <SectionHeader
-      size="md"
-      number="04"
-      eyebrow="Die Bausteine"
-      title="Mit einem anfangen. Oder alles ablösen."
-      lead="Die Ablösung besteht aus denselben Bausteinen, mit denen andere Betriebe einzeln einsteigen. Jeder läuft für sich, zusammen ersetzen sie die Branchensoftware."
-    />
-    <div class="relative mt-14 grid gap-4 md:grid-cols-3">
-      <span class="bg-border absolute top-1/2 right-8 left-8 hidden h-px md:block" aria-hidden="true"></span>
+    <ol class="border-border mt-14 border-b">
       {
-        bausteine.map((b) => (
-          <a href={b.href} class="af-rise group border-border bg-card relative flex flex-col rounded-2xl border p-6 shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lg">
-            <div class="flex items-center justify-between">
-              <span class="border-brand-300/70 bg-brand-500/5 text-brand-600 flex h-11 w-11 items-center justify-center rounded-xl border">
-                <Icon name={b.icon} size="sm" />
-              </span>
-              <span class="text-foreground-muted font-mono text-xs font-semibold">Baustein {b.nr}</span>
+        gewinne.map((g, i) => (
+          <li class="border-border grid gap-6 border-t py-9 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14 lg:py-11">
+            <div>
+              <p class="text-brand-600 dark:text-brand-300 font-mono text-xs font-semibold">{String(i + 1).padStart(2, '0')}</p>
+              <h3 class="font-display text-foreground mt-2 text-xl font-bold tracking-tight text-balance sm:text-2xl">{g.titel}</h3>
+              <p class="text-foreground-secondary mt-3 text-[0.95rem] leading-7">{g.text}</p>
             </div>
-            <h3 class="font-display text-foreground mt-5 text-lg font-bold tracking-tight">{b.titel}</h3>
-            <p class="text-foreground-secondary mt-2 text-sm leading-6">{b.text}</p>
-            <span class="text-brand-600 mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold transition-transform duration-300 group-hover:translate-x-1">
-              Ansehen
-              <Icon name="arrow-right" size="sm" />
-            </span>
-          </a>
+            <div class="flex flex-col justify-center gap-5">
+              {g.zahlen && (
+                <dl class="grid grid-cols-2 gap-4">
+                  {g.zahlen.map((z, j) => (
+                    <div class:list={['rounded-2xl border p-5', j === 1 ? 'border-brand-300/70 bg-brand-500/5' : 'border-border bg-background-secondary']}>
+                      <dt class:list={['font-display text-3xl font-bold tracking-tight', j === 1 ? 'text-brand-600 dark:text-brand-300' : 'text-foreground-muted']}>{z.wert}</dt>
+                      <dd class="text-foreground-secondary mt-1 text-sm leading-6">{z.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {g.zitat && (
+                <blockquote class="border-brand-400 text-foreground border-l-2 pl-5 text-base leading-7">
+                  „{g.zitat}“
+                  <span class="text-foreground-muted mt-1 block text-sm">{g.autor ?? 'Jörg Frankenfeld'}</span>
+                </blockquote>
+              )}
+            </div>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </div>
 </section>
 
-<!-- 05 FKC -->
-<section class="bg-background-secondary border-border relative border-y py-24 lg:py-28">
-  <div class="relative z-10 container grid max-w-7xl gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
-    <div class="af-rise order-2 lg:order-1">
-      <figure class="af-frame">
-        <div class="af-bar" aria-hidden="true">
-          <span class="af-dots"><span></span><span></span><span></span></span>
-          <span class="af-url">FKC · Vertrieb</span>
-          <span class="af-dots invisible"><span></span><span></span><span></span></span>
-        </div>
-        <Picture src={fkcKanban} alt="Vertrieb als Kanban-Board in der Anwendung von FKC" widths={[640, 960, 1280]} sizes="(max-width: 1024px) 100vw, 55vw" formats={['avif', 'webp']} class="block w-full" loading="lazy" />
-      </figure>
-    </div>
-    <div class="af-rise order-1 lg:order-2">
-      <SectionHeader size="md" align="left" number="05" eyebrow="In der Praxis" title="FKC: von Vertec zur eigenen Plattform." />
-      <p class="text-foreground-secondary mt-6 text-base leading-7">
-        Eine Beratung, deren Angebots- und Projektablauf nur über Umwege in Vertec passte. Wir haben den
-        echten Ablauf aufgenommen, die Daten aus Vertec und den Systemen davor übernommen und eine
-        Anwendung gebaut, die vom Vertrieb bis zur Rechnung so arbeitet wie FKC.
-      </p>
-      <dl class="mt-7 space-y-4">
-        {
-          fkcFakten.map((f) => (
-            <div class="flex gap-4">
-              <dt class="font-display text-brand-600 dark:text-brand-300 w-24 shrink-0 text-xl font-bold whitespace-nowrap tracking-tight">{f.zahl}</dt>
-              <dd class="text-foreground-secondary text-sm leading-6">{f.text}</dd>
-            </div>
-          ))
-        }
-      </dl>
-      <a href="/referenzen/fkc-consulting/" class="text-brand-600 mt-7 inline-flex items-center gap-2 text-sm font-semibold hover:gap-3">
-        Referenz ansehen
-        <Icon name="arrow-right" size="sm" />
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- 06 EHRLICH -->
-<section class="invert-section bg-surface-invert relative overflow-x-clip py-20 lg:py-28">
-  <div class="relative z-10 container max-w-6xl">
-    <SectionHeader
-      size="md"
-      invert
-      number="06"
-      eyebrow="Ehrlich gesagt"
-      title="Nicht jede Branchensoftware muss weg."
-      lead="Wir verdienen an der Ablösung, also sagen wir es deutlich: Oft ist Bleiben die bessere Wahl. Entscheidend ist, ob der Ablauf, um den es geht, euer Vorteil gegenüber dem Wettbewerb ist."
-    />
-    <div class="mt-14 grid gap-4 md:grid-cols-2">
-      {
-        [antworten.bleiben, antworten.abloesen].map((a, i) => (
-          <article class:list={['af-rise rounded-2xl border p-6 backdrop-blur sm:p-8', i === 1 ? 'border-brand-400/40 bg-brand-500/10' : 'border-white/10 bg-white/5']}>
-            <p class:list={['text-xs font-semibold tracking-[0.2em] uppercase', i === 1 ? 'text-brand-200' : 'text-on-invert-secondary']}>{a.label}</p>
-            <h3 class="font-display text-on-invert mt-4 text-xl font-bold tracking-tight sm:text-2xl">{a.titel}</h3>
-            <p class="text-on-invert-secondary mt-3 text-[0.95rem] leading-7">{a.text}</p>
-            <p class="text-on-invert mt-5 border-t border-white/10 pt-4 text-sm leading-6">{a.note}</p>
-          </article>
-        ))
-      }
-    </div>
-  </div>
-</section>
-
-<!-- 07 WEG -->
-<section id="ablauf" class="bg-background-secondary border-border relative scroll-mt-16 border-b py-20 lg:py-24">
-  <div class="relative z-10 container max-w-6xl">
-    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-      <div class="af-rise">
-        <p class="text-brand-600 dark:text-brand-300 font-mono text-xs font-semibold tracking-[0.2em] uppercase">07 · So kommt ihr dazu</p>
-        <h2 class="font-display text-foreground mt-4 text-2xl font-bold tracking-tight text-balance sm:text-3xl lg:text-[2.5rem] lg:leading-tight">
-          Erst der Schnitt, dann die Ablösung.
-        </h2>
-        <p class="text-foreground-secondary mt-5 text-base leading-7">
-          Bevor etwas abgelöst wird, legen wir gemeinsam fest, was bleibt und was geht, und in welcher
-          Reihenfolge. Das passiert im Workshop.
-        </p>
-        <div class="af-after mt-6 flex gap-3 rounded-2xl p-4">
-          <Icon name="check-circle" size="md" class="text-brand-500 mt-0.5 shrink-0" />
-          <p class="text-foreground text-sm leading-6">
-            <strong>Das Ergebnis des Workshops gehört euch.</strong> Euer Ablauf aufgeschrieben, der
-            Schnitt zwischen Standard und eigener Lösung, ein Ablöseplan mit Datenübernahme. Auch wenn
-            ihr danach mit jemand anderem weitermacht.
-          </p>
-        </div>
+<!-- 02 FALLSTUDIE: warum gerade diese Stimme zählt -->
+<section class="bg-background-secondary border-border border-y py-20 lg:py-28">
+  <div class="container grid max-w-7xl gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
+    <figure class="af-frame order-2 lg:order-1">
+      <div class="af-bar" aria-hidden="true">
+        <span class="af-dots"><span></span><span></span><span></span></span>
+        <span class="af-url">FKC · Vertrieb</span>
+        <span class="af-dots invisible"><span></span><span></span><span></span></span>
       </div>
-      <ol class="relative grid gap-3">
-        <span class="bg-border absolute top-8 bottom-8 left-[1.6rem] w-px" aria-hidden="true"></span>
+      <Picture src={fkcKanban} alt="Vertrieb als Kanban-Board in der Anwendung von FKC" widths={[640, 960, 1280]} sizes="(max-width: 1024px) 100vw, 55vw" formats={['avif', 'webp']} class="block w-full" loading="lazy" />
+    </figure>
+    <div class="order-1 lg:order-2">
+      <SectionHeader size="md" align="left" number="02" eyebrow="Die Fallstudie" title="FKC CONSULT GmbH: Er kennt beide Seiten aus dem eigenen Betrieb." />
+      <p class="text-foreground-secondary mt-6 text-base leading-7">
+        Die meisten Betriebe merken nicht, was ihre Software sie kostet, weil sie es nie anders
+        kannten. Jörg Frankenfeld konnte vergleichen.
+      </p>
+      <ol class="mt-7 grid gap-3">
         {
-          weg.map((stufe, index) => (
-            <li class="af-rise relative">
-              <div class:list={['relative flex h-full gap-4 rounded-2xl border p-4 sm:gap-5 sm:p-5', index === 1 ? 'border-brand-300 bg-card dark:border-brand-700 shadow-[0_20px_45px_-24px_rgba(70,90,160,0.45)]' : 'border-border bg-card']}>
-                <span class:list={['relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold', index === 1 ? 'bg-brand-500 text-white' : 'bg-brand-500/10 text-brand-600 dark:text-brand-300']}>
-                  {stufe.number}
-                </span>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 class="font-display text-foreground text-base font-bold tracking-tight sm:text-lg">{stufe.title}</h3>
-                    <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold sm:text-sm">{stufe.meta}</p>
-                  </div>
-                  <p class="text-foreground-secondary mt-1.5 text-sm leading-6">{stufe.text}</p>
-                </div>
-              </div>
+          [
+            ['bis 2023', 'Über 20 Jahre eigene Software, entlang der eigenen Abläufe'],
+            ['2023 – 2026', 'Drei Jahre Branchenlösung, angepasst, so weit es ging'],
+            ['seit Februar 2026', 'Wieder individuell, gebaut mit RocketBase'],
+          ].map(([wann, was], i) => (
+            <li class:list={['flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-xl border px-4 py-3', i === 2 ? 'border-brand-300/70 bg-brand-500/5' : 'border-border bg-card']}>
+              <span class="text-brand-600 dark:text-brand-300 w-36 shrink-0 font-mono text-xs font-semibold">{wann}</span>
+              <span class="text-foreground text-sm leading-6">{was}</span>
             </li>
           ))
         }
       </ol>
+      <p class="text-foreground-secondary mt-6 text-base leading-7">
+        Im Artikel erzählt er, warum der Wechsel zum Standard 2023 gut begründet war, wo es kippte
+        und was beide Seiten beim nächsten Mal anders anfangen würden.
+      </p>
+      <blockquote class="border-brand-400 text-foreground mt-6 border-l-2 pl-5 text-base leading-7">
+        „Ich glaube, dass wir damit schon einen großen Vorsprung gegenüber unseren Marktbegleitern
+        haben.“
+      </blockquote>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <Button href={fallstudie}>
+          Fallstudie lesen
+          <Icon name="arrow-right" size="sm" />
+        </Button>
+        <Button variant="outline" href="/referenzen/fkc-consulting/">Das Projekt im Überblick</Button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zweite Stimme: der Betrieb, der aus Excel kam und den Standard gar nicht erst gekauft hat -->
+  <div class="container mt-14 max-w-7xl lg:mt-20">
+    <article class="border-border bg-card grid gap-8 rounded-[2rem] border p-7 sm:p-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-14">
+      <div>
+        <p class="text-brand-600 dark:text-brand-300 font-mono text-xs font-semibold tracking-[0.2em] uppercase">Der andere Weg</p>
+        <h3 class="font-display text-foreground mt-3 text-2xl font-bold tracking-tight text-balance sm:text-[1.75rem]">
+          Diezinger kam aus Excel und hat den Standard gar nicht erst gekauft.
+        </h3>
+        <p class="text-foreground-secondary mt-4 text-[0.95rem] leading-7">
+          Eine Schlosserei mit über 50 Mitarbeitenden, ein Excel-Blatt pro Woche. Verschieben ging
+          schlecht, der Blick über mehrere Wochen fehlte, Konflikte fielen zu spät auf. Auf dem
+          Tisch lag ein großes Standardtool mit Jahreslizenz. Seit 2026 plant der Betrieb in
+          eigener Software, im Büro mit allen Details und am Werkstatt-Terminal mit der
+          Personalkarte.
+        </p>
+        <a href="/referenzen/schlosserei-diezinger/" class="text-brand-600 mt-5 inline-flex items-center gap-2 text-sm font-semibold hover:gap-3">
+          Referenz ansehen
+          <Icon name="arrow-right" size="sm" />
+        </a>
+      </div>
+      <figure>
+        <blockquote class="text-foreground text-lg leading-8 sm:text-xl">
+          „Wir kamen aus Excel und hätten fast ein großes Standardtool eingeführt. Jetzt haben wir
+          etwas dazwischen: so einfach wie unsere alte Tabelle, aber mit Blick über mehrere Wochen
+          und ohne jährliche Lizenzkosten.“
+        </blockquote>
+        <figcaption class="mt-6 flex items-center gap-4">
+          <Picture src={portraitDiezinger} alt="Lukas Diezinger" widths={[56, 112]} sizes="56px" formats={['avif', 'webp']} class="h-14 w-14 shrink-0 rounded-full object-cover" loading="lazy" />
+          <p class="text-sm leading-6">
+            <span class="text-foreground block font-semibold">Lukas Diezinger</span>
+            <span class="text-foreground-secondary">Geschäftsführer · Schlosserei Diezinger</span>
+          </p>
+        </figcaption>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<!-- 03 EINWÄNDE -->
+<section class="bg-background py-20 lg:py-28">
+  <div class="container max-w-6xl">
+    <SectionHeader
+      size="md"
+      number="03"
+      eyebrow="Die Einwände"
+      title="Was Skeptiker zu Recht fragen."
+      lead="Unter Anzeigen für Individualsoftware stehen immer wieder dieselben Kommentare. Sie treffen einen Punkt, deshalb stehen die Antworten mitten auf der Seite."
+    />
+    <div class="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
+      {
+        einwaende.map((e) => (
+          <div>
+            <h3 class="font-display text-foreground text-lg font-bold tracking-tight sm:text-xl">{e.q}</h3>
+            <p class="text-foreground-secondary mt-3 text-[0.95rem] leading-7">{e.a}</p>
+            {e.link && (
+              <a href={e.link.href} class="text-brand-600 mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:gap-3">
+                {e.link.text}
+                <Icon name="arrow-right" size="sm" />
+              </a>
+            )}
+          </div>
+        ))
+      }
     </div>
   </div>
 </section>
 
+<!-- 04 ABLÖSUNG: der Weg, und warum die Seite so heißt -->
+<section class="bg-background-secondary border-border border-y py-20 lg:py-28">
+  <div class="container max-w-7xl">
+    <SectionHeader
+      size="md"
+      number="04"
+      eyebrow="Die Ablösung"
+      title="Fast niemand fängt bei null an."
+      lead="Irgendetwas läuft schon: eine Branchensoftware wie bei FKC, ein Excel-Blatt pro Woche wie bei Diezinger. Darin liegen Jahre an Kunden, Aufträgen und Rechnungen. Deshalb sprechen wir von Ablösung: Bereich für Bereich, mit allen Daten, bei laufendem Tagesgeschäft."
+    />
+    <div class="mx-auto mt-14 max-w-6xl">
+      <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
+      <AbloeseplanMobil class="lg:hidden" />
+      <p class="z-note mt-4 text-center">Beispielplan für einen Betrieb mit drei Bereichen.</p>
+    </div>
+    <ol class="mx-auto mt-12 grid max-w-6xl gap-4 md:grid-cols-3">
+      {
+        schritte.map((s, i) => (
+          <li class="border-border bg-card rounded-2xl border p-6">
+            <p class="text-brand-600 dark:text-brand-300 font-mono text-xs font-semibold">Schritt {i + 1}</p>
+            <h3 class="font-display text-foreground mt-2 text-lg font-bold tracking-tight">{s.titel}</h3>
+            <p class="text-foreground-secondary mt-2 text-sm leading-6">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="text-foreground-secondary mx-auto mt-8 max-w-3xl text-center text-[0.95rem] leading-7">
+      Alle Bereiche zusammen brauchen vier bis sechs Monate. Die Historie kommt mit, auch die aus
+      den Systemen davor: Bei FKC lagen in der Branchenlösung drei Jahre, heute sind es über
+      zwanzig in einer Anwendung.
+    </p>
+  </div>
+</section>
+
+<!-- 05 EHRLICH -->
+<section class="invert-section bg-surface-invert py-20 lg:py-28">
+  <div class="container max-w-6xl">
+    <SectionHeader
+      size="md"
+      invert
+      number="05"
+      eyebrow="Ehrlich gesagt"
+      title="Wann ihr besser bleibt, und was es euch kostet."
+      lead="Wir verdienen am Bauen. Umso deutlicher sagen wir im Erstgespräch, wenn Bleiben die bessere Wahl ist."
+    />
+    <div class="mt-14 grid gap-4 md:grid-cols-[0.9fr_1.1fr]">
+      <article class="rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
+        <p class="text-on-invert-secondary text-xs font-semibold tracking-[0.2em] uppercase">Bleiben</p>
+        <h3 class="font-display text-on-invert mt-4 text-xl font-bold tracking-tight sm:text-2xl">Wenn euer Ablauf branchenüblich ist</h3>
+        <p class="text-on-invert-secondary mt-3 text-[0.95rem] leading-7">
+          Bildet ein gutes Produkt euren Kernablauf ab, bringt eine eigene Lösung wenig und kostet
+          viel. Dasselbe gilt für Systeme am Rand: Buchhaltung, Lohn.
+        </p>
+      </article>
+      <article class="border-brand-400/40 bg-brand-500/10 rounded-2xl border p-6 sm:p-8">
+        <p class="text-brand-200 text-xs font-semibold tracking-[0.2em] uppercase">Der Preis, der in keinem Angebot steht</p>
+        <h3 class="font-display text-on-invert mt-4 text-xl font-bold tracking-tight sm:text-2xl">Eure eigene Zeit</h3>
+        <blockquote class="text-on-invert mt-3 text-[0.95rem] leading-7">
+          „Ich glaube, wir beide haben mittlerweile viele, viele Stunden miteinander verbracht, in
+          denen wir uns über Prozesse, Abläufe und auch über Dinge unterhalten haben, die es
+          vielleicht erst in zwei oder drei Jahren bei uns geben wird.“
+        </blockquote>
+        <p class="text-on-invert-secondary mt-4 border-t border-white/10 pt-4 text-sm leading-6">
+          Jörg Frankenfeld. Wer individuell bauen lässt, plant diese Stunden ein. Dafür geht die
+          Software nach dem eigenen Betrieb und nicht nach dem Durchschnitt aller Kunden eines
+          Herstellers.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 06 WEG: die Lehre aus FKC begründet den bezahlten ersten Schritt -->
+<section id="ablauf" class="bg-background border-border scroll-mt-16 border-b py-20 lg:py-24">
+  <div class="container grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+    <div>
+      <p class="text-brand-600 dark:text-brand-300 font-mono text-xs font-semibold tracking-[0.2em] uppercase">06 · So kommt ihr dazu</p>
+      <h2 class="font-display text-foreground mt-4 text-2xl font-bold tracking-tight text-balance sm:text-3xl lg:text-[2.5rem] lg:leading-tight">
+        Erst aufschreiben, dann bauen.
+      </h2>
+      <p class="text-foreground-secondary mt-5 text-base leading-7">
+        Bei FKC haben wir die Bestandsaufnahme übersprungen. Der Kunde war ungeduldig, wir wollten
+        keine Hürde vor den Auftrag stellen. Erarbeitet haben wir sie dann im Projekt, und das ist
+        der teurere Weg.
+      </p>
+      <blockquote class="border-brand-400 text-foreground mt-6 border-l-2 pl-5 text-base leading-7">
+        „Ohne Bestandsaufnahme kann ich nicht gut beraten. Das sehe ich bei meinen eigenen Projekten
+        genauso.“
+        <span class="text-foreground-muted mt-1 block text-sm">Jörg Frankenfeld</span>
+      </blockquote>
+      <a href="/discovery-workshop/" class="text-brand-600 mt-6 inline-flex items-center gap-2 text-sm font-semibold hover:gap-3">
+        Der Workshop im Detail
+        <Icon name="arrow-right" size="sm" />
+      </a>
+    </div>
+    <ol class="grid gap-3">
+      {
+        weg.map((s, i) => (
+          <li class:list={['flex gap-4 rounded-2xl border p-4 sm:gap-5 sm:p-5', i === 1 ? 'border-brand-300 bg-card dark:border-brand-700 shadow-[0_20px_45px_-24px_rgba(70,90,160,0.45)]' : 'border-border bg-card']}>
+            <span class:list={['flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold', i === 1 ? 'bg-brand-500 text-white' : 'bg-brand-500/10 text-brand-600 dark:text-brand-300']}>{s.nr}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 class="font-display text-foreground text-base font-bold tracking-tight sm:text-lg">{s.titel}</h3>
+                <p class="text-brand-600 dark:text-brand-300 text-xs font-semibold sm:text-sm">{s.meta}</p>
+              </div>
+              <p class="text-foreground-secondary mt-1.5 text-sm leading-6">{s.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
 <!-- FAQ -->
-<section class="bg-background border-border relative border-b py-24 lg:py-28">
-  <div class="relative z-10 container max-w-4xl">
-    <SectionHeader size="md" number="08" eyebrow="Häufige Fragen" title="Was vor einer Ablösung gefragt wird." />
+<section class="bg-background-secondary border-border border-b py-20 lg:py-28">
+  <div class="container max-w-4xl">
+    <SectionHeader size="md" number="07" eyebrow="Häufige Fragen" title="Was vor einer Ablösung gefragt wird." />
     <div class="mt-12 flex flex-col gap-4">
       {
-        abloesungFaqs.map((item) => (
-          <details class="group border-border bg-card rounded-2xl border p-5 shadow-sm transition-shadow duration-300 open:shadow-lg sm:p-6">
+        faqs.map((item) => (
+          <details class="group border-border bg-card rounded-2xl border p-5 shadow-sm open:shadow-lg sm:p-6">
             <summary class="flex min-h-11 cursor-pointer list-none items-start gap-4 py-0.5 [&::-webkit-details-marker]:hidden">
               <h3 class="font-display text-foreground flex-1 text-base font-bold tracking-tight sm:text-lg">{item.q}</h3>
               <Icon name="chevron-down" size="sm" class="text-foreground-muted mt-1 shrink-0 transition-transform duration-300 group-open:rotate-180" />
@@ -443,39 +490,36 @@ const weg = [
   </div>
 </section>
 
-<!-- Blog: zwei Artikel zu diesem Thema -->
+<!-- Blog: Artikel zu diesem Thema -->
 <BlogQuerverweis tuer="abloesung" />
 
 <!-- KONTAKT -->
-<section id="kontakt" class="kontakt-sec relative scroll-mt-20 overflow-x-clip py-24 lg:py-32">
-  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-    <div class="bg-brand-400/15 absolute -bottom-40 -left-24 h-[34rem] w-[34rem] rounded-full blur-[150px]"></div>
-    <div class="bg-grid-pattern absolute inset-0 [mask-image:linear-gradient(to_top,black,transparent_85%)] opacity-[0.06]"></div>
-  </div>
-  <div class="relative z-10 container grid max-w-6xl gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
-    <div class="af-rise flex flex-col">
+<section id="kontakt" class="scroll-mt-20 py-20 lg:py-28">
+  <div class="container grid max-w-6xl gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
+    <div>
       <p class="text-brand-600 dark:text-brand-300 font-mono text-xs font-semibold tracking-[0.2em] uppercase">Nächster Schritt</p>
       <h2 lang="de" class="font-display text-foreground mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
-        Erstgespräch vereinbaren.
+        Ablösen oder bleiben?
       </h2>
       <p class="text-foreground-secondary mt-5 text-lg leading-8">
-        Bucht direkt einen Termin oder schreibt uns. Wir melden uns persönlich.
+        Erzählt, wo ihr gegen euer Programm arbeitet. Nach 30 Minuten wisst ihr, ob sich eine
+        Ablösung lohnt und womit man anfinge.
       </p>
       <div class="border-border mt-8 flex items-center gap-4 border-t pt-8">
         <Picture src={founderPortrait} alt="Marten Prieß" widths={[56, 112]} sizes="56px" formats={['avif', 'webp']} class="h-14 w-14 shrink-0 rounded-full object-cover" loading="lazy" />
         <p class="text-sm leading-6">
           <span class="text-foreground block font-semibold">Marten Prieß</span>
-          <span class="text-foreground-secondary">Gründer von RocketBase, meldet sich persönlich.</span>
+          <span class="text-foreground-secondary">Gründer von RocketBase, führt das Gespräch selbst.</span>
         </p>
       </div>
     </div>
-    <div class="af-rise flex flex-col justify-center gap-4">
+    <div class="flex flex-col justify-center gap-4">
       <Button size="lg" href={contactLinks.cal} target="_blank">
         Erstgespräch buchen
         <Icon name="arrow-up-right" size="sm" />
       </Button>
-      <Button variant="outline" size="lg" href="/discovery-workshop/">
-        Der Workshop im Detail
+      <Button variant="outline" size="lg" href={fallstudie}>
+        Erst die Fallstudie lesen
         <Icon name="arrow-right" size="sm" />
       </Button>
       <p class="text-foreground-muted text-sm leading-6">
@@ -484,83 +528,3 @@ const weg = [
     </div>
   </div>
 </section>
-
-<style>
-  .hero-scroll {
-    color: var(--color-foreground-secondary);
-    background: var(--color-card);
-    border: 1px solid var(--color-border);
-    box-shadow: 0 14px 30px -14px oklch(30% 0.08 265 / 0.45);
-    transition:
-      opacity 0.3s ease,
-      color 0.2s ease,
-      border-color 0.2s ease;
-  }
-  @media (hover: hover) {
-    .hero-scroll:hover {
-      color: var(--color-brand-600);
-      border-color: color-mix(in oklch, var(--color-brand-400) 60%, var(--color-border));
-    }
-  }
-  .hero-scroll[data-hidden='true'] {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .hero-scroll-icon {
-    animation: hero-scroll-bob 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  }
-  @keyframes hero-scroll-bob {
-    0%,
-    100% {
-      transform: translateY(-2px);
-    }
-    50% {
-      transform: translateY(3px);
-    }
-  }
-  .hero-alt {
-    text-decoration: line-through;
-    text-decoration-color: color-mix(in oklch, var(--color-brand-500) 70%, transparent);
-    text-decoration-thickness: 2px;
-    background: var(--color-card);
-  }
-  .heute-sec {
-    background:
-      radial-gradient(50% 70% at 85% 50%, color-mix(in oklch, oklch(60% 0.19 25) 6%, transparent), transparent 70%),
-      var(--color-background-secondary);
-  }
-  .cta-band {
-    background:
-      radial-gradient(55% 140% at 90% 50%, color-mix(in oklch, var(--color-brand-400) 28%, transparent), transparent 70%),
-      radial-gradient(45% 120% at 0% 100%, color-mix(in oklch, var(--color-brand-300) 18%, transparent), transparent 70%),
-      color-mix(in oklch, var(--color-brand-500) 9%, var(--color-background));
-  }
-  .kontakt-sec {
-    background:
-      radial-gradient(55% 80% at 85% 40%, color-mix(in oklch, var(--color-brand-400) 16%, transparent), transparent 70%),
-      color-mix(in oklch, var(--color-brand-500) 6%, var(--color-background));
-  }
-  .kontakt-ablauf > li:not(:last-child)::before {
-    content: '';
-    position: absolute;
-    top: 2.5rem;
-    bottom: -1.25rem;
-    left: 1.125rem;
-    width: 1px;
-    background: var(--color-border);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-scroll-icon {
-      animation: none;
-    }
-  }
-</style>
-
-<script>
-  const heroScroll = document.querySelector<HTMLElement>('[data-hero-scroll]');
-  if (heroScroll) {
-    const sync = () => (heroScroll.dataset.hidden = window.scrollY > 40 ? 'true' : 'false');
-    window.addEventListener('scroll', sync, { passive: true });
-    sync();
-  }
-</script>
