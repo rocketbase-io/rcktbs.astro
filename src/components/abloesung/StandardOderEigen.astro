@@ -2,134 +2,82 @@
 /**
  * Abschnitt für Suche und KI-Antworten auf der Tür-Seite /standardsoftware-abloesung/: Wer nach
  * „Vertec Alternative“ oder „Branchensoftware ablösen“ fragt, soll hier eine Antwort finden, die
- * man zitieren kann. Deshalb klare Sätze, eine Tabelle und die drei Wege nebeneinander.
+ * man zitieren kann. Links die drei Wege, rechts der Vergleich als echte Tabelle.
  *
  * Über Vertec, Centric und andere steht hier nur, was für jede Branchenlösung gilt (für viele
  * Kunden gebaut, updatefähig, Roadmap beim Hersteller), und dass wir Vertec schon abgelöst haben
  * (steht so in der Referenz). Keine Aussagen über einzelne Funktionen oder Preise fremder Produkte.
  */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 const wege = [
-  {
-    titel: 'Bleiben und anpassen lassen',
-    passt: 'Passt, wenn nur Kleinigkeiten fehlen.',
-    haken:
-      'Der Hersteller muss sein Programm für alle Kunden gleich halten. Je mehr er für euch ändert, desto weniger Leute kennen sich damit aus.',
-  },
-  {
-    titel: 'Zu einer anderen Branchenlösung wechseln',
-    passt:
-      'Passt, wenn euer Ablauf branchenüblich ist und ein anderes Produkt ihn besser abbildet.',
-    haken: 'Arbeitet ihr anders als der Durchschnitt, tauscht ihr ein Korsett gegen das nächste.',
-  },
-  {
-    titel: 'Eigene Software bauen lassen',
-    passt: 'Passt, wenn ihr anders rechnet, plant oder abrechnet als der Standard.',
-    haken:
-      'Am Anfang kostet es mehr, und ihr müsst euch Zeit für die Gespräche über eure Abläufe nehmen.',
-  },
+  { wenn: 'Es fehlen nur Kleinigkeiten', dann: 'Bleiben', wie: 'und anpassen lassen' },
+  { wenn: 'Ihr arbeitet wie die meisten, aber das Programm ist schwach', dann: 'Wechseln', wie: 'zu einer anderen Branchenlösung' },
+  { wenn: 'Ihr rechnet, plant oder rechnet anders ab als die meisten', dann: 'Ablösen', wie: 'mit eigener Software' },
 ];
-
 const vergleich = [
-  ['Für wen gebaut', 'Für alle Kunden des Herstellers', 'Für euren Betrieb'],
-  [
-    'Anpassungen',
-    'Nur so weit, wie Updates für alle möglich bleiben',
-    'Was ihr braucht, wann ihr es braucht',
-  ],
-  [
-    'Kosten',
-    'Lizenz jedes Jahr, oft je Kopf',
-    'Einmal bauen, danach Betrieb und Ausbau in Schritten',
-  ],
-  [
-    'Auswertungen',
-    'Nach der Logik des Herstellers',
-    'Was übrig bleibt, wie voll das Team ist, was ausläuft',
-  ],
-  ['Was als Nächstes kommt', 'Entscheidet der Hersteller', 'Entscheidet ihr'],
-  ['Richtig, wenn', 'Ihr arbeitet wie die meisten', 'Ihr anders arbeitet als die meisten'],
-];
+  ['users', 'Gebaut für', 'alle Kunden des Herstellers', 'euren Betrieb'],
+  ['settings', 'Anpassungen', 'nur ein kleines Stück', 'was ihr braucht'],
+  ['database', 'Kosten', 'Lizenz jedes Jahr, oft je Kopf', 'einmal bauen, dann Betrieb'],
+  ['trending-up', 'Auswertungen', 'nach Logik des Herstellers', 'eure Zahlen, eure Fragen'],
+  ['layers', 'Was als Nächstes kommt', 'entscheidet der Hersteller', 'entscheidet ihr'],
+] as const;
 ---
-
 <section id="vertec-centric" class="ab-sek ab-hauch scroll-mt-16">
-  <div class="container">
-    <h2 class="font-display text-foreground mt-3 text-2xl font-bold tracking-tight text-balance sm:text-4xl">
-      Vertec, Centric und andere: bleiben, wechseln oder ablösen?
-    </h2>
-    <div class="text-foreground-secondary mt-4 max-w-3xl space-y-4 text-base leading-7 sm:text-lg sm:leading-8">
-      <p>
-        Vertec, Centric und ähnliche Branchenlösungen sind gut, wenn ihr arbeitet wie die meisten in
-        eurer Branche. Rechnet oder plant ihr anders, habt ihr drei Wege.
-      </p>
+  <div class="container soe">
+    <div class="ab-zeile">
+      <h2>Vertec, Centric und andere: bleiben, wechseln oder ablösen?</h2>
+      <p class="ab-lead">Branchenlösungen sind gut, wenn ihr arbeitet wie die meisten. Sonst habt ihr drei Wege.</p>
     </div>
-
-    <ul class="mt-8 grid gap-4 lg:mt-10 lg:grid-cols-3 lg:gap-6">
+    <ol class="soe-wege">
       {wege.map((w, i) => (
-        <li class="bg-card border-border rounded-2xl border p-5 lg:p-6">
-          <h3 class="font-display text-foreground font-bold lg:text-lg">
-            <span class="text-brand-500 mr-1.5">{i + 1}</span>
-            {w.titel}
-          </h3>
-          <p class="text-foreground mt-2 text-[0.95rem] leading-6 font-semibold">{w.passt}</p>
-          <p class="text-foreground-secondary mt-1.5 text-[0.95rem] leading-6">{w.haken}</p>
+        <li class:list={[i === 2 && 'wir']}>
+          <p class="soe-wenn"><small>Wenn</small>{w.wenn}</p>
+          <Icon name="arrow-right" size="md" />
+          <p class="soe-dann"><small>dann</small><b>{w.dann}</b> {w.wie}{i === 2 && <span>Das bauen wir</span>}</p>
         </li>
       ))}
-    </ul>
-
-    <h3 class="font-display text-foreground mt-12 text-xl font-bold tracking-tight sm:text-2xl lg:mt-16">
-      Branchensoftware und eigene Software im Vergleich
-    </h3>
-    <div class="border-border bg-card mt-5 overflow-x-auto rounded-2xl border">
-      <table class="soe-tabelle w-full border-collapse text-left text-[0.95rem] leading-6">
-        <thead>
-          <tr class="bg-background-secondary">
-            <th
-              scope="col"
-              class="text-foreground-muted px-4 py-3 font-mono text-[0.7rem] font-semibold tracking-[0.14em] uppercase"
-            >
-              <span class="sr-only">Thema</span>
-            </th>
-            <th scope="col" class="font-display text-foreground px-4 py-3 font-bold">
-              Branchensoftware
-            </th>
-            <th
-              scope="col"
-              class="font-display text-brand-600 dark:text-brand-300 px-4 py-3 font-bold"
-            >
-              Eigene Software
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {vergleich.map((z) => (
-            <tr class="border-border border-t align-top">
-              <th scope="row" class="text-foreground px-4 py-3 font-semibold">
-                {z[0]}
-              </th>
-              <td class="text-foreground-secondary px-4 py-3" data-spalte="Branchensoftware">{z[1]}</td>
-              <td class="text-foreground px-4 py-3" data-spalte="Eigene Software">{z[2]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    </ol>
+    <h3 class="soe-titel">Branchensoftware und eigene Software im Vergleich</h3>
+    <div class="soe-haupt">
+      <div class="soe-karte">
+        <table class="soe-tabelle">
+          <thead><tr><th scope="col"><span class="sr-only">Thema</span></th><th scope="col">Branchensoftware</th><th scope="col" class="eigen">Eigene Software</th></tr></thead>
+          <tbody>
+            {vergleich.map(([icon, thema, standard, eigen]) => (
+              <tr><th scope="row"><Icon name={icon} size="sm" />{thema}</th><td>{standard}</td><td class="eigen"><Icon name="check" size="sm" />{eigen}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-
-    <p class="text-foreground-secondary mt-6 max-w-3xl text-base leading-7">
-      Vertec haben wir schon einmal abgelöst. Alle Daten sind mit umgezogen, auch die aus den Systemen
-      davor. Ob Ablösen
-      bei euch der richtige Weg ist oder Bleiben reicht, sagen wir euch im Erstgespräch.
-    </p>
+    <p class="soe-beleg"><Icon name="check-circle" size="md" /><span><b>Vertec haben wir schon einmal abgelöst.</b> Alle Daten sind mit umgezogen, auch die aus den Systemen davor.</span></p>
   </div>
 </section>
-
-<style>
-  /* Mobil je Thema ein Block: Als Tabelle war die Spalte „Eigene Software“ nicht zu sehen. */
+<style is:global>
+  .soe-wege { overflow: hidden; margin-top: clamp(2rem, 4.5vw, 3.5rem); border-radius: var(--r); border: 1px solid var(--color-border); background: var(--color-card); }
+  .soe-wege li { display: grid; gap: 0.5rem; padding: 1.1rem clamp(1.1rem, 2.4vw, 2rem); } .soe-wege li + li { border-top: 1px solid var(--color-border); }
+  .soe-wege li > svg { color: var(--color-foreground-muted); rotate: 90deg; }
+  .soe-wege small { display: block; font-size: 0.8rem; line-height: 1.2rem; font-weight: 600; letter-spacing: 0; color: var(--color-foreground-muted); }
+  .soe-wenn { font-size: 1.05rem; line-height: 1.55rem; text-wrap: balance; }
+  .soe-dann { line-height: 1.6rem; color: var(--color-foreground-secondary); } .soe-dann b { margin-right: 0.3rem; font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 1.95rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; color: var(--color-foreground); }
+  .soe-dann span { display: inline-block; margin-left: 0.75rem; border-radius: 99px; background: var(--c1); padding: 0 0.7rem; font-size: 0.8rem; line-height: 1.5rem; font-weight: 600; vertical-align: 0.25rem; color: #fff; }
+  .soe-wege li.wir { background: color-mix(in oklab, var(--c1) 11%, var(--color-card)); } .soe-wege li.wir .soe-dann b, .soe-wege li.wir > svg { color: var(--c1); }
+  @media (min-width: 900px) { .soe-wege li { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.05fr); align-items: center; gap: 2.5rem; padding-block: 1.35rem; } .soe-wege li > svg { rotate: none; } }
+  .soe-titel { margin-top: clamp(2.25rem, 4.5vw, 3.5rem); font-family: var(--font-display); font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.25; font-weight: 600; }
+  .soe-haupt { margin-top: 1.1rem; }
+  .soe-karte { overflow: hidden; border-radius: var(--r); border: 1px solid var(--color-border); background: var(--color-card); }
+  .soe-tabelle { width: 100%; height: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; line-height: 1.45rem; }
+  .soe-tabelle :is(th, td) { padding: 0.85rem 1.1rem; vertical-align: middle; } .soe-tabelle tbody tr { border-top: 1px solid var(--color-border); }
+  .soe-tabelle thead th { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; } .soe-tabelle thead th:not(.eigen) { color: var(--color-foreground-muted); }
+  .soe-tabelle tbody th { font-weight: 600; white-space: nowrap; } .soe-tabelle tbody th svg { display: inline-block; margin-right: 0.6rem; vertical-align: -0.2rem; color: var(--color-foreground-muted); }
+  .soe-tabelle td:not(.eigen) { color: var(--color-foreground-muted); }
+  .soe-tabelle .eigen { background: color-mix(in oklab, var(--c1) 11%, var(--color-card)); font-weight: 600; } .soe-tabelle thead .eigen { color: var(--c1); }
+  .soe-tabelle :is(th, td):nth-child(n + 2) { width: 36%; } .soe-tabelle td.eigen { position: relative; padding-left: 2.6rem; } .soe-tabelle td.eigen svg { position: absolute; top: 50%; left: 1.1rem; translate: 0 -50%; color: var(--c1); }
+  .soe-beleg { display: flex; align-items: flex-start; gap: 0.75rem; margin-top: 1.5rem; line-height: 1.6rem; color: var(--color-foreground-secondary); } .soe-beleg svg { flex: none; margin-top: 0.1rem; color: var(--c3); } .soe-beleg b { color: var(--color-foreground); }
   @media (max-width: 639px) {
-    .soe-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .soe-tabelle :is(tbody, tr, th, td) { display: block; }
-    .soe-tabelle tbody tr { padding: 0.9rem 1rem; }
-    .soe-tabelle tbody :is(th, td) { padding: 0.15rem 0; }
-    .soe-tabelle td::before { content: attr(data-spalte) ': '; font-weight: 600; }
-    .soe-tabelle td[data-spalte='Eigene Software']::before { color: var(--color-brand-600); }
+    .soe-tabelle :is(tbody, tr, th, td), .soe-tabelle thead { display: block; }
+    .soe-tabelle tr { display: grid; grid-template-columns: 1fr 1fr; } .soe-tabelle thead th:first-child { display: none; }
+    .soe-tabelle tbody th { grid-column: 1 / -1; padding-bottom: 0; font-size: 0.85rem; color: var(--color-foreground-muted); white-space: normal; }
+    .soe-tabelle :is(th, td) { padding: 0.7rem 0.9rem; } .soe-tabelle :is(th, td):nth-child(n + 2) { width: auto; } .soe-tabelle td.eigen { padding-left: 0.9rem; } .soe-tabelle td.eigen svg { display: none; }
   }
 </style>

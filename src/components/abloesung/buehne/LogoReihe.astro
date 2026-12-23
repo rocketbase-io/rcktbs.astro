@@ -5,7 +5,7 @@ const dateien = import.meta.glob<{ default: ImageMetadata }>('@/assets/client-lo
 const bild = (key: string) => Object.entries(dateien).find(([p]) => p.endsWith(`/${key}.svg`))![1].default.src;
 /** `h`: Höhe in rem, `z`: Vergrößerung für Dateien mit viel Leerraum. So wirken alle gleich schwer. */
 const kunden: [key: string, name: string, h: number, z?: number][] = [
-  ['fkc_logo', 'FKC Consult', 1], ['statista-logo', 'Statista', 1.15], ['bonprix_logo', 'bonprix', 1.15, 2], ['delta-sport_logo', 'Delta-Sport', 2.1], ['stage_logo', 'Stage Entertainment', 2],
+  ['fkc_logo', 'FKC CONSULT GmbH', 1], ['statista-logo', 'Statista', 1.15], ['bonprix_logo', 'bonprix', 1.15, 2], ['delta-sport_logo', 'Delta-Sport', 2.1], ['stage_logo', 'Stage Entertainment', 2],
   ['mavox_logo', 'MAVOX Winterdienst', 1.7], ['diezinger_logo', 'Schlosserei Diezinger', 1.7], ['sam', 'Smart Active Media', 1.7], ['yomei_logo', 'YOMEI', 1.2, 1.8], ['venus_logo', 'Venus', 1.2, 2.1], ['stueckgut', 'Stückgut', 1.7, 1.25],
 ];
 ---

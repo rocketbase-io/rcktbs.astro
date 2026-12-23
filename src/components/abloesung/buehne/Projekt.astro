@@ -21,7 +21,7 @@ const punkte = (w: number[]) => w.map((v, i) => `${(i / 11) * 100},${100 - (v / 
       <label class="mt-2 block"><span class="k-t">Zieht den Regler durch die Wochen</span><input class="mk-regler" type="range" min="1" max="12" value={START} autocomplete="off" aria-valuetext={`Woche ${START}`} data-woche /></label>
     </div>
     <div class="pj-fazit">
-      <div><p class="k-t">Bleibt voraussichtlich übrig</p><p class="k-z" data-gewinn>{euro(s.gewinn)}</p><p class="k-n">geplant waren {euro(18000 - 120 * 110)}</p></div>
+      <div><p class="k-t" data-uebrig>Bleibt voraussichtlich übrig</p><p class="k-z" data-gewinn>{euro(s.gewinn)}</p><p class="k-n">geplant waren {euro(18000 - 120 * 110)}</p></div>
       <div class="mk-ergebnis" data-ton="schlecht" aria-live="polite" data-projekttext><span data-text>{`Es läuft auf ${s.ende} statt 120 Stunden hinaus. Jetzt könnt ihr noch mit dem Kunden reden.`}</span></div>
     </div>
   </div>
@@ -56,6 +56,7 @@ const punkte = (w: number[]) => w.map((v, i) => `${(i / 11) * 100},${100 - (v / 
       p.classList.toggle('links', w > 10);
       root.querySelector('[data-punktwert]')!.textContent = `${s.ist} Std.`;
       root.querySelector('[data-gewinn]')!.textContent = euro(s.gewinn);
+      fe.querySelector('[data-uebrig]')!.textContent = w === 12 ? 'Bleibt übrig' : 'Bleibt voraussichtlich übrig';
       regler.setAttribute('aria-valuetext', `Woche ${w}`);
       fe.querySelector('[data-stand]')!.textContent = w === 12 ? 'Abgeschlossen' : `Woche ${w} von 12`;
       const box = fe.querySelector<HTMLElement>('[data-projekttext]')!;

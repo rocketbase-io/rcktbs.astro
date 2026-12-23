@@ -154,17 +154,8 @@ body:has(.ab) nav.fixed { background: var(--background); }
   .fe-beispiel { order: 1; } .fe-stand { order: 2; }
 }
 
-#vertec-centric li h3 { line-height: 1.35; }
 @media (max-width: 767px) {
-  .ab article:not(.st) ~ article:not(.st), #vertec-centric li p:last-child { display: none; }
-}
-@media (max-width: 639px) {
-  /* Zwei Spalten nebeneinander statt Beschriftung in jeder Zeile */
-  .ab .soe-tabelle thead { position: static; display: block; width: auto; height: auto; clip-path: none; }
-  .ab .soe-tabelle tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.1rem 1rem; padding: 0.8rem 1rem; }
-  .ab .soe-tabelle thead th { padding: 0; } .ab .soe-tabelle thead th:first-child { display: none; }
-  .ab .soe-tabelle tbody th { grid-column: 1 / -1; font-size: 0.85rem; color: var(--color-foreground-muted); }
-  .ab .soe-tabelle td::before { content: none; }
+  .ab article:not(.st) ~ article:not(.st) { display: none; }
 }
 
 /* Hero: was alles geht */

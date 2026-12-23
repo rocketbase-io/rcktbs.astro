@@ -42,11 +42,19 @@ export const abloesungFaqs = [
   },
   {
     q: 'Wer kümmert sich um Betrieb und Updates?',
-    a: 'Wir. Hosting, Betrieb und Updates sind im ersten Jahr enthalten. Ab dem zweiten Jahr läuft der Betrieb als monatliche Pauschale weiter, die an der Größe der Lösung hängt und nicht an der Zahl der Nutzer. Ihr müsst keine eigene IT dafür aufbauen.',
+    a: 'Wir. Hosting, Betrieb und Updates sind im ersten Jahr enthalten. Ab dem zweiten Jahr läuft der Betrieb als monatliche Pauschale weiter, die an der Größe der Lösung hängt und nicht an der Zahl der Nutzer. Die Daten liegen in Deutschland. Ihr müsst keine eigene IT dafür aufbauen.',
   },
   {
     q: 'Ist das nicht teurer als die Lizenz?',
     a: 'In der Anschaffung oft ja. Bei einer Beratung mit über 50 Leuten war es ein niedriger sechsstelliger Betrag, verteilt über elf Monate, bis die Software im Betrieb lief. Rechnet dagegen die Lizenz, die jedes Jahr wieder anfällt, und die Stunden für Umwege und Excel. Ob es sich lohnt, sagen wir euch im Erstgespräch. Danach schreiben wir euren Ablauf auf. Dieser Schritt kostet Geld, den Preis nennen wir vorher. Dann bekommt ihr den festen Preis für die Software und entscheidet.',
+  },
+  {
+    q: 'Kann man so eine Software heute nicht einfach mit KI bauen?',
+    a: 'KI macht das Programmieren schneller, und wir nutzen sie dafür. Was gebaut werden muss, erfahren wir aber weiter nur im Gespräch mit euch. Wir prüfen auch Software, die andere mit KI gebaut haben. Dort fehlt oft dasselbe: wer was sehen darf, was bei einem Ausfall passiert und wer die Software betreibt.',
+  },
+  {
+    q: 'Baut ihr auch Lohn und Buchhaltung nach?',
+    a: 'Nein. Was bei euch läuft wie bei tausend anderen Betrieben, bleibt im Standard und wird angebunden. Eigene Software bekommt der Teil, mit dem ihr euer Geld verdient.',
   },
   {
     q: 'Wann ist Ablösen die falsche Entscheidung?',

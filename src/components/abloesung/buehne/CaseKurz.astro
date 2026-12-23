@@ -1,8 +1,10 @@
 ---
 /**
- * Social Proof nach dem Hero: FKC Consult mit Bildschirmfoto, Zitat, Link zum Beitrag und vier
+ * Social Proof nach dem Hero: FKC CONSULT GmbH (Schreibweise von Jörg Frankenfeld freigegeben, danach kurz FKC) mit Bildschirmfoto, Zitat, Link zum Beitrag und vier
  * Ergebnissen. Das Bild ist die Angebotstafel aus der Referenz (Demo-Daten), gekürzt auf ganze Spalten
  * und zwei Reihen. Zahlen und Zitat stehen so in der freigegebenen Fallstudie im Blog (beitrag.ts).
+ * Darunter die zweite Stimme: Schlosserei Diezinger, die aus Excel kam und den Standard nie gekauft hat.
+ * Zitat und Angaben aus der Referenz in data/rocketbase.ts (homeQuote).
  */
 import { Image } from 'astro:assets';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
@@ -10,30 +12,31 @@ import fkcLogo from '@/assets/client-logos/fkc_logo.svg';
 import portraet from '@/assets/testimonials/frankenfeld.jpeg';
 import tafel from '@/assets/references/fkc-angebote-laptop.png';
 import tafelKlein from '@/assets/references/fkc-angebote-handy.png';
+import diezingerPortraet from '@/assets/testimonials/diezinger.jpeg';
 import { fkcBeitrag } from './beitrag';
 const punkte = (n: number) => Array.from({ length: n }, (_, i) => i);
 const auslastung = [52, 60, 66, 78, 92, 100];
 ---
 <div class="ck">
   <div class="ab-zeile">
-    <h2>FKC Consult hat seine Branchensoftware schon abgelöst</h2>
+    <h2>Die FKC CONSULT GmbH hat ihre Branchensoftware schon abgelöst</h2>
     <p class="ab-lead">Beratung für Arbeitsschutz, über 50 Leute, über 700 Kunden. FKC kann jetzt wachsen, ohne dass das Büro genauso mitwachsen muss.</p>
   </div>
   <div class="ck-haupt">
     <figure class="ck-blick">
       <div class="ck-laptop">
         <div class="ck-schirm">
-          <Image class="gross" src={tafel} alt="Angebote von FKC Consult auf einer Tafel, sortiert nach Stand" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 38rem, 85vw" loading="lazy" />
-          <Image class="klein" src={tafelKlein} alt="Angebote von FKC Consult auf einer Tafel, sortiert nach Stand" widths={[620, 926]} sizes="85vw" loading="lazy" />
+          <Image class="gross" src={tafel} alt="Angebote von FKC auf einer Tafel, sortiert nach Stand" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 38rem, 85vw" loading="lazy" />
+          <Image class="klein" src={tafelKlein} alt="Angebote von FKC auf einer Tafel, sortiert nach Stand" widths={[620, 926]} sizes="85vw" loading="lazy" />
         </div>
         <span class="ck-boden" aria-hidden="true" />
       </div>
       <figcaption>Alle Angebote auf einen Blick. Echte Software von FKC, mit Demo-Daten.</figcaption>
     </figure>
     <figure class="ck-wort">
-      <img class="ck-logo" src={fkcLogo.src} alt="FKC Consult" width="150" height="26" />
+      <img class="ck-logo" src={fkcLogo.src} alt="FKC CONSULT GmbH" width="150" height="26" />
       <blockquote>„Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“</blockquote>
-      <figcaption><Image src={portraet} alt="" width={128} height={128} /><span><b>Jörg Frankenfeld</b>Geschäftsführer FKC Consult</span></figcaption>
+      <figcaption><Image src={portraet} alt="" width={128} height={128} /><span><b>Jörg Frankenfeld</b>Geschäftsführer FKC CONSULT GmbH</span></figcaption>
       <a href={fkcBeitrag} class="ck-link">Die ganze Geschichte lesen<Icon name="arrow-right" size="sm" /></a>
     </figure>
   </div>
@@ -63,6 +66,24 @@ const auslastung = [52, 60, 66, 78, 92, 100];
       <p>Nur drei Leute haben sie benutzt. Heute kostet kein Kopf extra.</p>
     </li>
   </ul>
+  <hr class="ck-trenner" />
+  <article class="ck-zweite">
+    <div class="ck-anders">
+      <p class="ck-marke">Es geht auch ohne Umweg</p>
+      <h3>Von Excel direkt zur eigenen Software</h3>
+      <p class="ck-pfad" role="img" aria-label="Von Excel direkt zur eigenen Software, die Standardsoftware wurde nie gekauft">
+        <span>Excel</span><Icon name="arrow-right" size="sm" /><span class="nie">Standardsoftware<small>nie gekauft</small></span><Icon name="arrow-right" size="sm" /><span class="ziel">Eigene Software</span>
+      </p>
+      <p class="ck-weg">Die Schlosserei Diezinger hat über 50 Leute und plante jede Woche in einem Excel-Blatt.</p>
+    </div>
+    <figure class="ck-stimme">
+      <blockquote>„Wir kamen aus Excel und hätten fast ein großes Standardtool eingeführt. Jetzt haben wir etwas dazwischen: so einfach wie unsere alte Tabelle, aber mit Blick über mehrere Wochen und ohne jährliche Lizenzkosten.“</blockquote>
+      <figcaption class="ck-wer">
+        <p><Image src={diezingerPortraet} alt="" width={112} height={112} loading="lazy" /><span><b>Lukas Diezinger</b>Geschäftsführer Schlosserei Diezinger</span></p>
+        <a href="/referenzen/schlosserei-diezinger/" class="ab-link">Referenz ansehen<Icon name="arrow-right" size="sm" /></a>
+      </figcaption>
+    </figure>
+  </article>
 </div>
 <style is:global>
   .ck figure { margin: 0; }
@@ -88,4 +109,17 @@ const auslastung = [52, 60, 66, 78, 92, 100];
   .ck-team { gap: 0.4rem; } .ck-team span { display: grid; gap: 0.22rem; } .ck-team i { width: 1.5rem; height: 0.62rem; border-radius: 0.2rem; } .ck-team .weg i { background: none; border: 1.5px dashed var(--c2); }
   .ck-voll { gap: 0.3rem; } .ck-voll i { width: 1.25rem; border-radius: 0.25rem 0.25rem 0 0; }
   .ck-zahlen li > .ck-koepfe { display: grid; grid-template-columns: repeat(11, 0.68rem); align-content: end; gap: 0.22rem; } .ck-koepfe i { aspect-ratio: 1; border-radius: 99px; }
+  .ck-trenner { margin: clamp(3rem, 6vw, 5rem) 0 0; border: 0; border-top: 1px solid var(--color-border-strong); }
+  .ck-zweite { display: grid; gap: 1.75rem; margin-top: clamp(3rem, 6vw, 5rem); border-radius: var(--r); background: var(--hauch); padding: clamp(1.4rem, 3vw, 2.5rem); }
+  @media (min-width: 900px) { .ck-zweite { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2.5rem, 5vw, 4.5rem); } }
+  .ck-marke { font-size: 0.88rem; line-height: 1.4rem; font-weight: 600; color: var(--c1); }
+  .ck-anders h3 { margin-top: 0.3rem; font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 1.95rem); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+  .ck-pfad { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-top: 1.4rem; font-size: 0.92rem; line-height: 1.2rem; font-weight: 600; } .ck-pfad svg { flex: none; color: var(--color-foreground-muted); }
+  .ck-pfad span { display: grid; min-height: 2.75rem; align-content: center; border-radius: 0.7rem; border: 1px solid var(--color-border-strong); background: var(--color-card); padding: 0.3rem 0.9rem; }
+  .ck-pfad .nie { border-style: dashed; background: none; color: var(--color-foreground-muted); text-decoration: line-through; } .ck-pfad small { display: inline-block; font-size: 0.75rem; line-height: 1rem; font-weight: 500; text-decoration: none; }
+  .ck-pfad .ziel { border-color: var(--c1); background: var(--c1); color: #fff; }
+  .ck-weg { margin-top: 1.1rem; line-height: 1.6rem; color: var(--color-foreground-secondary); text-wrap: pretty; }
+  .ck-stimme blockquote { margin: 0; padding: 0; font-family: inherit; font-size: clamp(1.05rem, 1.5vw, 1.2rem); line-height: 1.6; font-weight: 500; letter-spacing: 0; text-wrap: pretty; }
+  .ck-wer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: 1.4rem; } .ck-wer .ab-link { margin-top: 0; }
+  .ck-wer p { display: flex; align-items: center; gap: 0.8rem; font-size: 0.95rem; line-height: 1.35rem; color: var(--color-foreground-muted); } .ck-wer b { display: block; color: var(--color-foreground); } .ck-wer img { width: 3.25rem; height: 3.25rem; border-radius: 99px; object-fit: cover; }
 </style>

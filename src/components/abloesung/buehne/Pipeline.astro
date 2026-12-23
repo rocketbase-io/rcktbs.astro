@@ -10,7 +10,7 @@ const karten: { s: number; k: string; w: number; neu?: string }[] = [
   { s: 2, k: 'Markt am Ring', w: 14600 },
 ];
 ---
-<Fenster aktiv="vertrieb" titel="Vertrieb" stand="Nordbau: Angebot geöffnet">
+<Fenster aktiv="vertrieb" titel="Vertrieb" stand="Nordbau GmbH: Angebot geöffnet">
   <div class="pi" data-pipeline>
     {spalten.map(([t, p], s) => (
       <section class="pi-spalte" data-p={p} aria-label={t}>
@@ -72,7 +72,7 @@ const karten: { s: number; k: string; w: number; neu?: string }[] = [
       if (matchMedia('(max-width: 719px)').matches) root.scrollTo({ left: spalten[nach]!.offsetLeft - 24, behavior: ruhig() ? 'auto' : 'smooth' });
       zeigen();
       const rest = spalten.reduce((a, s) => a + (summe(s) * Number(s.dataset.p)) / 100, 0);
-      stand.textContent = `${karte.dataset.k}: ${nach === 2 ? 'zugesagt' : 'Angebot raus'}`;
+      stand.textContent = `${karte.dataset.k}: ${nach === 2 ? 'Zugesagt' : 'Angebot raus'}`;
       stand.dataset.ton = nach === 2 ? 'gut' : '';
       text.textContent = `${nach === 2 ? 'Zugesagt. Der Auftrag steht jetzt schon in der Planung.' : 'Das Angebot ist beim Kunden.'} Aus allen Angeboten erwartet ihr zusammen etwa ${euro(rest)}.`;
       if (nach < 2) karte.focus({ preventScroll: true });

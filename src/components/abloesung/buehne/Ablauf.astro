@@ -1,0 +1,63 @@
+---
+/**
+ * Der Weg in einem Abschnitt: vier Schritte in einer Reihe, darunter der Beispielplan über sieben
+ * Monate. Ersetzt die getrennten Abschnitte „Ein Bereich nach dem anderen“ und „Erst schreiben wir
+ * euren Ablauf auf“. Der Preis des Workshops (drei Termine, 1.500 €) steht wie auf
+ * /discovery-workshop/ nur auf der indexierten Seite, nicht auf der Anzeigen-Landing.
+ */
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import Abloeseplan from '@/components/abloesung/Abloeseplan.astro';
+import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
+const schritte = [
+  { icon: 'phone', wann: 'Tag 1', titel: 'Erstgespräch', zahl: 'kostenlos', text: '30 Minuten. Wir sagen auch, wenn Bleiben besser ist.' },
+  { icon: 'file-text', wann: 'Woche 1 bis 2', titel: 'Ablauf aufschreiben', zahl: '1.500 €', text: 'Drei Termine. Das Dokument behaltet ihr.' },
+  { icon: 'zap', wann: '4 bis 6 Wochen', titel: 'Erster Bereich läuft', zahl: 'fester Preis', text: 'Mit euren Daten. Das alte Programm läuft weiter.' },
+  { icon: 'layers', wann: 'je 1 bis 3 Monate', titel: 'Bereich für Bereich', zahl: 'alle Daten', text: 'Die alte Lizenz kündigt ihr ganz am Schluss.' },
+] as const;
+---
+<section class="ab-sek" id="umstieg">
+  <div class="container al">
+    <div class="ab-zeile">
+      <h2>Ein Bereich nach dem anderen zieht um</h2>
+      <p class="ab-lead">Wir fangen mit dem an, was euch am meisten Zeit kostet.</p>
+    </div>
+    <ol class="al-weg">
+      {schritte.map((s, i) => (
+        <li>
+          <span class="al-punkt"><Icon name={s.icon} size="sm" /></span>
+          <p class="al-wann">{s.wann}</p>
+          <h3>{s.titel}</h3>
+          <p class="al-zahl">{s.zahl}</p>
+          <p class="al-text">{s.text}</p>
+          {i < 3 && <Icon name="arrow-right" size="sm" class="al-pfeil" />}
+        </li>
+      ))}
+    </ol>
+    <div class="al-plan">
+      <p class="al-titel">So sieht das über sieben Monate aus</p>
+      <div class="hidden lg:block"><Abloeseplan variante="funnel" /></div>
+      <AbloeseplanMobil class="lg:hidden" />
+      <p class="al-fuss">Beispiel für einen Betrieb mit drei Bereichen.</p>
+    </div>
+  </div>
+</section>
+<style is:global>
+  .al-weg { display: grid; gap: 1.75rem; margin-top: clamp(2rem, 4.5vw, 3.5rem); }
+  .al-weg li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; }
+  .al-punkt { grid-row: 1 / span 4; display: flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border-radius: 99px; background: var(--c1); color: #fff; }
+  .al-wann { font-size: 0.88rem; line-height: 1.3rem; font-weight: 600; color: var(--color-foreground-muted); }
+  .al-weg h3 { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.5rem; font-weight: 600; }
+  .al-zahl { margin-top: 0.3rem; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.8rem; font-weight: 600; letter-spacing: -0.025em; color: var(--c1); }
+  .al-text { margin-top: 0.2rem; font-size: 0.95rem; line-height: 1.5rem; color: var(--color-foreground-secondary); text-wrap: pretty; }
+  .al-pfeil { display: none; }
+  @media (max-width: 639px) { .al-text { display: none; } }
+  @media (max-width: 899px) { .al-weg li:not(:last-child)::before { content: ''; position: absolute; top: 3rem; bottom: -1.5rem; left: 1.32rem; border-left: 2px dashed color-mix(in oklab, var(--c1) 45%, transparent); } }
+  @media (min-width: 900px) {
+    .al-weg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+    .al-weg li { display: block; } .al-punkt { margin-bottom: 1.1rem; }
+    .al-weg li:not(:last-child)::before { content: ''; position: absolute; top: 1.35rem; left: 3.5rem; right: -1.25rem; border-top: 2px dashed color-mix(in oklab, var(--c1) 45%, transparent); }
+    .al-pfeil { position: absolute; top: 0.85rem; right: -1.75rem; display: block; color: var(--c1); }
+  }
+  .al-plan { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .al-titel { margin-bottom: 1rem; font-weight: 600; } .al-fuss { margin-top: 0.75rem; font-size: 0.88rem; color: var(--color-foreground-muted); }
+</style>
