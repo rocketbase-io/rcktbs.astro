@@ -4,7 +4,7 @@
  * Zahlen.
  *
  * Seit 2026-12-23 mit eigener Gestaltung (components/abloesung/buehne/) statt SchlankPage.
- * Aufbau: Hero mit Logos, FKC als Beweis in kurz, das Korsett als Problem, je Bereich eine Station mit
+ * Aufbau: Hero mit Logos, FKC als Beweis in kurz, der enge Standard als Problem, je Bereich eine Station mit
  * bedienbarem Mockup, der ganze Weg von FKC, Umstieg, Anfang, Selbsttest, Vergleich. An den Stationen
  * heißt es bewusst nur „Aus einem echten Projekt“. Die Anzeigen-Landing dazu ist /f/branchensoftware/.
  */
@@ -145,10 +145,13 @@ const stationen: Station[] = [
         </div>
       </div>
       <div class="container ab-held-bild"><Ueberblick /></div>
-      <div class="container ab-beweis"><CaseKurz /></div>
     </section>
 
-    <section class="ab-sek scroll-mt-16" id="klemmt">
+    <section class="ab-sek">
+      <div class="container"><CaseKurz /></div>
+    </section>
+
+    <section class="ab-sek ab-nacht scroll-mt-16" id="klemmt">
       <div class="container">
         <div class="ab-zeile">
           <h2>Der Standard zwängt euch in seinen Ablauf</h2>

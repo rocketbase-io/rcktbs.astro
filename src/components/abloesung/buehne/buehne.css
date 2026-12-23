@@ -98,9 +98,9 @@ a.fe-punkt:hover { background: color-mix(in oklab, var(--c1) 10%, transparent); 
 .ab .af-frame { border-radius: var(--r); box-shadow: var(--schatten); }
 @media (prefers-reduced-motion: reduce) { .ab * { animation: none !important; transition: none !important; } }
 
-/* Hero und Kundenbeweis teilen sich eine Nachtfläche. Sie endet hinter den Zahlen des Beweises. */
-.ab-held { position: relative; isolation: isolate; }
-.ab-himmel { position: absolute; inset: 0 0 clamp(8rem, 11vw, 10rem); z-index: -1; overflow: hidden; }
+/* Hero: eine geschlossene Nachtfläche, das Fenster steht ganz darin */
+.ab-held { position: relative; isolation: isolate; padding-bottom: clamp(4rem, 9vw, 8rem); }
+.ab-himmel { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .ab-himmel i { position: absolute; top: 54rem; right: -14rem; width: 62rem; aspect-ratio: 1; border-radius: 99rem; border: 1px solid oklch(60% 0.08 257 / 0.35); }
 .ab-himmel i:nth-child(2) { width: 84rem; top: 43rem; right: -25rem; } .ab-himmel i:nth-child(3) { width: 108rem; top: 31rem; right: -37rem; }
 .ab-himmel i:nth-child(2)::after { content: ''; position: absolute; top: 14.6%; left: 14.6%; width: 0.7rem; height: 0.7rem; translate: -50% -50%; border-radius: 99px; background: var(--c2); box-shadow: 0 0 0 6px color-mix(in oklab, var(--c2) 25%, transparent); }
@@ -111,7 +111,6 @@ a.fe-punkt:hover { background: color-mix(in oklab, var(--c1) 10%, transparent); 
 .ab-held-bild { margin-top: clamp(2.2rem, 4.5vw, 3.75rem); }
 .fe-hero { animation: ab-hoch 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; box-shadow: 0 60px 100px -50px oklch(20% 0.08 262 / 0.75); }
 @keyframes ab-hoch { from { opacity: 0; transform: translateY(3rem); } }
-.ab-beweis { padding-top: clamp(4.5rem, 9vw, 8.5rem); }
 
 .ab-kopf { display: grid; gap: 2rem; margin-bottom: clamp(2rem, 4.5vw, 3.75rem); }
 @media (min-width: 1024px) { .ab-kopf { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
