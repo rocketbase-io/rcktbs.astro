@@ -98,6 +98,12 @@ const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) 
   .ab .st.ls-s:not(.an) { opacity: 0.35; }
   @media (min-width: 1024px) { .ab .st.ls-s { grid-template: 'kopf bild' auto 'grund bild' auto / minmax(0, 5fr) minmax(0, 7.2fr); } }
   @media (prefers-reduced-motion: reduce) { .ls-bahn { transition: none; } .ls-pause { display: none !important; } }
+  /* Ohne Selbstlauf (Handy, Touch) braucht es keinen Pause-Knopf. */
+  .ls.ohne-lauf .ls-pause { display: none; }
+  /* Das Schild über jeder Folie wiederholt nur den Reiter direkt darüber. */
+  .ab .st.ls-s .st-nr { display: none; }
+  /* Am Handy erklären sich die Reiter selbst; ohne Hinweis und Zähler rückt die erste Folie höher. */
+  @media (max-width: 639px) { .ls-zeile { display: none; } }
 </style>
 <script>
   import { jeElement, ruhig } from '../werkzeuge/start';
@@ -115,7 +121,26 @@ const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) 
     let aktiv = 0;
     let wartet = false;
     let ziel: number | null = null;
-    let laeuft = !ruhig() && n > 1;
+    // Selbstlauf nur am Rechner mit Maus. Am Handy sind die Folien höher als der Bildschirm: Wechselt
+    // eine von selbst, ändert sich die Höhe und der Text unter dem Daumen rutscht weg (Marten, 2026-12-26).
+    const selbstlauf = window.matchMedia('(min-width: 1024px) and (hover: hover)').matches;
+    root.classList.toggle('ohne-lauf', !selbstlauf);
+    let laeuft = selbstlauf && !ruhig() && n > 1;
+    // Hat jemand selbst gewechselt, soll der Kopf der neuen Folie zu sehen sein.
+    let kopfZeigen = false;
+    const kopfLeiste = document.querySelector('nav.fixed');
+    const wegweiser = document.querySelector<HTMLElement>('[data-wegweiser]');
+    const zumKopf = () => {
+      if (!kopfZeigen) return;
+      kopfZeigen = false;
+      const oben = (kopfLeiste?.getBoundingClientRect().bottom ?? 64) + (wegweiser?.offsetHeight ?? 0) + 10;
+      const f = folien[aktiv];
+      if (!f) return;
+      const lage = f.getBoundingClientRect().top;
+      // Nur eingreifen, wenn der Kopf der Folie unter den Leisten verschwunden ist.
+      if (lage >= oben - 2) return;
+      window.scrollTo({ top: window.scrollY + lage - oben, behavior: ruhig() ? 'auto' : 'smooth' });
+    };
     const zielLinks = (i: number) => (folien[i]?.offsetLeft ?? 0) - (bahn.clientWidth - (folien[i]?.offsetWidth ?? 0)) / 2;
     // Höhe: wachsen sofort und ohne Übergang, schrumpfen erst, wenn die Bahn steht. So rechnet der Browser beim Wischen nichts neu.
     const hoehe = (nurWachsen = false) => {
@@ -167,17 +192,17 @@ const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) 
       if (!weich || ruhig()) { bahn.scrollLeft = zielLinks(k); setzen(k); hoehe(); return; }
       if (Math.abs(k - aktiv) > 1) {
         bahn.classList.add('blende');
-        window.setTimeout(() => { bahn.style.scrollSnapType = 'none'; bahn.scrollLeft = zielLinks(k); bahn.style.scrollSnapType = ''; setzen(k); hoehe(); bahn.classList.remove('blende'); }, 170);
+        window.setTimeout(() => { bahn.style.scrollSnapType = 'none'; bahn.scrollLeft = zielLinks(k); bahn.style.scrollSnapType = ''; setzen(k); hoehe(); bahn.classList.remove('blende'); zumKopf(); }, 170);
         return;
       }
       ziel = k;
       bahn.scrollTo({ left: zielLinks(k), behavior: 'smooth' });
     };
     let steht = 0;
-    const fertig = () => { ziel = null; hoehe(); uhrStellen(); };
+    const fertig = () => { ziel = null; hoehe(); uhrStellen(); zumKopf(); };
     bahn.addEventListener('scroll', () => {
       window.clearTimeout(steht);
-      steht = window.setTimeout(fertig, 140);
+      steht = window.setTimeout(fertig, 90);
       if (wartet) return;
       wartet = true;
       requestAnimationFrame(() => {
@@ -206,6 +231,10 @@ const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) 
       uhrStellen(true);
     });
     (['pointerdown', 'touchstart', 'keydown'] as const).forEach((art) => bahn.addEventListener(art, () => { ziel = null; halt(); }, { passive: true }));
+    // Nur ein echtes Wischen merkt sich den Wunsch nach dem Kopf, nicht jedes Antippen eines Reglers im Mockup.
+    let wischStart = -1;
+    bahn.addEventListener('touchstart', () => { wischStart = aktiv; }, { passive: true });
+    bahn.addEventListener('touchend', () => { window.setTimeout(() => { if (wischStart >= 0 && wischStart !== aktiv) { kopfZeigen = true; zumKopf(); } wischStart = -1; }, 260); }, { passive: true });
     bahn.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) halt(); }, { passive: true });
     bahn.addEventListener('mouseenter', () => { ruhe.maus = true; ruheSetzen(); });
     bahn.addEventListener('mouseleave', () => { ruhe.maus = false; ruheSetzen(); });
@@ -216,7 +245,7 @@ const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) 
     window.addEventListener('hashchange', halt);
 
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => { halt(); gehe(i); });
+      t.addEventListener('click', () => { halt(); kopfZeigen = true; gehe(i); });
       t.addEventListener('keydown', (e) => {
         const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
         if (!d) return;
@@ -227,8 +256,8 @@ const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) 
         tabs[k]?.focus({ preventScroll: true });
       });
     });
-    root.querySelector('[data-schau-vor]')?.addEventListener('click', () => { halt(); gehe(aktiv - 1); });
-    root.querySelector('[data-schau-weiter]')?.addEventListener('click', () => { halt(); gehe(aktiv + 1); });
+    root.querySelector('[data-schau-vor]')?.addEventListener('click', () => { halt(); kopfZeigen = true; gehe(aktiv - 1); });
+    root.querySelector('[data-schau-weiter]')?.addEventListener('click', () => { halt(); kopfZeigen = true; gehe(aktiv + 1); });
     new ResizeObserver(() => hoehe()).observe(bahn);
     folien.forEach((f) => new ResizeObserver(() => f === folien[aktiv] && hoehe()).observe(f));
 

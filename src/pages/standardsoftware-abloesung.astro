@@ -41,10 +41,6 @@ const serviceSchema = createServiceSchema({
 });
 const faqs = [preisFrage, ...abloesungFaqs];
 
-const bereiche = [
-  ['users', 'Vertrieb'], ['edit', 'Angebote'], ['file-text', 'Verträge'], ['layout', 'Einsatzplanung'], ['clock', 'Zeiterfassung'],
-  ['box', 'Projekte'], ['inbox', 'Rechnungen'], ['toggle-left', 'Simulationen'], ['trending-up', 'Cockpits'],
-] as const;
 
 ---
 
@@ -71,10 +67,6 @@ const bereiche = [
               <Button size="lg" href="#kontakt">Kostenloses Erstgespräch<Icon name="arrow-right" size="sm" /></Button>
               <a href="#klemmt" class="inline-flex min-h-11 items-center font-semibold underline decoration-white/40 underline-offset-[6px] hover:decoration-white">Seht, wo es klemmt</a>
             </div>
-          </div>
-          <div class="ab-bereiche">
-            <p>Das passt alles in eure eigene Software</p>
-            <ul>{bereiche.map(([icon, t]) => <li><Icon name={icon} size="sm" />{t}</li>)}<li>und euer Sonderfall</li></ul>
           </div>
           <LogoReihe />
         </div>

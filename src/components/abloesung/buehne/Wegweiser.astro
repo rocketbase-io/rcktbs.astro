@@ -41,6 +41,16 @@ const punkte = [
   .ww-knopf .lang { display: none; } @media (min-width: 640px) { .ww-knopf .lang { display: inline; } .ww-knopf .kurz { display: none; } .ww li > a { padding: 0 0.9rem; } }
   /* Sprungziele landen unter Kopfzeile und Leiste */
   .ab section[id] { scroll-margin-top: calc(4rem + 2.9rem + 2px); }
+  /* Schmal: Knopf und Einträge kompakter, damit neben dem Erstgespräch mehr als ein Abschnitt lesbar bleibt. */
+  @media (max-width: 639px) {
+    .ww-innen { gap: 0.4rem; }
+    .ww li > a { min-height: 2.75rem; padding: 0 0.5rem; font-size: 0.84rem; gap: 0.3rem; }
+    .ww ul { padding-right: 1rem; }
+    .ww-liste { margin-left: -0.5rem; mask-image: linear-gradient(90deg, transparent, #000 0.5rem, #000 calc(100% - 1rem), transparent); }
+    .ww-knopf { min-height: 2.15rem; padding: 0 0.8rem; font-size: 0.8rem; }
+    .ww-knopf svg { display: none; }
+    .ww [data-zaehler]:not(:empty) { padding: 0 0.35rem; font-size: 0.7rem; }
+  }
   @media (prefers-reduced-motion: no-preference) { html:has(.ww) { scroll-behavior: smooth; } }
   @media (prefers-reduced-motion: reduce) { .ww, .ww-strich { transition: none; } }
 </style>
@@ -94,6 +104,17 @@ const punkte = [
       wartet = true;
       requestAnimationFrame(messen);
     }
+    // Ein Sprung rechnet sein Ziel beim Klick aus. Ändert sich unterwegs die Höhe eines Abschnitts,
+    // landet er daneben. Deshalb einmal nachprüfen, wenn die Seite steht, und still nachrücken.
+    links.forEach((a, k) => a.addEventListener('click', () => {
+      const z = ziele[k];
+      if (!z) return;
+      window.setTimeout(() => {
+        const soll = parseFloat(getComputedStyle(z).scrollMarginTop) || 0;
+        const daneben = z.getBoundingClientRect().top - soll;
+        if (Math.abs(daneben) > 24) window.scrollTo({ top: window.scrollY + daneben, behavior: 'auto' });
+      }, 1100);
+    }));
     document.addEventListener('schau:wechsel', (e) => { folie = (e as CustomEvent<{ i: number; n: number }>).detail; melden(); });
     window.addEventListener('scroll', melden, { passive: true });
     window.addEventListener('resize', () => { melden(); zeigen(); });

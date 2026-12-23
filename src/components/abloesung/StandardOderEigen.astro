@@ -53,7 +53,8 @@ const n = (zahl: number) => Array.from({ length: zahl }, (_, i) => i);
         <section class:list={['sv-karte', seite.art]}>
           <h4>{seite.titel}<small>{seite.unter}</small></h4>
           <dl>
-            {themen.map((thema, k) => (
+            {/* „Gebaut für“ (k = 0) entfällt: Das sagt schon die Unterzeile der Karte. */}
+            {themen.map((thema, k) => k > 0 && (
               <div>
                 <dt>{thema}</dt>
                 <dd>
