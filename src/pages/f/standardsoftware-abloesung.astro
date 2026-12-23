@@ -142,13 +142,20 @@ const quizProps = {
     <section class="ab-sek ab-hauch af-schluss" id="kontakt">
       <div class="container">
         <div>
+          <p class="af-marke"><i aria-hidden="true" />Rückruf von Marten</p>
           <h2>{tor.schlussTitel}</h2>
           <p class="ab-lead">{tor.schlussText}</p>
           <ul class="af-eck">
-            <li><b>30</b>Minuten</li>
-            <li><b>0 €</b>kostenlos</li>
-            <li><b>Telefon</b>ohne Vorbereitung</li>
+            <li><Icon name="check" size="sm" />30 Minuten</li>
+            <li><Icon name="check" size="sm" />kostenlos</li>
+            <li><Icon name="check" size="sm" />unverbindlich</li>
+            <li><Icon name="check" size="sm" />ohne Vorbereitung</li>
           </ul>
+          <ol class="af-ablauf">
+            <li><i>1</i><span><b>Drei kurze Fragen</b>Ihr tippt an, was bei euch zutrifft.</span></li>
+            <li><i>2</i><span><b>Marten ruft an</b>Werktags, am Telefon, 30 Minuten.</span></li>
+            <li><i>3</i><span><b>Ihr wisst Bescheid</b>Ob sich Ablösen lohnt und womit man anfängt.</span></li>
+          </ol>
           <p class="af-person">
             <Picture src={founderPortrait} alt="Marten Prieß" widths={[76, 152]} sizes="4.75rem" formats={['avif', 'webp']} loading="lazy" />
             <span><b>Marten Prieß</b>Gründer von RocketBase. {rolle}.</span>

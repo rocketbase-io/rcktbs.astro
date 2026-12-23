@@ -140,8 +140,15 @@ a.fe-punkt:hover { background: color-mix(in oklab, var(--c1) 10%, transparent); 
 .ab-schluss { display: grid; gap: 2.5rem; } @media (min-width: 680px) and (max-width: 899px) { .ab-schluss { grid-template-columns: minmax(0, 1fr) 15rem; align-items: center; gap: 2rem; } } @media (min-width: 900px) { .ab-schluss { grid-template-columns: minmax(0, 1fr) 22rem; align-items: center; gap: clamp(3rem, 7vw, 6rem); } }
 .as-marke { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; font-size: 0.92rem; font-weight: 600; color: var(--color-brand-300); } .as-marke i { width: 0.55rem; height: 0.55rem; border-radius: 99px; background: #3ecf8e; box-shadow: 0 0 0 4px rgb(62 207 142 / 0.2); }
 .ab-schluss h2 { max-width: 13ch; font-size: clamp(2.3rem, 4.6vw, 3.9rem); line-height: 1.03; letter-spacing: -0.035em; } .ab-schluss .ab-lead { max-width: 33rem; }
-.as-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin-top: 2.25rem; } .as-knoepfe > a:last-child { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.55rem; font-weight: 600; } .as-knoepfe > a:last-child:hover { text-decoration: underline; text-underline-offset: 5px; }
-.as-eck { display: flex; flex-wrap: wrap; gap: 0.75rem 2.75rem; margin-top: clamp(2.25rem, 4.5vw, 3.25rem); border-top: 1px solid var(--color-border-strong); padding-top: 1.5rem; font-size: 0.92rem; line-height: 1.3rem; color: var(--color-foreground-muted); } .as-eck b { display: block; font-family: var(--font-display); font-size: 1.6rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--color-foreground); }
+/* Eckdaten als ruhige Haken-Reihe, darunter die zwei Wege als gleich große Karten: buchen (hell, vorn) oder schreiben. */
+.as-eck { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 1.6rem; font-size: 0.98rem; line-height: 1.5rem; font-weight: 600; color: var(--color-foreground-secondary); } .as-eck li { display: inline-flex; align-items: center; gap: 0.5rem; } .as-eck svg { flex: none; color: #3ecf8e; stroke-width: 3; }
+.as-wege { display: grid; gap: 0.75rem; margin-top: clamp(1.75rem, 3.5vw, 2.5rem); } @media (min-width: 1100px) { .as-wege { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.as-weg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; border: 1px solid var(--color-border-strong); border-radius: 1rem; padding: 1.05rem 1.1rem; font-size: 0.93rem; line-height: 1.4rem; color: var(--color-foreground-secondary); transition: border-color 0.2s, background-color 0.2s, translate 0.2s; }
+.as-weg b { display: block; margin-bottom: 0.1rem; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.01em; color: var(--color-foreground); }
+.as-weg > i { display: flex; width: 2.6rem; height: 2.6rem; align-items: center; justify-content: center; border-radius: 99px; background: rgb(255 255 255 / 0.1); } .as-weg > svg { transition: translate 0.2s; } .as-weg:hover > svg { translate: 3px 0; }
+.as-weg:hover { border-color: var(--color-brand-300); background: rgb(255 255 255 / 0.05); }
+.as-weg.haupt { border-color: #fff; background: #fff; color: oklch(40% 0.02 262); box-shadow: 0 22px 44px -24px rgb(0 0 0 / 0.7); } .as-weg.haupt b { color: oklch(20% 0.045 262); } .as-weg.haupt > i { background: var(--c1); color: #fff; } .as-weg.haupt > svg { color: oklch(20% 0.045 262); } .as-weg.haupt:hover { background: #fff; translate: 0 -2px; }
+.as-mail { margin-top: 1rem; font-size: 0.92rem; line-height: 1.5rem; color: var(--color-foreground-muted); } .as-mail a { display: inline-block; padding-block: 0.6rem; font-weight: 600; color: var(--color-foreground); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-border-strong); } .as-mail a:hover { text-decoration-color: currentColor; }
 .ab-schluss figure { position: relative; overflow: hidden; margin: 0; max-width: 22rem; border-radius: var(--r); background: #fff; } .ab-schluss img { display: block; width: 100%; aspect-ratio: 4 / 4.7; border-radius: 0; object-fit: cover; object-position: center 15%; }
 .ab-schluss figcaption { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; display: grid; border-radius: 0.8rem; background: #fff; padding: 0.75rem 1rem; font-size: 0.88rem; line-height: 1.35rem; color: oklch(40% 0.02 262); box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.45); } .ab-schluss figcaption b { font-size: 1rem; color: oklch(20% 0.045 262); }
 
@@ -174,7 +181,6 @@ body:has(.ab) nav.fixed { background: var(--background); }
   .ab-schluss figure { display: flex; max-width: none; align-items: center; gap: 1rem; overflow: visible; border-radius: 0; border-top: 1px solid var(--color-border-strong); background: none; padding-top: 1.5rem; }
   .ab-schluss picture { flex: none; } .ab-schluss img { width: 4.75rem; aspect-ratio: 1; border-radius: 99px; object-position: center 12%; }
   .ab-schluss figcaption { position: static; border-radius: 0; background: none; padding: 0; color: var(--color-foreground-muted); box-shadow: none; } .ab-schluss figcaption b { color: var(--color-foreground); }
-  .as-eck { gap: 0.75rem 2rem; }
 }
 /* Handy: weglassen, was es an anderer Stelle schon gibt */
 @media (max-width: 639px) {
@@ -186,9 +192,6 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .ab-mehr { display: none; width: 100%; min-height: 3rem; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; border: 1px solid var(--color-border-strong); border-radius: 99px; font-weight: 600; } @media (max-width: 639px) { .ab-mehr { display: flex; } }
 /* Diezinger schmal: nur Titel und Zitat */
 @media (max-width: 899px) { .ck-anders { display: none; } }
-.as-zweit { display: grid; max-width: 33rem; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; margin-top: 1rem; border: 1px solid var(--color-border-strong); border-radius: 1rem; padding: 0.85rem 1rem; font-size: 0.95rem; line-height: 1.45rem; color: var(--color-foreground-secondary); transition: border-color 0.2s, background-color 0.2s; }
-.as-zweit:hover { border-color: var(--color-brand-300); background: rgb(255 255 255 / 0.05); } .as-zweit b { display: block; font-weight: 600; color: var(--color-foreground); } .as-zweit > i { display: flex; width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; border-radius: 99px; background: rgb(255 255 255 / 0.1); }
-.as-zweit > svg { transition: translate 0.2s; } .as-zweit:hover > svg { translate: 3px 0; }
 
 /* Anzeigen-Landing /f/standardsoftware-abloesung/: gleiche Bausteine, kürzer, Formular am Ende */
 .ab-f h1 { max-width: 19ch; font-size: clamp(2.1rem, 5.2vw, 4.1rem); line-height: 1.05; } .ab-f h1 span { display: block; color: var(--color-brand-300); }
@@ -196,9 +199,17 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .af-los { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; }
 .af-marten { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; line-height: 1.35rem; color: var(--color-foreground-muted); } .af-marten img { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 99px; object-fit: cover; object-position: center 20%; } .af-marten b { display: block; font-weight: 600; color: var(--color-foreground); }
 .af-schluss > .container { display: grid; gap: 2.5rem; } @media (min-width: 1024px) { .af-schluss > .container { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: start; gap: clamp(3rem, 6vw, 5rem); } }
-.af-eck { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin-top: 2rem; border-top: 1px solid var(--color-border-strong); padding-top: 1.5rem; font-size: 0.92rem; line-height: 1.3rem; color: var(--color-foreground-muted); } .af-eck b { display: block; font-family: var(--font-display); font-size: 1.6rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--color-foreground); }
-.af-person { display: flex; align-items: center; gap: 1rem; margin-top: 1.75rem; font-size: 0.92rem; line-height: 1.4rem; color: var(--color-foreground-secondary); } .af-person img { width: 4.75rem; height: 4.75rem; border-radius: 99px; object-fit: cover; object-position: center 15%; } .af-person picture { flex: none; } .af-person b { display: block; font-size: 1rem; color: var(--color-foreground); }
-.af-quiz { scroll-margin-top: 5rem; }
+.af-marke { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1.1rem; font-size: 0.92rem; font-weight: 700; color: var(--c1); } .af-marke i { width: 0.55rem; height: 0.55rem; border-radius: 99px; background: var(--c3); box-shadow: 0 0 0 4px color-mix(in oklab, var(--c3) 22%, transparent); }
+.af-schluss h2 { max-width: 16ch; font-size: clamp(2rem, 3.8vw, 3.1rem); line-height: 1.06; }
+.af-eck { display: flex; flex-wrap: wrap; gap: 0.45rem 1.5rem; margin-top: 1.5rem; font-size: 0.98rem; line-height: 1.5rem; font-weight: 600; color: var(--color-foreground-secondary); } .af-eck li { display: inline-flex; align-items: center; gap: 0.5rem; } .af-eck svg { flex: none; color: var(--c3); stroke-width: 3; }
+/* So läuft es ab: drei Schritte an einer feinen Linie */
+.af-ablauf { position: relative; display: grid; gap: 1.1rem; margin-top: clamp(1.75rem, 3.5vw, 2.5rem); } .af-ablauf::before { content: ''; position: absolute; left: 1.05rem; top: 1.2rem; bottom: 1.2rem; border-left: 1.5px dashed var(--color-border-strong); }
+.af-ablauf li { position: relative; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); align-items: start; gap: 0.9rem; font-size: 0.95rem; line-height: 1.45rem; color: var(--color-foreground-secondary); }
+.af-ablauf i { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1.5px solid var(--c1); border-radius: 99px; background: var(--color-card); font-style: normal; font-size: 0.9rem; font-weight: 700; color: var(--c1); } .af-ablauf li:last-child i { background: var(--c1); color: #fff; }
+.af-ablauf b { display: block; font-family: var(--font-display); font-size: 1.1rem; line-height: 1.5rem; font-weight: 600; letter-spacing: -0.01em; color: var(--color-foreground); }
+.af-person { display: flex; max-width: 30rem; align-items: center; gap: 1rem; margin-top: clamp(1.75rem, 3.5vw, 2.5rem); border: 1px solid var(--color-border); border-radius: var(--r); background: var(--color-card); padding: 1rem 1.15rem; font-size: 0.92rem; line-height: 1.4rem; color: var(--color-foreground-secondary); } .af-person img { width: 4.25rem; height: 4.25rem; border-radius: 99px; object-fit: cover; object-position: center 15%; } .af-person picture { flex: none; } .af-person b { display: block; font-size: 1rem; color: var(--color-foreground); }
 @media (max-width: 1023px) { .af-schluss .af-person { display: none; } }
+@media (max-width: 639px) { .af-schluss .af-ablauf { display: none; } }
+.af-quiz { scroll-margin-top: 5rem; }
 /* Das Formular bringt eigene Größen mit; die großen Überschriften der Seite gelten dort nicht. */
 .ab .af-quiz :is(h2, h3) { max-width: none; font-size: clamp(1.4rem, 2.1vw, 1.75rem); line-height: 1.2; letter-spacing: -0.02em; }

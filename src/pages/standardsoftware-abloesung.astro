@@ -133,20 +133,25 @@ const bereiche = [
             <p class="as-marke"><i aria-hidden="true" />Erstgespräch mit Marten</p>
             <h2>Zeigt uns, wo es bei euch hakt</h2>
             <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt.</p>
-            <div class="as-knoepfe">
-              <Button size="lg" href={contactLinks.cal} target="_blank">Erstgespräch buchen<Icon name="arrow-up-right" size="sm" /></Button>
-              <a href={`mailto:${contactLinks.email}`}><Icon name="mail" size="sm" />{contactLinks.email}</a>
-            </div>
-            <a class="as-zweit" href="/kontakt/?thema=abloesung#form-container">
-              <i><Icon name="edit" size="sm" /></i>
-              <span><b>Lieber erst schreiben?</b>Drei Sätze reichen: was ihr nutzt, wo es hakt und wie viele ihr seid.</span>
-              <Icon name="arrow-right" size="sm" />
-            </a>
             <ul class="as-eck">
-              <li><b>30</b>Minuten</li>
-              <li><b>0 €</b>kostenlos</li>
-              <li><b>Online</b>am Bildschirm</li>
+              <li><Icon name="check" size="sm" />30 Minuten</li>
+              <li><Icon name="check" size="sm" />kostenlos</li>
+              <li><Icon name="check" size="sm" />unverbindlich</li>
+              <li><Icon name="check" size="sm" />online am Bildschirm</li>
             </ul>
+            <div class="as-wege">
+              <a class="as-weg haupt" href={contactLinks.cal} target="_blank" rel="noopener">
+                <i><Icon name="clock" size="sm" /></i>
+                <span><b>Erstgespräch buchen</b>Sucht euch selbst einen Termin aus.</span>
+                <Icon name="arrow-up-right" size="sm" />
+              </a>
+              <a class="as-weg as-zweit" href="/kontakt/?thema=abloesung#form-container">
+                <i><Icon name="edit" size="sm" /></i>
+                <span><b>Lieber erst schreiben?</b>Drei Sätze reichen: was ihr nutzt, wo es hakt und wie viele ihr seid.</span>
+                <Icon name="arrow-right" size="sm" />
+              </a>
+            </div>
+            <p class="as-mail">Oder per Mail an <a href={`mailto:${contactLinks.email}`}>{contactLinks.email}</a></p>
           </div>
           <figure>
             <Picture src={founderPortrait} alt="Marten Prieß" widths={[480, 800]} sizes="(min-width: 900px) 26rem, 100vw" formats={['avif', 'webp']} loading="lazy" />
