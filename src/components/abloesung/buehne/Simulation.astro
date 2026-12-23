@@ -32,8 +32,7 @@ const was: string[][] = [
 </Fenster>
 <style is:global>
   .si { display: grid; gap: 1.5rem; }
-  @media (min-width: 860px) { .si { grid-template-columns: 15.5rem minmax(0, 1fr); gap: 2rem; } }
-  @media (min-width: 520px) and (max-width: 859px) { .si > [role='group'] { grid-template-columns: 1fr 1fr; } }
+  @container (min-width: 440px) { .si { gap: 1.1rem; } .si > [role='group'] { grid-template-columns: 1fr 1fr; } }
   .si-wahl { display: flex; min-height: 3.6rem; align-items: center; gap: 0.8rem; border-radius: 0.8rem; border: 1px solid var(--color-border-strong); background: var(--color-card); padding: 0.5rem 0.9rem; text-align: left; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
   .si-wahl:hover { border-color: var(--c1); }
   .si-wahl[aria-pressed='true'] { border-color: var(--c1); background: color-mix(in oklab, var(--c1) 12%, var(--color-card)); }

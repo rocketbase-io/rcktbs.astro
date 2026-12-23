@@ -19,7 +19,7 @@ const posten: { t: string; wer: string; w: number; an: boolean }[] = [
       <div class="re-blatt" data-blatt>
         <p class="flex justify-between text-sm"><b>Rechnung 2026-1184</b><span>Dezember</span></p>
         <p class="mt-1 text-sm opacity-70">Nordbau GmbH</p>
-        <div class="mt-5">{posten.map((p, i) => <p class="re-pos" data-pos={i} hidden={!p.an}><span>{p.t}</span><span>{p.w.toLocaleString('de-DE')} €</span></p>)}</div>
+        <div class="re-kopie mt-5">{posten.map((p, i) => <p class="re-pos" data-pos={i} hidden={!p.an}><span>{p.t}</span><span>{p.w.toLocaleString('de-DE')} €</span></p>)}</div>
         <p class="re-pos mt-2 opacity-70"><span>Steuer, 19 %</span><span data-steuer /></p>
         <p class="re-summe"><span>Zusammen</span><b data-summe /></p>
         <span class="re-stempel" data-stempel aria-hidden="true">bezahlt</span>
@@ -31,14 +31,14 @@ const posten: { t: string; wer: string; w: number; an: boolean }[] = [
 </Fenster>
 <style is:global>
   .re { display: grid; gap: 1.5rem; }
-  @media (min-width: 760px) { .re { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); } }
+  @container (min-width: 480px) { .re { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.4rem; } .re-zeile { gap: 0.6rem; font-size: 0.9rem; } }
   .re-liste { min-width: 0; margin: 0; border: 0; padding: 0; }
   .re-zeile { display: grid; min-height: 4rem; cursor: pointer; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.9rem; border-top: 1px solid var(--color-border); padding: 0.5rem 0.25rem; font-size: 0.95rem; }
   .re-zeile:last-of-type { border-bottom: 1px solid var(--color-border); }
   .re-zeile input { width: 1.35rem; height: 1.35rem; accent-color: var(--c1); } .re-zeile b { display: block; font-weight: 600; line-height: 1.3rem; } .re-zeile small { font-size: 0.8rem; color: var(--color-foreground-muted); }
   .re-zeile:has(input:not(:checked)) > span { opacity: 0.62; }
   .re-buehne { display: grid; align-content: space-between; gap: 1.1rem; }
-  .re-blatt { position: relative; min-height: 19rem; border-radius: 0.4rem; background: #fff; color: oklch(22% 0.03 262); padding: 1.5rem; box-shadow: 0 0 0 1px oklch(90% 0.01 262), 0 26px 44px -30px oklch(30% 0.08 262 / 0.6); transition: opacity 0.3s; }
+  .re-blatt { position: relative; min-height: 17rem; border-radius: 0.4rem; background: #fff; color: oklch(22% 0.03 262); padding: 1.2rem; box-shadow: 0 0 0 1px oklch(90% 0.01 262), 0 26px 44px -30px oklch(30% 0.08 262 / 0.6); transition: opacity 0.3s; }
   .re-pos { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; font-size: 0.88rem; } .re-pos[hidden] { display: none; }
   .re-summe { display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.4rem; border-top: 2px solid; padding-top: 0.6rem; } .re-summe b { font-family: var(--font-display); font-size: 1.6rem; }
   .re-stempel { position: absolute; right: 1.5rem; top: 3.6rem; border: 3px solid oklch(50% 0.13 155); border-radius: 0.4rem; padding: 0.1rem 0.7rem; font-size: 1.15rem; font-weight: 800; color: oklch(50% 0.13 155); rotate: -8deg; opacity: 0; scale: 1.6; transition: opacity 0.25s, scale 0.25s; }

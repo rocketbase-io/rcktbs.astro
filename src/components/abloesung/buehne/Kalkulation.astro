@@ -38,24 +38,24 @@ const wahl = [['beratung', 'Köpfen'], ['metall', 'Gewicht'], ['winter', 'Fläch
 </Fenster>
 <style is:global>
   .kk { display: grid; gap: 1.5rem; }
-  @media (min-width: 720px) { .kk { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); } }
+  @container (min-width: 480px) { .kk { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.4rem; } }
   .kk-wahl { display: flex; min-width: 0; margin: 0 0 1rem; border: 0; border-radius: 0.8rem; background: var(--mk-flaeche); padding: 0.25rem; }
   .kk-wahl label { position: relative; flex: 1; cursor: pointer; } .kk-wahl input { position: absolute; opacity: 0; }
   .kk-wahl span { display: flex; min-height: 2.75rem; align-items: center; justify-content: center; border-radius: 0.6rem; font-size: 0.92rem; font-weight: 600; color: var(--color-foreground-secondary); transition: background-color 0.2s; }
   .kk-wahl :checked + span { background: var(--color-card); color: var(--color-foreground); box-shadow: 0 1px 3px oklch(30% 0.05 262 / 0.2); } .kk-wahl :focus-visible + span { outline: 2px solid var(--c1); }
-  .kk-satz { margin-top: 0.2rem; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.55rem; font-weight: 600; min-height: 3.1rem; }
+  .kk-satz { margin-top: 0.2rem; font-family: var(--font-display); font-size: 1.05rem; line-height: 1.4rem; font-weight: 600; min-height: 2.8rem; }
   .kk-feld > span { display: flex; justify-content: space-between; font-size: 0.92rem; } .kk-feld output { font-weight: 700; } .kk-feld b { font-weight: 600; }
   .kk-meter { position: relative; margin-top: 0.6rem; height: 0.6rem; border-radius: 99px; background: color-mix(in oklab, var(--mk-gut) 20%, var(--color-card)); }
   .kk-meter span { display: block; max-width: 100%; height: 100%; border-radius: 99px; background: var(--mk-gut); transition: width 0.3s, background-color 0.3s; }
   .kk-meter.rot { background: color-mix(in oklab, var(--mk-schlecht) 20%, var(--color-card)); } .kk-meter.rot span { background: var(--mk-schlecht); }
   .kk-meter i { position: absolute; top: -0.25rem; bottom: -0.25rem; left: 40%; border-left: 2px solid var(--color-foreground); }
-  .kk-blatt { align-self: center; border-radius: 0.9rem; background: #fff; color: oklch(22% 0.03 262); padding: clamp(1.25rem, 3vw, 2.1rem); box-shadow: 0 0 0 1px oklch(90% 0.01 262), 0 30px 50px -34px oklch(30% 0.08 262 / 0.6); }
+  .kk-blatt { align-self: center; border-radius: 0.9rem; background: #fff; color: oklch(22% 0.03 262); padding: 1.3rem; box-shadow: 0 0 0 1px oklch(90% 0.01 262), 0 30px 50px -34px oklch(30% 0.08 262 / 0.6); }
   .kk-blatt .k-n { color: oklch(48% 0.02 262); }
   .kk-blatt dl > div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid oklch(91% 0.01 262); padding: 0.8rem 0; }
   .kk-blatt dl > div[hidden] { display: none; }
   .kk-blatt dd { margin: 0; font-weight: 600; white-space: nowrap; }
   .kk-summe { display: flex; align-items: baseline; justify-content: space-between; border-top: 2px solid oklch(22% 0.03 262); padding-top: 0.9rem; font-weight: 600; }
-  .kk-summe b { font-family: var(--font-display); font-size: 2rem; letter-spacing: -0.02em; }
+  .kk-summe b { font-family: var(--font-display); font-size: 1.7rem; letter-spacing: -0.02em; }
   .kk-annehmen { display: flex; width: 100%; cursor: pointer; transition: background-color 0.25s; min-height: 3rem; align-items: center; justify-content: center; margin-top: 1.3rem; border-radius: 0.7rem; background: #3f72b4; color: #fff; font-weight: 700; }
 </style>
 <script>

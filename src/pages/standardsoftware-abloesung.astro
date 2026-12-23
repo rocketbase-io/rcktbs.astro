@@ -30,7 +30,6 @@ import Simulation from '@/components/abloesung/buehne/Simulation.astro';
 import Projekt from '@/components/abloesung/buehne/Projekt.astro';
 import Rechnung from '@/components/abloesung/buehne/Rechnung.astro';
 import Cockpit from '@/components/abloesung/buehne/Cockpit.astro';
-import StandardBild from '@/components/abloesung/buehne/StandardBild.astro';
 import '@/components/abloesung/buehne/buehne.css';
 import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
 import { contactLinks } from '@/data/rocketbase';
@@ -54,62 +53,56 @@ const bereiche = [
   ['box', 'Projekte'], ['inbox', 'Rechnungen'], ['toggle-left', 'Simulationen'], ['trending-up', 'Cockpits'],
 ] as const;
 
-type Station = { id: string; bereich: string; titel: string; text: string; Bild: typeof Pipeline; standard: string; eigen: string; beleg?: [string, string, string]; blog?: [string, string] };
-/** Überschrift ist das Problem, Text und Mockup sind die Lösung. `beleg`: vorher, heute, Erklärung. */
+type Station = { id: string; bereich: string; titel: string; text: string; Bild: typeof Pipeline; standard: string; gross: string; grund: string; quelle?: string; blog?: [string, string] };
+/** Überschrift ist das Problem, Text und Mockup sind die Lösung. `gross` und `grund` sagen, warum es zählt, belegt im verlinkten Beitrag. */
 const stationen: Station[] = [
   {
     id: 'angebot', bereich: 'Angebote', titel: 'Der Preis entsteht in einer Excel daneben', Bild: Kalkulation,
-    text: 'In eurer eigenen Software ist eure Regel eingebaut. Wählt aus, wonach ihr rechnet, und zieht an den Reglern.',
-    standard: 'Oft gibt es nur Menge mal Preis. Alles andere rechnet jemand von Hand.',
-    eigen: 'Der Preis stimmt sofort, und ihr seht vor dem Abschicken, was übrig bleibt.',
-    beleg: ['PDF im Anhang', 'eigene Webseite', 'Die Kunden sagen, das Angebot wirkt professioneller als vorher.'],
+    text: 'In eurer eigenen Software ist eure Regel eingebaut. Der Preis stimmt sofort, und ihr seht vor dem Abschicken, was übrig bleibt.',
+    standard: 'Oft gibt es nur Menge mal Preis.',
+    gross: '17 %', grund: 'ihrer Zeit beim Einkaufen reden Firmen mit Anbietern. In der übrigen Zeit muss euer Angebot allein überzeugen.', quelle: 'Harvard Business Review, 2022',
     blog: ['angebotskalkulation-regel-deckungsbeitrag', 'Angebote nach eurer Regel rechnen'],
   },
   {
     id: 'vertrieb', bereich: 'Vertrieb', titel: 'Wen ihr heute anrufen müsst, steht nur im Kopf', Bild: Pipeline,
-    text: 'Hier ist jede Anfrage eine Karte. Öffnet der Kunde euer Angebot, seht ihr das und ruft im richtigen Moment an.',
-    standard: 'Eine Liste mit Angeboten. Ans Nachfassen muss jemand selbst denken.',
-    eigen: 'Alle offenen Angebote auf einer Tafel, mit dem Geld, das ihr erwarten könnt.',
+    text: 'Hier ist jede Anfrage eine Karte. Öffnet der Kunde euer Angebot, seht ihr das sofort.',
+    standard: 'Ans Nachfassen muss jemand selbst denken.',
+    gross: 'Im richtigen Moment', grund: 'Wer zu früh anruft, wirkt aufdringlich. Wer zu spät anruft, verliert den Auftrag.',
     blog: ['angebotsprozess-anfrage-bis-zusage', 'Von der Anfrage bis zur Zusage'],
   },
   {
     id: 'planung', bereich: 'Einsatzplanung', titel: 'Einer fällt aus, und das Umplanen dauert Tage', Bild: Einsatzplan,
     text: 'Die eigene Software weiß, wer was kann und wer Zeit hat. Sie schlägt vor, wer einspringt.',
-    standard: 'Der Kalender zeigt, dass jemand fehlt. Verteilt wird über Excel und Telefon.',
-    eigen: 'Offene Termine und freie Leute stehen auf einer Tafel. Umplanen ist ein Klick.',
-    beleg: ['Tage mit Excel', 'ein Knopfdruck', 'Geht jemand oder kommt jemand dazu, spielt das Büro mehrere Verteilungen durch und übernimmt die beste.'],
-    blog: ['projektsoftware-ingenieurbuero-beratung-kanzlei', 'Wenn die Projektsoftware nicht mehr mitwächst'],
+    standard: 'Verteilt wird über Excel und Telefon.',
+    gross: 'Jede Stunde zählt', grund: 'Ihr verkauft die Zeit eurer Leute. Jede Stunde, die im Umplanen steckt, fehlt am Ende beim Gewinn.',
+    blog: ['projektsoftware-ingenieurbuero-beratung-kanzlei', 'Wenn die Projektsoftware bremst'],
   },
   {
     id: 'projekt', bereich: 'Projekte', titel: 'Dass ein Auftrag zu teuer wird, merkt ihr zu spät', Bild: Projekt,
     text: 'Geplante und gebrauchte Stunden liegen übereinander. So seht ihr in Woche 3, was sonst erst am Ende auffällt.',
-    standard: 'Ob ein Auftrag Gewinn brachte, rechnet jemand Wochen später nach.',
-    eigen: 'Was am Ende übrig bleibt, steht jeden Tag neu da.',
-    beleg: ['Zahlen zusammensuchen', 'bei jedem Projekt', 'Über tausend Projekte laufen gleichzeitig. Bei jedem steht, was es einbringt.'],
-    blog: ['scope-creep-softwareprojekte', 'Wenn ein Projekt immer größer wird'],
+    standard: 'Den Gewinn rechnet jemand Wochen später nach.',
+    gross: 'Über 1.000 Projekte', grund: 'laufen bei einem unserer Kunden gleichzeitig. Bei jedem steht, was es einbringt.', quelle: 'Aus einem echten Projekt',
+    blog: ['projektsoftware-ingenieurbuero-beratung-kanzlei', 'Vier Warnsignale im Alltag'],
   },
   {
     id: 'rechnung', bereich: 'Rechnungen', titel: 'Die Monatsrechnungen halten das Büro tagelang auf', Bild: Rechnung,
     text: 'Die Leute tragen ihre Arbeit einmal ein, daraus wird die Rechnung. Ihr prüft und schickt sie los.',
-    standard: 'Stunden landen im falschen Projekt. Das Büro sucht, prüft und tippt ab.',
-    eigen: 'Einmal erfasst, fertig zum Prüfen. Ans Erinnern denkt die Software.',
-    beleg: ['5 Tage', '1 Tag', 'Für alle Monatsrechnungen. Früher saßen drei Leute daran, heute ist es eine Person.'],
-    blog: ['geschaeftszahlen-metabase-individualsoftware', 'Wenn der Monatsabschluss zum Projekt wird'],
+    standard: 'Das Büro sucht, prüft und tippt ab.',
+    gross: '1 Tag statt 5', grund: 'für alle Monatsrechnungen. Früher saßen drei Leute daran, heute ist es eine Person.', quelle: 'Aus einem echten Projekt',
   },
   {
     id: 'simulation', bereich: 'Simulationen', titel: 'Was in sechs Monaten kommt, weiß niemand', Bild: Simulation,
     text: 'Spielt durch, was passiert, wenn Kunden dazukommen oder jemand geht. Am echten Plan ändert sich dabei nichts.',
-    standard: 'Zeigt, was gebucht ist. Die Auswertung vom Steuerbüro zeigt, was vorbei ist.',
-    eigen: 'Ihr schaltet um und seht sofort, ab wann es eng wird.',
-    beleg: ['Blick zurück', 'Blick nach vorn', 'Der Chef sieht, wie voll jedes Team wird, und sucht neue Leute, bevor es zu viel ist.'],
+    standard: 'Zeigt nur, was schon gebucht ist.',
+    gross: 'Zeit zum Handeln', grund: 'Die Auswertung vom Steuerbüro zeigt, was vorbei ist. Wer nach vorn schaut, kann noch etwas ändern.',
+    blog: ['tool-sprawl-hubspot-pipedrive-lexoffice', 'Den ganzen Überblick behalten'],
   },
   {
-    id: 'cockpit', bereich: 'Cockpits', titel: 'Ihr zahlt für alle, aber nur wenige sehen die Zahlen', Bild: Cockpit,
-    text: 'In eurer eigenen Software hat jeder sein Cockpit. Die Chefin sieht anderes als die Buchhaltung.',
-    standard: 'Auswertungen so, wie der Hersteller sie vorsieht. Dazu oft eine Lizenz je Kopf.',
-    eigen: 'Eure Zahlen, für jede Rolle passend und ohne Lizenz je Kopf.',
-    beleg: ['55 Lizenzen', 'keine je Kopf', 'Bezahlt war das Auswertungs-Modul für 55 Leute. Geöffnet haben es 3.'],
-    blog: ['unternehmensnachfolge-kaufpreis-live-zahlen', 'Was ein Betrieb wert ist, dessen Zahlen im Kopf des Inhabers liegen'],
+    id: 'cockpit', bereich: 'Cockpits', titel: 'Für eure Zahlen baut jemand jeden Monat eine Excel', Bild: Cockpit,
+    text: 'In eurer eigenen Software hat jeder sein Cockpit, immer aktuell und ohne Lizenz je Kopf. Die Chefin sieht anderes als die Buchhaltung.',
+    standard: 'Auswertungen nur so, wie der Hersteller sie vorsieht.',
+    gross: '94 %', grund: 'von 85 geprüften Excel-Tabellen aus echten Firmen hatten mindestens einen Fehler.', quelle: 'Ray Panko, Auswertung von Prüfberichten',
+    blog: ['geschaeftszahlen-metabase-individualsoftware', 'Monatszahlen ohne Excel'],
   },
 ];
 ---
@@ -168,16 +161,18 @@ const stationen: Station[] = [
           {stationen.map(({ Bild, ...s }) => (
             <article class="st" id={s.id}>
               <div class="st-kopf">
-                <div><span class="st-nr">{s.bereich}</span><h3>{s.titel}</h3></div>
+                <span class="st-nr">{s.bereich}</span>
+                <h3>{s.titel}</h3>
                 <p>{s.text}</p>
+                <p class="st-standard"><Icon name="x" size="sm" /><span><b>Im Standard:</b> {s.standard}</span></p>
               </div>
-              <Bild />
-              <dl class="vg" style={`--n:${s.beleg ? 3 : 2}`}>
-                <div class="std"><StandardBild id={s.id} /><div><dt>Im Standard</dt><dd>{s.standard}</dd></div></div>
-                <div class="eigen"><dt>In eurer eigenen Software</dt><dd>{s.eigen}</dd></div>
-                {s.beleg && <div><dt>Aus einem echten Projekt</dt><dd class="beleg-z"><s>{s.beleg[0]}</s> <b>{s.beleg[1]}</b></dd><dd>{s.beleg[2]}</dd></div>}
-              </dl>
-              {s.blog && <a href={`/blog/${s.blog[0]}/`} class="ab-link">Im Blog: {s.blog[1]}<Icon name="arrow-right" size="sm" /></a>}
+              <div class="st-bild"><Bild /></div>
+              <div class="st-grund">
+                <p class="st-gross">{s.gross}</p>
+                <p>{s.grund}</p>
+                {s.quelle && <p class="st-quelle">{s.quelle}</p>}
+                {s.blog && <a href={`/blog/${s.blog[0]}/`} class="ab-link">{s.blog[1]}<Icon name="arrow-right" size="sm" /></a>}
+              </div>
             </article>
           ))}
         </div>

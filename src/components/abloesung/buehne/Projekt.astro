@@ -23,7 +23,7 @@ const teile: string[] = ['Begehungen', 'Berichte schreiben', 'Schulungen'];
     </div>
     <div class="grid content-start gap-3">
       <div class="k"><p class="k-t">Bleibt am Ende voraussichtlich übrig</p><p class="k-z mt-1" data-gewinn>{euro(s.gewinn)}</p><p class="k-n">geplant waren {euro(18000 - 120 * 110)}</p></div>
-      <div class="k grid gap-3.5">
+      <div class="k pj-teile grid gap-3.5">
         {teile.map((t, i) => <div><p class="flex justify-between gap-2 text-[0.85rem]"><span class="font-semibold">{t}</span><span data-teiltext={i}>{s.teile[i]!.ist} von {s.teile[i]!.plan} Std.</span></p><span class="mk-balken mt-1.5"><span data-teil={i} style={`width:${Math.min(100, (s.teile[i]!.ist / s.teile[i]!.plan) * 100)}%`} /></span></div>)}
       </div>
     </div>
@@ -32,8 +32,8 @@ const teile: string[] = ['Begehungen', 'Berichte schreiben', 'Schulungen'];
 </Fenster>
 <style is:global>
   .pj { display: grid; gap: 1.5rem; }
-  @media (min-width: 860px) { .pj { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2rem; } }
-  .pj-bild { position: relative; height: clamp(12rem, 25vw, 17rem); margin: 1rem 0.6rem 0 0; border-bottom: 1px solid var(--color-border-strong); }
+  @container (min-width: 480px) { .pj { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.4rem; } }
+  .pj-bild { position: relative; height: 12.5rem; margin: 1rem 0.6rem 0 0; border-bottom: 1px solid var(--color-border-strong); }
   .pj-bild svg { width: 100%; height: 100%; overflow: visible; }
   .pj-bild :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .pj-bild .gitter { stroke: var(--color-border); stroke-width: 1; } .pj-bild .plan { stroke: var(--color-foreground-muted); stroke-dasharray: 6 5; } .pj-bild .ist { stroke: var(--c2); stroke-width: 3; }

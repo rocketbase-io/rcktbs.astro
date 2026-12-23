@@ -61,9 +61,8 @@ const zeigen = rollen.map((r) => ({
   .co-rollen [aria-selected='true'] { background: var(--color-card); color: var(--color-foreground); box-shadow: 0 1px 3px oklch(30% 0.05 262 / 0.2); }
   .co-panel { grid-area: 1 / 1; display: grid; min-width: 0; gap: 0.85rem; transition: opacity 0.35s; } .co-panel[hidden] { display: grid; visibility: hidden; opacity: 0; transition: none; }
   .co-kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
-  @media (max-width: 639px) { .co-kacheln { gap: 0.55rem; } }
-  @media (min-width: 900px) { .co-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .co-unten { display: grid; gap: 0.85rem; } @media (min-width: 760px) { .co-unten { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+  .co-kacheln { gap: 0.55rem; } .co-kacheln .k { padding: 0.65rem 0.85rem; } .co-kacheln .k-z { margin-top: 0; font-size: 1.35rem; }
+  .co-unten { display: grid; gap: 0.85rem; } @container (min-width: 440px) { .co-liste { display: none; } }
   .co-linie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .co-linie polyline { fill: none; stroke: var(--color-foreground); stroke-width: 2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
   .co-leg { display: flex; gap: 1rem; } .co-leg span { display: flex; align-items: center; gap: 0.4rem; } .co-leg .plan::before { content: ''; width: 1.1rem; border-top: 2px dashed var(--color-foreground); } .co-leg .kommt::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 0.2rem; background: color-mix(in oklab, var(--c1) 38%, var(--color-card)); }
 </style>
