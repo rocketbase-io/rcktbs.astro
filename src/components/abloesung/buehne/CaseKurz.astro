@@ -37,12 +37,14 @@ const { kurz = false } = Astro.props;
       </div>
       <figcaption><b>Alle Angebote auf einen Blick</b><span>Echte Software von FKC, mit Demo-Daten</span></figcaption>
     </figure>
-    <figure class="ck-wort">
+    <figure class:list={['ck-wort', kurz && 'gross']}>
       <img class="ck-logo" src={fkcLogo.src} alt="FKC CONSULT GmbH" width="150" height="26" />
       <blockquote>„Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“</blockquote>
       <figcaption><Image src={portraet} alt="" width={128} height={128} /><span><b>Jörg Frankenfeld</b>Geschäftsführer FKC CONSULT GmbH</span></figcaption>
-      {/* Auf der Anzeigen-Landing (kurz) führt nichts von der Seite weg, darum dort kein Link zum Beitrag. */}
-      {!kurz && <a href={fkcBeitrag} class="ck-link">Die ganze Geschichte lesen<Icon name="arrow-right" size="sm" /></a>}
+      {/* Auf der Anzeigen-Landing (kurz) führt nichts von der Seite weg: Der Knopf springt dort zum Formular statt zum Beitrag. */}
+      {kurz
+        ? <a href="#quiz" class="ck-link">Fragt Marten, ob das bei euch geht<Icon name="arrow-right" size="sm" /></a>
+        : <a href={fkcBeitrag} class="ck-link">Die ganze Geschichte lesen<Icon name="arrow-right" size="sm" /></a>}
     </figure>
   </div>
   <ul class="ck-zahlen">
@@ -177,6 +179,8 @@ const { kurz = false } = Astro.props;
     .ck .ck-schirm { aspect-ratio: 1.42; } .ck .ck-schirm .gross { width: 168%; max-width: none; mask-image: linear-gradient(90deg, #000 50%, transparent 59.5%), linear-gradient(#000 56%, transparent 66%); mask-composite: intersect; }
   }
   @media (max-width: 639px) { .ck-eck { column-gap: 1.1rem; } .ck-eck li + li::before { content: none; } }
+  /* Anzeigen-Landing: die Stimme steht größer da und trägt die Karte. */
+  @media (min-width: 900px) { .ck .ck-wort.gross blockquote { font-size: clamp(1.7rem, 2.5vw, 2.15rem); line-height: 1.18; } }
   /* Ab Tablet: ein Raster für beide Kunden (Bild links, Stimme rechts), die vier Ergebnisse als eine Karte mit Trennlinien. */
   @media (min-width: 900px) {
     .ck-haupt, .ck-zweite { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); }
