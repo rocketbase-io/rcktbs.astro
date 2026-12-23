@@ -6,7 +6,6 @@ const START = 5;
 const s = projektStand(START);
 const MAX = 150;
 const punkte = (w: number[]) => w.map((v, i) => `${(i / 11) * 100},${100 - (v / MAX) * 100}`).join(' ');
-const teile: string[] = ['Begehungen', 'Berichte schreiben', 'Schulungen'];
 ---
 <Fenster aktiv="projekt" titel="Projekt Nordbau" stand={`Woche ${START} von 12`}>
   <div class="pj" data-projekt>
@@ -21,18 +20,15 @@ const teile: string[] = ['Begehungen', 'Berichte schreiben', 'Schulungen'];
       </div>
       <label class="mt-2 block"><span class="k-t">Zieht durch die Wochen</span><input class="mk-regler" type="range" min="1" max="12" value={START} autocomplete="off" aria-valuetext={`Woche ${START}`} data-woche /></label>
     </div>
-    <div class="grid content-start gap-3">
-      <div class="k"><p class="k-t">Bleibt am Ende voraussichtlich übrig</p><p class="k-z mt-1" data-gewinn>{euro(s.gewinn)}</p><p class="k-n">geplant waren {euro(18000 - 120 * 110)}</p></div>
-      <div class="k pj-teile grid gap-3.5">
-        {teile.map((t, i) => <div><p class="flex justify-between gap-2 text-[0.85rem]"><span class="font-semibold">{t}</span><span data-teiltext={i}>{s.teile[i]!.ist} von {s.teile[i]!.plan} Std.</span></p><span class="mk-balken mt-1.5"><span data-teil={i} style={`width:${Math.min(100, (s.teile[i]!.ist / s.teile[i]!.plan) * 100)}%`} /></span></div>)}
-      </div>
+    <div class="pj-fazit">
+      <div><p class="k-t">Bleibt voraussichtlich übrig</p><p class="k-z" data-gewinn>{euro(s.gewinn)}</p><p class="k-n">geplant waren {euro(18000 - 120 * 110)}</p></div>
+      <div class="mk-ergebnis" data-ton="schlecht" aria-live="polite" data-projekttext><span data-text>{`Es läuft auf ${s.ende} statt 120 Stunden hinaus. Jetzt könnt ihr noch mit dem Kunden reden.`}</span></div>
     </div>
   </div>
-  <div class="mk-ergebnis mt-5" data-ton="schlecht" aria-live="polite" data-projekttext><span data-text>{`Es läuft auf ${s.ende} statt 120 Stunden hinaus. Jetzt könnt ihr noch mit dem Kunden reden.`}</span></div>
 </Fenster>
 <style is:global>
   .pj { display: grid; gap: 1.5rem; }
-  @container (min-width: 480px) { .pj { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.4rem; } }
+  .pj-fazit { display: grid; gap: 1rem; } @container (min-width: 480px) { .pj-fazit { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2rem; } }
   .pj-bild { position: relative; height: 12.5rem; margin: 1rem 0.6rem 0 0; border-bottom: 1px solid var(--color-border-strong); }
   .pj-bild svg { width: 100%; height: 100%; overflow: visible; }
   .pj-bild :is(line, polyline) { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -60,12 +56,6 @@ const teile: string[] = ['Begehungen', 'Berichte schreiben', 'Schulungen'];
       p.classList.toggle('links', w > 10);
       root.querySelector('[data-punktwert]')!.textContent = `${s.ist} Std.`;
       root.querySelector('[data-gewinn]')!.textContent = euro(s.gewinn);
-      s.teile.forEach((t, i) => {
-        root.querySelector(`[data-teiltext="${i}"]`)!.textContent = `${t.ist} von ${t.plan} Std.`;
-        const b = root.querySelector<HTMLElement>(`[data-teil="${i}"]`)!;
-        b.style.width = `${Math.min(100, (t.ist / t.plan) * 100)}%`;
-        b.toggleAttribute('data-voll', t.ist > t.plan);
-      });
       regler.setAttribute('aria-valuetext', `Woche ${w}`);
       fe.querySelector('[data-stand]')!.textContent = w === 12 ? 'Abgeschlossen' : `Woche ${w} von 12`;
       const box = fe.querySelector<HTMLElement>('[data-projekttext]')!;

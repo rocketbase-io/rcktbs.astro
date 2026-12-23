@@ -72,35 +72,33 @@ a.fe-punkt:hover { background: color-mix(in oklab, var(--c1) 10%, transparent); 
 
 /* Stationen: Text und Mockup nebeneinander, die Seite wechselt. Die Mockups richten sich nach ihrer eigenen Breite. */
 .ab-reise { padding-block: clamp(3.5rem, 7vw, 6rem); }
-.st { display: grid; gap: 1.4rem; scroll-margin-top: 5rem; }
-.st + .st { margin-top: clamp(4rem, 6.5vw, 5.75rem); }
+.st { display: grid; gap: 1.75rem; scroll-margin-top: 5rem; }
+.st + .st { margin-top: clamp(4.5rem, 9vw, 8.5rem); }
 .st-nr { display: block; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 600; color: var(--color-brand-600); }
 .dark .st-nr { color: var(--color-brand-300); }
 .st h3 { font-family: var(--font-display); font-size: clamp(1.65rem, 2.7vw, 2.1rem); line-height: 1.12; font-weight: 600; text-wrap: balance; }
-.st-kopf > p { margin-top: 0.9rem; line-height: 1.6rem; color: var(--color-foreground-secondary); text-wrap: pretty; }
-.st-kopf > .st-standard { display: flex; gap: 0.55rem; font-size: 0.92rem; line-height: 1.4rem; } .st-standard svg { flex: none; margin-top: 0.2rem; color: var(--c2); }
-.st-grund { border-radius: 1rem; background: color-mix(in oklab, var(--c1) 13%, var(--color-card)); padding: 1.2rem 1.4rem; line-height: 1.5rem; }
-.st-gross { margin-bottom: 0.3rem; font-family: var(--font-display); font-size: clamp(1.7rem, 2.7vw, 2.15rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; color: color-mix(in oklab, var(--c1) 82%, var(--color-foreground)); }
-.st-quelle { margin-top: 0.3rem; font-size: 0.8rem; line-height: 1.2rem; color: var(--color-foreground-secondary); }
-.st-grund .ab-link { margin: 0.2rem 0 -0.5rem; font-size: 0.92rem; line-height: 1.25rem; }
+.st-kopf > p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.7rem; color: var(--color-foreground-secondary); text-wrap: pretty; }
+.st-grund { line-height: 1.6rem; text-wrap: pretty; }
+.st-gross { margin-bottom: 0.5rem; font-family: var(--font-display); font-size: clamp(2rem, 3.3vw, 2.7rem); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; color: var(--c1); text-wrap: balance; }
+.st-quelle { margin-top: 0.4rem; font-size: 0.82rem; line-height: 1.2rem; color: var(--color-foreground-muted); }
+.st-grund .ab-link { margin-top: 0.5rem; }
 .st-bild { min-width: 0; }
 @media (min-width: 1024px) {
-  .st { grid-template: 'kopf bild' auto 'grund bild' auto / minmax(0, 5fr) minmax(0, 7.6fr); align-content: center; column-gap: 3rem; }
-  .st:nth-child(even) { grid-template: 'bild kopf' auto 'bild grund' auto / minmax(0, 7.6fr) minmax(0, 5fr); }
+  .st { grid-template: 'kopf bild' auto 'grund bild' auto / minmax(0, 5fr) minmax(0, 7.2fr); align-content: center; gap: 2.5rem clamp(3.25rem, 6vw, 5.5rem); }
+  .st:nth-child(even) { grid-template: 'bild kopf' auto 'bild grund' auto / minmax(0, 7.2fr) minmax(0, 5fr); }
   .st-kopf { grid-area: kopf; align-self: end; } .st-bild { grid-area: bild; align-self: center; } .st-grund { grid-area: grund; align-self: start; }
 }
 .st .fe { grid-template-columns: minmax(0, 1fr); } .st .fe-menue { display: none; }
-.st .fe-flaeche { container-type: inline-size; padding: clamp(1rem, 1.6vw, 1.25rem); } .st .fe-kopf { min-height: 3.1rem; padding-block: 0.5rem; }
+.st .fe-flaeche { container-type: inline-size; padding: clamp(1rem, 2vw, 1.75rem); } .st .fe-kopf { min-height: 3.4rem; padding: 0.6rem clamp(1rem, 2vw, 1.75rem); } .st .k-z { white-space: nowrap; }
 .st .saeulen { --h: 9.5rem !important; }
-.st .kk-feld { margin-bottom: -0.55rem; } .st .kk-wahl { margin-bottom: 0.6rem; }
+.st .kk-feld { margin-bottom: -0.55rem; } .st .kk-wahl { margin-bottom: 0.6rem; } .st .kk-blatt dl { font-size: 0.88rem; line-height: 1.3rem; } .st .kk-blatt { padding: 1.2rem 1.1rem; }
 /* Schmal: weglassen, was im selben Fenster schon einmal steht */
 @container (max-width: 479px) {
-  .kk .kk-blatt :is(dl, .k-n:last-child), .pj .pj-teile, .re .re-kopie, .co-panel .co-kacheln .k-n, .co-panel .co-liste { display: none; }
+  .kk .kk-blatt dl, .re .re-kopie { display: none; }
   .kk .kk-blatt, .re .re-blatt { min-height: 0; } .kk .kk-blatt .kk-summe { margin-top: 0.8rem; }
   .re .re-zeile { min-height: 3.3rem; }
   .si > [role='group'] { grid-template-columns: 1fr 1fr; } .si .si-wahl { gap: 0.5rem; padding: 0.5rem 0.6rem; } .si .si-wahl b { font-size: 0.8rem; line-height: 1.05rem; }
 }
-@media (max-width: 767px) { .st-kopf > .st-standard { display: none; } }
 
 /* Einblenden beim Scrollen: nur das Fenster, kurz und einmal */
 @supports (animation-timeline: view()) {
@@ -159,7 +157,7 @@ body:has(.ab) nav.fixed { background: var(--background); }
 
 #vertec-centric li h3 { line-height: 1.35; }
 @media (max-width: 767px) {
-  .co-liste, .ab article:not(.st) ~ article:not(.st), #vertec-centric li p:last-child { display: none; }
+  .ab article:not(.st) ~ article:not(.st), #vertec-centric li p:last-child { display: none; }
 }
 @media (max-width: 639px) {
   /* Zwei Spalten nebeneinander statt Beschriftung in jeder Zeile */

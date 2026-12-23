@@ -13,11 +13,10 @@ const posten: { t: string; wer: string; w: number; an: boolean }[] = [
   <div class="re" data-rechnung>
     <fieldset class="re-liste"><legend class="k-t mb-3">Was im Monat gemacht wurde</legend>
       {posten.map((p, i) => <label class="re-zeile"><input type="checkbox" checked={p.an} data-posten={i} data-w={p.w} autocomplete="off" /><span><b>{p.t}</b><small>{p.wer}</small></span><span class="font-semibold">{p.w.toLocaleString('de-DE')} €</span></label>)}
-      <p class="k-n mt-3">Haken weg: Es kommt nicht auf die Rechnung.</p>
     </fieldset>
     <div class="re-buehne">
       <div class="re-blatt" data-blatt>
-        <p class="flex justify-between text-sm"><b>Rechnung 2026-1184</b><span>Dezember</span></p>
+        <p class="flex justify-between text-sm"><b>Rechnung 1184</b><span>Dezember</span></p>
         <p class="mt-1 text-sm opacity-70">Nordbau GmbH</p>
         <div class="re-kopie mt-5">{posten.map((p, i) => <p class="re-pos" data-pos={i} hidden={!p.an}><span>{p.t}</span><span>{p.w.toLocaleString('de-DE')} €</span></p>)}</div>
         <p class="re-pos mt-2 opacity-70"><span>Steuer, 19 %</span><span data-steuer /></p>

@@ -2,12 +2,12 @@
 /** Angebote als Karten. Ein Klick schiebt eine Karte weiter, Summen laufen mit. */
 import Fenster from './Fenster.astro';
 const spalten = [['Anfrage', 20], ['Angebot raus', 50], ['Zugesagt', 100]] as const;
-const karten: { s: number; k: string; was: string; w: number; neu?: string }[] = [
-  { s: 0, k: 'Holz Maier', was: 'Betreuung, 22 Leute', w: 6400 },
-  { s: 0, k: 'Stadtwerk Aue', was: 'Schulung, 3 Termine', w: 11200 },
-  { s: 1, k: 'Nordbau GmbH', was: 'Betreuung, 48 Leute', w: 8400, neu: 'Hat das Angebot gerade geöffnet' },
-  { s: 1, k: 'Klinik Süd', was: 'Prüfung, 4 Standorte', w: 23800 },
-  { s: 2, k: 'Markt am Ring', was: 'Betreuung, 60 Leute', w: 14600 },
+const karten: { s: number; k: string; w: number; neu?: string }[] = [
+  { s: 0, k: 'Holz Maier', w: 6400 },
+  { s: 0, k: 'Stadtwerk Aue', w: 11200 },
+  { s: 1, k: 'Nordbau GmbH', w: 8400, neu: 'Hat das Angebot gerade geöffnet' },
+  { s: 1, k: 'Klinik Süd', w: 23800 },
+  { s: 2, k: 'Markt am Ring', w: 14600 },
 ];
 ---
 <Fenster aktiv="vertrieb" titel="Vertrieb" stand="Nordbau: Angebot geöffnet">
@@ -18,7 +18,7 @@ const karten: { s: number; k: string; was: string; w: number; neu?: string }[] =
         <div class="pi-karten">
           {karten.filter((k) => k.s === s).map((k) => (
             <button type="button" class:list={['pi-karte', k.neu && 'ist-neu']} data-w={k.w} data-k={k.k}>
-              <span class="pi-name">{k.k}</span><span class="k-n">{k.was}</span>
+              <span class="pi-name">{k.k}</span>
               <span class="pi-wert">{k.w.toLocaleString('de-DE')} €</span>
               {k.neu && <span class="pi-signal"><i />{k.neu}</span>}
             </button>
@@ -39,7 +39,7 @@ const karten: { s: number; k: string; was: string; w: number; neu?: string }[] =
   .pi-karte { position: relative; display: grid; width: 100%; grid-template-columns: 1fr auto; gap: 0.1rem 0.6rem; border-radius: 0.75rem; border: 1px solid var(--color-border); background: var(--color-card); padding: 0.75rem 0.85rem; text-align: left; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
   .pi-karte:hover:not(:disabled) { border-color: var(--c1); box-shadow: 0 10px 24px -16px oklch(30% 0.08 262 / 0.6); }
   .pi-karte:disabled { cursor: default; }
-  .pi-name { font-size: 0.92rem; font-weight: 700; } .pi-karte .k-n { grid-row: 2; grid-column: 1 / -1; }
+  .pi-name { font-size: 0.92rem; font-weight: 700; }
   .pi-wert { font-size: 0.88rem; font-weight: 600; }
   .pi-signal { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.45rem; margin-top: 0.4rem; font-size: 0.78rem; font-weight: 700; }
     .pi-signal i { flex: none; width: 0.55rem; height: 0.55rem; border-radius: 99px; background: var(--c2); animation: pi-puls 1.8s infinite; }

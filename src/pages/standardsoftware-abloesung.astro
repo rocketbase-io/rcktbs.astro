@@ -53,54 +53,47 @@ const bereiche = [
   ['box', 'Projekte'], ['inbox', 'Rechnungen'], ['toggle-left', 'Simulationen'], ['trending-up', 'Cockpits'],
 ] as const;
 
-type Station = { id: string; bereich: string; titel: string; text: string; Bild: typeof Pipeline; standard: string; gross: string; grund: string; quelle?: string; blog?: [string, string] };
+type Station = { id: string; bereich: string; titel: string; text: string; Bild: typeof Pipeline; gross: string; grund: string; quelle?: string; blog?: [string, string] };
 /** Überschrift ist das Problem, Text und Mockup sind die Lösung. `gross` und `grund` sagen, warum es zählt, belegt im verlinkten Beitrag. */
 const stationen: Station[] = [
   {
     id: 'angebot', bereich: 'Angebote', titel: 'Der Preis entsteht in einer Excel daneben', Bild: Kalkulation,
-    text: 'In eurer eigenen Software ist eure Regel eingebaut. Der Preis stimmt sofort, und ihr seht vor dem Abschicken, was übrig bleibt.',
-    standard: 'Oft gibt es nur Menge mal Preis.',
-    gross: '17 %', grund: 'ihrer Zeit beim Einkaufen reden Firmen mit Anbietern. In der übrigen Zeit muss euer Angebot allein überzeugen.', quelle: 'Harvard Business Review, 2022',
+    text: 'Eure Regel ist eingebaut. Der Preis stimmt sofort, und ihr seht, was übrig bleibt.',
+    gross: '17 %', grund: 'ihrer Zeit beim Einkaufen reden Firmen mit Anbietern. Den Rest muss euer Angebot allein schaffen.', quelle: 'Harvard Business Review, 2022',
     blog: ['angebotskalkulation-regel-deckungsbeitrag', 'Angebote nach eurer Regel rechnen'],
   },
   {
     id: 'vertrieb', bereich: 'Vertrieb', titel: 'Wen ihr heute anrufen müsst, steht nur im Kopf', Bild: Pipeline,
-    text: 'Hier ist jede Anfrage eine Karte. Öffnet der Kunde euer Angebot, seht ihr das sofort.',
-    standard: 'Ans Nachfassen muss jemand selbst denken.',
+    text: 'Öffnet der Kunde euer Angebot, seht ihr das sofort.',
     gross: 'Im richtigen Moment', grund: 'Wer zu früh anruft, wirkt aufdringlich. Wer zu spät anruft, verliert den Auftrag.',
     blog: ['angebotsprozess-anfrage-bis-zusage', 'Von der Anfrage bis zur Zusage'],
   },
   {
     id: 'planung', bereich: 'Einsatzplanung', titel: 'Einer fällt aus, und das Umplanen dauert Tage', Bild: Einsatzplan,
-    text: 'Die eigene Software weiß, wer was kann und wer Zeit hat. Sie schlägt vor, wer einspringt.',
-    standard: 'Verteilt wird über Excel und Telefon.',
-    gross: 'Jede Stunde zählt', grund: 'Ihr verkauft die Zeit eurer Leute. Jede Stunde, die im Umplanen steckt, fehlt am Ende beim Gewinn.',
+    text: 'Die Software weiß, wer Zeit hat, und schlägt vor, wer einspringt.',
+    gross: 'Jede Stunde zählt', grund: 'Ihr verkauft die Zeit eurer Leute. Was ins Umplanen geht, fehlt beim Gewinn.',
     blog: ['projektsoftware-ingenieurbuero-beratung-kanzlei', 'Wenn die Projektsoftware bremst'],
   },
   {
     id: 'projekt', bereich: 'Projekte', titel: 'Dass ein Auftrag zu teuer wird, merkt ihr zu spät', Bild: Projekt,
-    text: 'Geplante und gebrauchte Stunden liegen übereinander. So seht ihr in Woche 3, was sonst erst am Ende auffällt.',
-    standard: 'Den Gewinn rechnet jemand Wochen später nach.',
+    text: 'Ihr seht schon in Woche 3, was sonst erst am Ende auffällt.',
     gross: 'Über 1.000 Projekte', grund: 'laufen bei einem unserer Kunden gleichzeitig. Bei jedem steht, was es einbringt.', quelle: 'Aus einem echten Projekt',
     blog: ['projektsoftware-ingenieurbuero-beratung-kanzlei', 'Vier Warnsignale im Alltag'],
   },
   {
     id: 'rechnung', bereich: 'Rechnungen', titel: 'Die Monatsrechnungen halten das Büro tagelang auf', Bild: Rechnung,
-    text: 'Die Leute tragen ihre Arbeit einmal ein, daraus wird die Rechnung. Ihr prüft und schickt sie los.',
-    standard: 'Das Büro sucht, prüft und tippt ab.',
+    text: 'Aus der eingetragenen Arbeit wird die Rechnung. Ihr prüft und schickt sie los.',
     gross: '1 Tag statt 5', grund: 'für alle Monatsrechnungen. Früher saßen drei Leute daran, heute ist es eine Person.', quelle: 'Aus einem echten Projekt',
   },
   {
     id: 'simulation', bereich: 'Simulationen', titel: 'Was in sechs Monaten kommt, weiß niemand', Bild: Simulation,
-    text: 'Spielt durch, was passiert, wenn Kunden dazukommen oder jemand geht. Am echten Plan ändert sich dabei nichts.',
-    standard: 'Zeigt nur, was schon gebucht ist.',
-    gross: 'Zeit zum Handeln', grund: 'Die Auswertung vom Steuerbüro zeigt, was vorbei ist. Wer nach vorn schaut, kann noch etwas ändern.',
+    text: 'Spielt durch, was passiert, wenn Kunden dazukommen oder jemand geht.',
+    gross: 'Zeit zum Handeln', grund: 'Die Zahlen vom Steuerbüro zeigen, was vorbei ist. Wer nach vorn schaut, kann noch etwas ändern.',
     blog: ['tool-sprawl-hubspot-pipedrive-lexoffice', 'Den ganzen Überblick behalten'],
   },
   {
     id: 'cockpit', bereich: 'Cockpits', titel: 'Für eure Zahlen baut jemand jeden Monat eine Excel', Bild: Cockpit,
-    text: 'In eurer eigenen Software hat jeder sein Cockpit, immer aktuell und ohne Lizenz je Kopf. Die Chefin sieht anderes als die Buchhaltung.',
-    standard: 'Auswertungen nur so, wie der Hersteller sie vorsieht.',
+    text: 'Hier hat jeder sein eigenes Cockpit, immer aktuell und ohne Lizenz je Kopf.',
     gross: '94 %', grund: 'von 85 geprüften Excel-Tabellen aus echten Firmen hatten mindestens einen Fehler.', quelle: 'Ray Panko, Auswertung von Prüfberichten',
     blog: ['geschaeftszahlen-metabase-individualsoftware', 'Monatszahlen ohne Excel'],
   },
@@ -164,7 +157,6 @@ const stationen: Station[] = [
                 <span class="st-nr">{s.bereich}</span>
                 <h3>{s.titel}</h3>
                 <p>{s.text}</p>
-                <p class="st-standard"><Icon name="x" size="sm" /><span><b>Im Standard:</b> {s.standard}</span></p>
               </div>
               <div class="st-bild"><Bild /></div>
               <div class="st-grund">
