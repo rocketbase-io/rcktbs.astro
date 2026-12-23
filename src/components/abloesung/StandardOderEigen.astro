@@ -15,19 +15,39 @@ const seiten = [
   { art: 'eigen', titel: 'Eigene Software', unter: 'für euch gebaut', werte: ['euren Betrieb', 'was ihr braucht', 'einmal bauen, dann Betrieb', 'ihr'] },
 ] as const;
 const themen = ['Gebaut für', 'Anpassungen', 'Kosten über die Jahre', 'Was als Nächstes kommt, entscheidet'];
+interface Props {
+  /** Für die Anzeigen-Landing: vorn steht, dass wir Vertec schon abgelöst haben, darunter die Vorteile. Die drei Wege entfallen. */
+  stark?: boolean;
+}
+const { stark = false } = Astro.props;
 const n = (zahl: number) => Array.from({ length: zahl }, (_, i) => i);
 ---
 <section id="vertec-centric" class="ab-sek ab-hauch scroll-mt-16">
   <div class="container soe">
-    <div class="soe-kopf">
-      <h2>Vertec, Centric und andere: bleiben, wechseln oder ablösen?</h2>
-      <dl class="soe-wege">
-        <div><dt>Bleiben</dt><dd>wenn nur Kleinigkeiten fehlen</dd></div>
-        <div><dt>Wechseln</dt><dd>wenn ihr arbeitet wie die meisten</dd></div>
-        <div class="wir"><dt>Ablösen</dt><dd>wenn ihr anders rechnet oder plant</dd></div>
-      </dl>
-    </div>
-    <h3 class="sr-only">Branchensoftware und eigene Software im Vergleich</h3>
+    {stark ? (
+      <div class="soe-stark">
+        <div>
+          <p class="soe-marke"><Icon name="check-circle" size="sm" />Erfahrung mit Vertec</p>
+          <h2>Vertec haben wir schon abgelöst</h2>
+          <p class="ab-lead">Bei der FKC CONSULT GmbH. Alle Daten sind mit umgezogen, auch die aus den Systemen davor.</p>
+        </div>
+        <ul class="soe-fakten">
+          <li><b>3 Jahre</b><span>an Daten lagen in Vertec, der Rest in älteren Systemen</span></li>
+          <li><b>Über 20 Jahre</b><span>Projekte und Rechnungen liegen heute an einem Ort</span></li>
+          <li><b>1 Tag statt 5</b><span>für alle Monatsrechnungen</span></li>
+        </ul>
+      </div>
+    ) : (
+      <div class="soe-kopf">
+        <h2>Vertec, Centric und andere: bleiben, wechseln oder ablösen?</h2>
+        <dl class="soe-wege">
+          <div><dt>Bleiben</dt><dd>wenn nur Kleinigkeiten fehlen</dd></div>
+          <div><dt>Wechseln</dt><dd>wenn ihr arbeitet wie die meisten</dd></div>
+          <div class="wir"><dt>Ablösen</dt><dd>wenn ihr anders rechnet oder plant</dd></div>
+        </dl>
+      </div>
+    )}
+    {stark ? <h3 class="soe-zwischen">Was eine eigene Software besser macht als Vertec, Centric und andere</h3> : <h3 class="sr-only">Branchensoftware und eigene Software im Vergleich</h3>}
     <div class="sv">
       {seiten.map((seite) => (
         <section class:list={['sv-karte', seite.art]}>
@@ -51,12 +71,21 @@ const n = (zahl: number) => Array.from({ length: zahl }, (_, i) => i);
         </section>
       ))}
     </div>
-    <p class="soe-beleg"><Icon name="check-circle" size="md" /><span><b>Vertec haben wir schon einmal abgelöst.</b> Alle Daten sind mit umgezogen, auch die aus den Systemen davor.</span></p>
+    {!stark && (<p class="soe-beleg"><Icon name="check-circle" size="md" /><span><b>Vertec haben wir schon einmal abgelöst.</b> Alle Daten sind mit umgezogen, auch die aus den Systemen davor.</span></p>)}
   </div>
 </section>
 <style is:global>
   /* Kopf: Überschrift links, darunter die drei Wege als ruhige Reihe mit feiner Linie. */
   .ab .soe-kopf h2 { max-width: 28ch; font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.1; }
+  /* Anzeigen-Landing: vorn der Beleg (Vertec schon abgelöst), rechts drei Fakten aus dem Projekt als eine Karte. */
+  .soe-stark { display: grid; gap: 2rem; } @media (min-width: 960px) { .soe-stark { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; gap: clamp(2.5rem, 6vw, 5rem); } }
+  .soe-marke { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.92rem; font-weight: 700; color: var(--c3); }
+  .ab .soe-stark h2 { max-width: 14ch; font-size: clamp(2.1rem, 4.2vw, 3.4rem); line-height: 1.05; }
+  .soe-fakten { border: 1px solid var(--color-border); border-radius: var(--r); background: var(--color-card); padding: 0.4rem 1.5rem; box-shadow: var(--schatten); }
+  .soe-fakten li { display: grid; grid-template-columns: 9.2rem minmax(0, 1fr); align-items: center; gap: 1.1rem; padding-block: 1.05rem; font-size: 0.98rem; line-height: 1.45rem; color: var(--color-foreground-secondary); } .soe-fakten li + li { border-top: 1px solid var(--color-border); }
+  .soe-fakten b { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em; color: var(--c1); }
+  @media (max-width: 479px) { .soe-fakten { padding-inline: 1.1rem; } .soe-fakten li { grid-template-columns: 1fr; gap: 0.1rem; padding-block: 0.85rem; } }
+  .ab .soe-zwischen { margin-top: clamp(2.5rem, 5vw, 3.75rem); font-family: var(--font-display); font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
   .soe-wege { display: grid; margin-top: clamp(1.5rem, 3vw, 2.25rem); } @media (min-width: 760px) { .soe-wege { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
   .soe-wege > div { border-top: 1px solid var(--color-border-strong); padding-block: 0.8rem; } @media (max-width: 759px) { .soe-wege > div { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); align-items: baseline; gap: 1rem; } }
   .soe-wege dt { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.7rem; font-weight: 600; letter-spacing: -0.02em; } .soe-wege dd { font-size: 1rem; line-height: 1.55rem; color: var(--color-foreground-secondary); }
