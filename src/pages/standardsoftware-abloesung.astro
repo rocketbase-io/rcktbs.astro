@@ -190,24 +190,25 @@ const stationen: Station[] = [
 
     <BlogQuerverweis tuer="abloesung" />
 
-    <section class="ab-sek ab-nacht scroll-mt-16" id="kontakt">
+    <section class="ab-sek ab-hauch scroll-mt-16" id="kontakt">
       <div class="container">
-        <div class="ab-schluss">
-          <div>
+        <div class="ab-schluss ab-nacht">
+          <div class="as-text">
+            <p class="as-marke"><i aria-hidden="true" />Erstgespräch mit Marten</p>
             <h2>Zeigt uns, wo es bei euch hakt</h2>
             <p class="ab-lead">Marten schaut sich euren Ablauf an und sagt euch, ob sich Ablösen lohnt und womit man anfängt.</p>
-            <ul class="as-eck">
-              <li><Icon name="clock" size="sm" />30 Minuten</li>
-              <li><Icon name="monitor" size="sm" />Online</li>
-              <li><Icon name="check" size="sm" />Kostenlos</li>
-            </ul>
             <div class="as-knoepfe">
               <Button size="lg" href={contactLinks.cal} target="_blank">Erstgespräch buchen<Icon name="arrow-up-right" size="sm" /></Button>
               <a href={`mailto:${contactLinks.email}`}><Icon name="mail" size="sm" />{contactLinks.email}</a>
             </div>
+            <ul class="as-eck">
+              <li><b>30</b>Minuten</li>
+              <li><b>0 €</b>kostenlos</li>
+              <li><b>Online</b>am Bildschirm</li>
+            </ul>
           </div>
           <figure>
-            <Picture src={founderPortrait} alt="Marten Prieß" widths={[360, 720]} sizes="22rem" formats={['avif', 'webp']} loading="lazy" />
+            <Picture src={founderPortrait} alt="Marten Prieß" widths={[480, 800]} sizes="(min-width: 900px) 26rem, 100vw" formats={['avif', 'webp']} loading="lazy" />
             <figcaption><b>Marten Prieß</b><span>Gründer von RocketBase. Softwarearchitekt, über 15 Jahre Erfahrung.</span></figcaption>
           </figure>
         </div>

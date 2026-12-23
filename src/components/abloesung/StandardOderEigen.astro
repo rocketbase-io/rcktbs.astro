@@ -19,8 +19,10 @@ const vergleich = [
 ---
 <section id="vertec-centric" class="ab-sek ab-hauch scroll-mt-16">
   <div class="container soe">
-    <h2>Vertec, Centric und andere: bleiben, wechseln oder ablösen?</h2>
-    <p class="ab-lead soe-kurz">Fehlen nur Kleinigkeiten, könnt ihr <b>bleiben</b> und anpassen lassen. Arbeitet ihr wie die meisten und nur das Programm ist schwach, lohnt sich der <b>Wechsel</b> zu einer anderen Branchenlösung. Rechnet, plant oder rechnet ihr anders ab als die meisten, ist <b>Ablösen</b> mit eigener Software der richtige Weg.</p>
+    <div class="ab-zeile soe-kopf">
+      <h2>Vertec, Centric und andere: bleiben, wechseln oder ablösen?</h2>
+      <p class="ab-lead soe-kurz">Fehlen nur Kleinigkeiten, könnt ihr <b>bleiben</b>. Arbeitet ihr wie die meisten, reicht der <b>Wechsel</b> zu einem anderen Programm. Rechnet oder plant ihr anders, lohnt sich <b>Ablösen</b>.</p>
+    </div>
     <h3 class="soe-titel">Branchensoftware und eigene Software im Vergleich</h3>
     <div class="soe-haupt">
       <div class="soe-karte">
@@ -38,7 +40,7 @@ const vergleich = [
   </div>
 </section>
 <style is:global>
-  .soe-kurz { max-width: 52rem; } .soe-kurz b { font-weight: 650; color: var(--color-foreground); }
+  .soe-kurz b { font-weight: 650; color: var(--color-foreground); } @media (min-width: 1024px) { .soe-kopf { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
   .soe-titel { margin-top: clamp(2.25rem, 4.5vw, 3.5rem); font-family: var(--font-display); font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.25; font-weight: 600; }
   .soe-haupt { margin-top: 1.1rem; }
   .soe-karte { overflow: hidden; border-radius: var(--r); border: 1px solid var(--color-border); background: var(--color-card); }
