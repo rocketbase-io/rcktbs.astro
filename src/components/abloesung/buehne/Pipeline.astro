@@ -31,7 +31,8 @@ const karten: { s: number; k: string; w: number; neu?: string }[] = [
 </Fenster>
 <style is:global>
   .pi { display: grid; gap: 0.8rem; }
-  @container (max-width: 479px) { .pi { grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; } .pi-spalte { scroll-snap-align: center; } }
+  /* Schmal: die drei Spalten stehen untereinander, die Karten je Spalte nebeneinander. Nichts ist abgeschnitten. */
+  @container (max-width: 479px) { .pi { gap: 0.5rem; } .pi .pi-spalte { padding: 0.55rem; } .pi .pi-kopf { padding-bottom: 0.45rem; } .pi .pi-karten { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; } .pi .pi-karte { grid-template-columns: 1fr; padding: 0.55rem 0.65rem; font-size: 0.88rem; } }
   @container (min-width: 480px) { .pi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; } .pi-karten { min-height: 15.5rem; } .pi .pi-spalte { padding: 0.5rem; } .pi .pi-karte { grid-template-columns: 1fr; padding: 0.65rem 0.7rem; } .pi .pi-kopf { padding-inline: 0.2rem; font-size: 0.8rem; } }
   .pi-spalte { border-radius: 0.9rem; background: var(--mk-flaeche); padding: 0.75rem; }
   .pi-kopf { display: flex; justify-content: space-between; gap: 0.4rem; white-space: nowrap; padding: 0.15rem 0.3rem 0.7rem; font-size: 0.88rem; font-weight: 600; }

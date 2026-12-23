@@ -71,9 +71,7 @@ a.fe-punkt:hover { background: color-mix(in oklab, var(--c1) 10%, transparent); 
 [data-tip]:last-child:hover::after { left: auto; right: 0; translate: 0 0; }
 
 /* Stationen: Text und Mockup nebeneinander, die Seite wechselt. Die Mockups richten sich nach ihrer eigenen Breite. */
-.ab-reise { padding-block: clamp(3.5rem, 7vw, 6rem); }
 .st { display: grid; gap: 1.75rem; scroll-margin-top: 5rem; }
-.st + .st { margin-top: clamp(4.5rem, 9vw, 8.5rem); }
 .st-nr { display: inline-flex; min-height: 2rem; align-items: center; gap: 0.45rem; margin-bottom: 1.1rem; border-radius: 99px; background: color-mix(in oklab, var(--c1) 13%, var(--color-card)); padding: 0 0.9rem 0 0.7rem; font-size: 0.88rem; font-weight: 600; color: color-mix(in oklab, var(--c1) 75%, var(--color-foreground)); }
 .st h3 { font-family: var(--font-display); font-size: clamp(1.65rem, 2.7vw, 2.1rem); line-height: 1.12; font-weight: 600; text-wrap: balance; }
 .st-kopf > p { margin-top: 1rem; font-size: 1.08rem; line-height: 1.7rem; color: var(--color-foreground-secondary); text-wrap: pretty; }
@@ -169,14 +167,7 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .ab-bereiche svg { color: var(--color-brand-300); } .ab-bereiche li:last-child { background: none; border: 1px dashed color-mix(in oklab, #fff 45%, transparent); padding-inline: 1rem; }
 @media (max-width: 767px) { .ab-bereiche li { min-height: 2.1rem; font-size: 0.85rem; padding: 0 0.8rem 0 0.65rem; } }
 
-/* Handy und Tablet: jede Lösung ist ein eigenes Band über die ganze Breite, mit Zähler. */
-@media (max-width: 1023px) {
-  .ab-reise { padding-block: 0; counter-reset: st; }
-  .st { counter-increment: st; gap: 1.5rem; margin-inline: -1.5rem; padding: clamp(2.75rem, 7vw, 4rem) 1.5rem clamp(3rem, 7vw, 4.25rem); }
-  .st + .st { margin-top: 0; border-top: 1px solid var(--color-border); } .st:nth-child(even) { background: var(--color-background); }
-  .st::before { content: 'Lösung ' counter(st) ' von 7'; display: flex; align-items: center; gap: 0.75rem; margin-bottom: -0.4rem; font-size: 0.82rem; line-height: 1.2rem; font-weight: 700; letter-spacing: 0.02em; color: var(--c1); }
-  .st-nr { margin-bottom: 0.9rem; }
-}
+.ab-schau .ls { margin-top: clamp(1.75rem, 4vw, 2.75rem); } .ab-schau { padding-bottom: clamp(2rem, 5vw, 4.5rem); }
 /* Kontakt schmal: Marten als kleine Zeile statt großem Foto */
 @media (max-width: 679px) {
   .ab-schluss { gap: 2rem; }
@@ -190,7 +181,7 @@ body:has(.ab) nav.fixed { background: var(--background); }
   .ab-bereiche, .st-grund .ab-link, .al-plan { display: none; }
   .ab-lesen, .ck-haupt > :first-child { display: none; }
   .ab-fragen > div:not(.alle) > details:nth-of-type(n + 8) { display: none; } .ab-fragen > div.alle > .ab-mehr { display: none; }
-  .ab-sek { padding-block: 3.75rem; } .ab-reise { padding-block: 0; }
+  .ab-sek { padding-block: 3.75rem; } .ab-schau { padding-bottom: 1.25rem; }
 }
 .ab-mehr { display: none; width: 100%; min-height: 3rem; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.25rem; border: 1px solid var(--color-border-strong); border-radius: 99px; font-weight: 600; } @media (max-width: 639px) { .ab-mehr { display: flex; } }
 /* Diezinger schmal: nur Titel und Zitat */
@@ -198,3 +189,16 @@ body:has(.ab) nav.fixed { background: var(--background); }
 .as-zweit { display: grid; max-width: 33rem; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; margin-top: 1rem; border: 1px solid var(--color-border-strong); border-radius: 1rem; padding: 0.85rem 1rem; font-size: 0.95rem; line-height: 1.45rem; color: var(--color-foreground-secondary); transition: border-color 0.2s, background-color 0.2s; }
 .as-zweit:hover { border-color: var(--color-brand-300); background: rgb(255 255 255 / 0.05); } .as-zweit b { display: block; font-weight: 600; color: var(--color-foreground); } .as-zweit > i { display: flex; width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; border-radius: 99px; background: rgb(255 255 255 / 0.1); }
 .as-zweit > svg { transition: translate 0.2s; } .as-zweit:hover > svg { translate: 3px 0; }
+
+/* Anzeigen-Landing /f/branchensoftware/: gleiche Bausteine, kürzer, Formular am Ende */
+.ab-f h1 { max-width: 19ch; font-size: clamp(2.1rem, 5.2vw, 4.1rem); line-height: 1.05; } .ab-f h1 span { display: block; color: var(--color-brand-300); }
+.ab-f .ab-held-unten { grid-template-columns: minmax(0, 1fr); }
+.af-los { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 1.75rem; }
+.af-marten { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; line-height: 1.35rem; color: var(--color-foreground-muted); } .af-marten img { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 99px; object-fit: cover; object-position: center 20%; } .af-marten b { display: block; font-weight: 600; color: var(--color-foreground); }
+.af-schluss > .container { display: grid; gap: 2.5rem; } @media (min-width: 1024px) { .af-schluss > .container { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: start; gap: clamp(3rem, 6vw, 5rem); } }
+.af-eck { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin-top: 2rem; border-top: 1px solid var(--color-border-strong); padding-top: 1.5rem; font-size: 0.92rem; line-height: 1.3rem; color: var(--color-foreground-muted); } .af-eck b { display: block; font-family: var(--font-display); font-size: 1.6rem; line-height: 2rem; font-weight: 600; letter-spacing: -0.02em; color: var(--color-foreground); }
+.af-person { display: flex; align-items: center; gap: 1rem; margin-top: 1.75rem; font-size: 0.92rem; line-height: 1.4rem; color: var(--color-foreground-secondary); } .af-person img { width: 4.75rem; height: 4.75rem; border-radius: 99px; object-fit: cover; object-position: center 15%; } .af-person picture { flex: none; } .af-person b { display: block; font-size: 1rem; color: var(--color-foreground); }
+.af-quiz { scroll-margin-top: 5rem; }
+@media (max-width: 1023px) { .af-schluss .af-person { display: none; } }
+/* Das Formular bringt eigene Größen mit; die großen Überschriften der Seite gelten dort nicht. */
+.ab .af-quiz :is(h2, h3) { max-width: none; font-size: clamp(1.4rem, 2.1vw, 1.75rem); line-height: 1.2; letter-spacing: -0.02em; }

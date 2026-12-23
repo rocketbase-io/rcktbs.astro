@@ -1,46 +1,163 @@
 ---
 /**
- * Anzeigen-Landing „Branchensoftware ablösen“, neben der indexierten Tür /standardsoftware-abloesung/.
- * Einstieg ist die Branchensoftware, die nicht mehr passt, belegt mit dem Fall FKC Consult. Die
- * zweite Landing zu Tür 4, /f/eigene-software/, steigt über die Software ein, die es noch nicht gibt.
- * Texte in `branchensoftware` (funnelSchlank.ts), je Anzeige eine eigene Überschrift über
- * `utm_content` (AB-LIZENZ, AB-VORAUS, AB-MONAT, AB-ZURUECK, AB-KOSTEN). Derselbe Code öffnet in
- * FkcWerkzeuge gleich das passende Mockup.
+ * Anzeigen-Landing „Branchensoftware ablösen“, die kurze Fassung von /standardsoftware-abloesung/
+ * im selben Look: Hero, FKC als Beleg, das Problem, vier Lösungen als Reiter, der Vergleich, fünf
+ * Fragen und am Ende das Formular. Bausteine aus `components/abloesung/buehne/`.
  *
- * Die Zahlen und Zitate stammen aus der von FKC freigegebenen
- * Fallstudie im Blog (fkc-standardsoftware-individualloesung).
+ * Texte für Hero, Fragen und Formular stehen in `branchensoftware` (funnelSchlank.ts). Je Anzeige
+ * gibt es eine eigene Überschrift über `utm_content` (AB-LIZENZ, AB-VORAUS, AB-MONAT, AB-ZURUECK,
+ * AB-KOSTEN); derselbe Code öffnet in `Loesungen` die passende Folie.
+ *
+ * Bewusst nicht hier: der Workshop-Preis und der Ablauf in Schritten (stehen nur auf der Tür-Seite).
+ * Zahlen und Zitate stammen aus der von FKC freigegebenen Fallstudie im Blog.
  *
  * FunnelLayout: noindex, ohne Navigation, nicht in der Sitemap. Statische Datei, gewinnt gegen
  * /f/[slug].astro; in funnels.ts darf es keinen Slug „branchensoftware“ geben.
  */
 import FunnelLayout from '@/layouts/FunnelLayout.astro';
-import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
-import Abloeseplan from '@/components/abloesung/Abloeseplan.astro';
-import AbloeseplanMobil from '@/components/funnel-schlank/AbloeseplanMobil.astro';
-import FkcGeschichte from '@/components/abloesung/FkcGeschichte.astro';
-import FkcWerkzeuge from '@/components/abloesung/FkcWerkzeuge.astro';
-import VorherHeute from '@/components/abloesung/VorherHeute.astro';
-import { branchensoftware } from '@/data/funnelSchlank';
+import Button from '@/components/ui/form/Button/Button.astro';
+import Icon from '@/components/ui/primitives/Icon/Icon.astro';
+import FunnelQuiz from '@/components/funnel/FunnelQuiz';
+import StandardOderEigen from '@/components/abloesung/StandardOderEigen.astro';
+import Ueberblick from '@/components/abloesung/buehne/Ueberblick.astro';
+import LogoReihe from '@/components/abloesung/buehne/LogoReihe.astro';
+import CaseKurz from '@/components/abloesung/buehne/CaseKurz.astro';
+import Korsett from '@/components/abloesung/buehne/Korsett.astro';
+import Loesungen from '@/components/abloesung/buehne/Loesungen.astro';
+import '@/components/abloesung/werkzeuge/mockup.css';
+import '@/components/abloesung/buehne/buehne.css';
+import { getImage, Picture } from 'astro:assets';
+import founderPortrait from '@/assets/rocketbase/founder-marten-priess.jpg';
+import { branchensoftware as tor } from '@/data/funnelSchlank';
+
+/** Schreibweise wie von FKC freigegeben. */
+const fkc = (t: string) => t.replaceAll('FKC Consult', 'FKC CONSULT');
+const [zeile1 = '', zeile2 = ''] = fkc(tor.headline).split('|');
+const varianten = (tor.varianten ?? []).map((v) => ({ utm: v.utm, headline: fkc(v.headline), lead: fkc(v.lead), leadMobil: fkc(v.leadMobil ?? v.lead) }));
+const faqs = tor.fragenUndAntworten.map((f) => ({ q: f.q, a: fkc(f.a) }));
+const martenBild = await getImage({ src: founderPortrait, width: 112, format: 'webp' });
+const rolle = 'Softwarearchitekt, über 15 Jahre Erfahrung';
+const quizProps = {
+  kontaktPerson: { bild: martenBild.src, name: 'Marten Prieß', rolle },
+  funnel: tor.funnel,
+  questions: tor.fragen,
+  rechnung: tor.rechnung,
+  einordnung: tor.einordnung,
+  leadEvent: tor.leadEvent,
+  contact: { heading: 'Wohin darf Marten zurückrufen?', text: '' },
+  success: { heading: 'Danke, das ist angekommen.', text: 'Marten ruft euch werktags an.' },
+  submitLabel: 'Rückruf anfordern',
+  phoneHint: 'Rückruf werktags, 30 Minuten, kostenlos. Erreicht Marten euch nicht, schreibt er euch.',
+  privacyUrl: '/datenschutz/',
+};
 ---
 
 <FunnelLayout
   title="Branchensoftware ablösen: eigene Software, Stück für Stück"
-  description="Eure Branchensoftware passt nicht mehr? FKC Consult ist nach drei Jahren zurück zur eigenen Software gewechselt. Das alte Programm läuft weiter, bis das Neue trägt. Für Betriebe ab etwa 30 Leuten."
+  description="Eure Branchensoftware passt nicht mehr? FKC CONSULT ist nach drei Jahren zurück zur eigenen Software gewechselt. Das alte Programm läuft weiter, bis das Neue trägt. Für Betriebe ab etwa 30 Leuten."
   headerCta
 >
-  <SchlankPage tor={branchensoftware}>
-    <VorherHeute slot="hero" />
-    <Fragment slot="nachProbleme">
-      <FkcWerkzeuge />
-      <section class="py-14 lg:py-28">
-        <div class="container max-w-6xl">
-          <FkcGeschichte />
+  <div class="ab ab-f">
+    <section class="ab-held">
+      <div class="ab-nacht ab-himmel" aria-hidden="true"><i /><i /><i /></div>
+      <div class="container ab-nacht ab-held-text">
+        <div class="ab-held-unten">
+          <div>
+            <h1 data-hero-h1>{zeile1}{zeile2 && <span>{zeile2}</span>}</h1>
+            <p class="ab-lead">
+              <span class="sm:hidden" data-hero-lead-mobil>{fkc(tor.leadMobil ?? tor.lead)}</span>
+              <span class="hidden sm:inline" data-hero-lead>{fkc(tor.lead)}</span>
+            </p>
+            <script is:inline define:vars={{ varianten }}>
+              // Überschrift der Anzeige in den ersten Bildschirm: utm_content enthält den Code des Creatives.
+              // Läuft synchron beim Parsen, also vor dem ersten Bild, kein Flackern.
+              const u = (new URLSearchParams(location.search).get('utm_content') || '').toUpperCase();
+              const v = u && varianten.find((x) => u.includes(x.utm));
+              if (v) {
+                const setze = (sel, text) => { const el = document.querySelector(sel); if (el) el.textContent = text; };
+                const h1 = document.querySelector('[data-hero-h1]');
+                if (h1) {
+                  const [a, b] = v.headline.split('|');
+                  h1.textContent = a;
+                  if (b) { const span = document.createElement('span'); span.textContent = b; h1.appendChild(span); }
+                }
+                setze('[data-hero-lead]', v.lead);
+                setze('[data-hero-lead-mobil]', v.leadMobil);
+              }
+            </script>
+            <div class="af-los">
+              <Button size="lg" href="#quiz">Kostenloses Erstgespräch anfragen<Icon name="arrow-right" size="sm" /></Button>
+              <p class="af-marten">
+                <img src={martenBild.src} alt="" width="44" height="44" loading="eager" />
+                <span>{tor.martenZeile?.map((z, i) => (i === 0 ? <b>{z}</b> : z))}</span>
+              </p>
+            </div>
+          </div>
+          <LogoReihe />
         </div>
-      </section>
-    </Fragment>
-    <div class="hidden lg:block">
-      <Abloeseplan variante="funnel" />
-    </div>
-    <AbloeseplanMobil class="lg:hidden" />
-  </SchlankPage>
+      </div>
+      <div class="container ab-held-bild"><Ueberblick /></div>
+    </section>
+
+    <section class="ab-sek" id="kunden">
+      <div class="container"><CaseKurz kurz /></div>
+    </section>
+
+    <section class="ab-sek ab-nacht" id="klemmt">
+      <div class="container">
+        <div class="ab-zeile">
+          <h2>Der Standard zwängt euch in seinen Ablauf</h2>
+          <p class="ab-lead">Der Hersteller baut für alle Kunden gleichzeitig. Für euch kann er nur wenig ändern.</p>
+        </div>
+        <div class="mt-10 lg:mt-12"><Korsett /></div>
+      </div>
+    </section>
+
+    <section class="ab-sek ab-schau" id="loesungen">
+      <div class="container">
+        <div class="ab-zeile">
+          <h2>Ihr habt euren Ablauf. Wir bauen die Software dazu.</h2>
+          <p class="ab-lead">Wo es hakt, machen wir ihn mit euch einfacher. Vom Angebot bis zur Rechnung hängt alles zusammen.</p>
+        </div>
+      </div>
+      <Loesungen ids={['rechnung', 'planung', 'simulation', 'cockpit']} utm={{ rechnung: 'AB-MONAT', simulation: 'AB-VORAUS', cockpit: 'AB-LIZENZ' }} links={false} hinweis="Vier Bereiche zum Anschauen. Wischt durch oder wählt aus, was euch betrifft." />
+    </section>
+
+    <StandardOderEigen />
+
+    <section class="ab-sek" id="fragen">
+      <div class="container ab-fragen">
+        <h2>Häufige Fragen</h2>
+        <div>
+          {faqs.map((f) => (
+            <details class="group">
+              <summary>{f.q}<Icon name="chevron-down" size="sm" class="shrink-0 transition-transform duration-200 group-open:rotate-180" /></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="ab-sek ab-hauch af-schluss" id="kontakt">
+      <div class="container">
+        <div>
+          <h2>{tor.schlussTitel}</h2>
+          <p class="ab-lead">{tor.schlussText}</p>
+          <ul class="af-eck">
+            <li><b>30</b>Minuten</li>
+            <li><b>0 €</b>kostenlos</li>
+            <li><b>Telefon</b>ohne Vorbereitung</li>
+          </ul>
+          <p class="af-person">
+            <Picture src={founderPortrait} alt="Marten Prieß" widths={[76, 152]} sizes="4.75rem" formats={['avif', 'webp']} loading="lazy" />
+            <span><b>Marten Prieß</b>Gründer von RocketBase. {rolle}.</span>
+          </p>
+        </div>
+        <div id="quiz" class="af-quiz" data-quiz>
+          <FunnelQuiz client:idle {...quizProps} compact markRequired />
+        </div>
+      </div>
+    </section>
+  </div>
 </FunnelLayout>

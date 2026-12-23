@@ -53,6 +53,7 @@ const zeigen = rollen.map((r) => ({
 <style is:global>
   .co-rollen { display: flex; gap: 0.25rem; overflow-x: auto; margin-bottom: 1.6rem; border-radius: 0.8rem; background: var(--mk-flaeche); padding: 0.25rem; scrollbar-width: none; }
   .co-rollen button { min-height: 2.75rem; flex: 1 0 auto; cursor: pointer; border-radius: 0.6rem; padding: 0 1rem; font-size: 0.92rem; font-weight: 600; color: var(--color-foreground-muted); transition: background-color 0.2s, color 0.2s; }
+  @container (max-width: 479px) { .co-rollen { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; } .co-rollen button { padding: 0 0.5rem; } }
   .co-rollen [aria-selected='true'] { background: var(--color-card); color: var(--color-foreground); box-shadow: 0 1px 3px oklch(30% 0.05 262 / 0.2); }
   .co-panel { grid-area: 1 / 1; display: grid; min-width: 0; gap: 1.75rem; transition: opacity 0.35s; } .co-panel[hidden] { display: grid; visibility: hidden; opacity: 0; transition: none; }
   .co-kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
