@@ -1,22 +1,17 @@
 ---
 /**
- * Social Proof nach dem Hero: FKC Consult mit Zitat, Link zum Beitrag und vier Ergebnissen. Das Bild
- * zeigt mit Beispielwerten, was der Satz meint: die Auslastung je Team in den nächsten Monaten. Zahlen
- * und Zitat stehen so in der freigegebenen Fallstudie im Blog (beitrag.ts).
+ * Social Proof nach dem Hero: FKC Consult mit Bildschirmfoto, Zitat, Link zum Beitrag und vier
+ * Ergebnissen. Das Bild ist die Angebotstafel aus der Referenz (Demo-Daten), gekürzt auf ganze Spalten
+ * und zwei Reihen. Zahlen und Zitat stehen so in der freigegebenen Fallstudie im Blog (beitrag.ts).
  */
 import { Image } from 'astro:assets';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import fkcLogo from '@/assets/client-logos/fkc_logo.svg';
 import portraet from '@/assets/testimonials/frankenfeld.jpeg';
+import tafel from '@/assets/references/fkc-angebote-laptop.png';
+import tafelKlein from '@/assets/references/fkc-angebote-handy.png';
 import { fkcBeitrag } from './beitrag';
 const punkte = (n: number) => Array.from({ length: n }, (_, i) => i);
-const monate = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun'];
-const teams: [string, number[]][] = [
-  ['Arbeitsschutz', [82, 85, 88, 84, 80, 78]],
-  ['Brandschutz', [78, 84, 91, 97, 106, 112]],
-  ['Datenschutz', [64, 66, 70, 72, 75, 74]],
-  ['Schulung', [90, 86, 74, 70, 68, 72]],
-];
 const auslastung = [52, 60, 66, 78, 92, 100];
 ---
 <div class="ck">
@@ -25,16 +20,16 @@ const auslastung = [52, 60, 66, 78, 92, 100];
     <p class="ab-lead">Beratung für Arbeitsschutz, über 50 Leute, über 700 Kunden. FKC kann jetzt wachsen, ohne dass das Büro genauso mitwachsen muss.</p>
   </div>
   <div class="ck-haupt">
-    <div class="ck-blick">
-      <div class="ck-plan">
-        <p class="ck-titel"><b>So voll sind die Teams</b><span>Beispiel, in Prozent</span></p>
-        <table>
-          <thead><tr><td></td>{monate.map((m) => <th scope="col">{m}</th>)}</tr></thead>
-          <tbody>{teams.map(([name, werte]) => <tr><th scope="row">{name}</th>{werte.map((w) => <td><span class:list={[w > 100 && 'eng']} style={`--a:${Math.round((w - 55) * 1.1)}%`}>{w}</span></td>)}</tr>)}</tbody>
-        </table>
-        <p class="ck-hinweis"><i aria-hidden="true" />Ab Mai wird es im Brandschutz zu viel. Die Suche nach neuen Leuten startet jetzt.</p>
+    <figure class="ck-blick">
+      <div class="ck-laptop">
+        <div class="ck-schirm">
+          <Image class="gross" src={tafel} alt="Angebote von FKC Consult auf einer Tafel, sortiert nach Stand" widths={[720, 1080, 1440]} sizes="(min-width: 1024px) 38rem, 85vw" loading="lazy" />
+          <Image class="klein" src={tafelKlein} alt="Angebote von FKC Consult auf einer Tafel, sortiert nach Stand" widths={[620, 926]} sizes="85vw" loading="lazy" />
+        </div>
+        <span class="ck-boden" aria-hidden="true" />
       </div>
-    </div>
+      <figcaption>Alle Angebote auf einen Blick. Echte Software von FKC, mit Demo-Daten.</figcaption>
+    </figure>
     <figure class="ck-wort">
       <img class="ck-logo" src={fkcLogo.src} alt="FKC Consult" width="150" height="26" />
       <blockquote>„Ich weiß, wo ich stehe. Vorher wusste ich nie, wo ich stehe.“</blockquote>
@@ -72,14 +67,12 @@ const auslastung = [52, 60, 66, 78, 92, 100];
 <style is:global>
   .ck figure { margin: 0; }
   .ck-haupt { display: grid; gap: 1rem; margin-top: clamp(2rem, 4vw, 3.25rem); } @media (min-width: 900px) { .ck-haupt { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); } }
-  .ck-blick { display: grid; align-items: center; border-radius: var(--r); background: linear-gradient(140deg, #dbe7f6, #b9cfec); padding: clamp(0.8rem, 2.8vw, 2.25rem); } .dark .ck-blick { background: linear-gradient(140deg, #1d2c47, #16223a); }
-  .ck-plan { min-width: 0; border-radius: 1rem; background: var(--color-card); padding: clamp(1rem, 2.4vw, 1.75rem); box-shadow: 0 24px 44px -22px oklch(30% 0.08 262 / 0.6); }
-  .ck-titel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1rem 1rem; } .ck-titel b { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; } .ck-titel span { font-size: 0.82rem; color: var(--color-foreground-muted); }
-  .ck-plan table { width: 100%; margin-top: 0.9rem; border-collapse: separate; border-spacing: 0.28rem; table-layout: fixed; font-size: 0.86rem; } .ck-plan tr > :first-child { width: 6.1rem; }
-  .ck-plan th { font-weight: 500; color: var(--color-foreground-secondary); } .ck-plan tbody th { padding-right: 0.3rem; text-align: left; font-size: 0.82rem; font-weight: 600; color: var(--color-foreground); }
-  .ck-plan td span { display: grid; height: 2.9rem; place-items: center; border-radius: 0.5rem; background: color-mix(in oklab, var(--c1) var(--a), var(--hauch)); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-foreground); } .ck-plan td .eng { background: var(--c2); color: oklch(18% 0.04 50); }
-  .ck-hinweis { display: flex; align-items: flex-start; gap: 0.65rem; margin-top: 0.9rem; border-radius: 0.7rem; background: color-mix(in oklab, var(--c2) 14%, var(--color-card)); padding: 0.7rem 0.9rem; font-size: 0.92rem; line-height: 1.35rem; font-weight: 500; } .ck-hinweis i { width: 0.55rem; height: 0.55rem; flex: none; margin-top: 0.4rem; border-radius: 99px; background: var(--c2); }
-  @media (max-width: 639px) { .ck-plan table { border-spacing: 0.18rem; font-size: 0.78rem; } .ck-plan tr > :first-child { width: 5.4rem; } .ck-plan tbody th { font-size: 0.74rem; } .ck-plan td span { height: 2.5rem; border-radius: 0.4rem; } }
+  .ck-blick { display: flex; flex-direction: column; justify-content: center; border-radius: var(--r); background: radial-gradient(90% 80% at 50% 35%, #2c5596, #13264a 70%, #0d1b36); padding: clamp(1.1rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2.25rem) clamp(1rem, 2vw, 1.5rem); }
+  .ck-schirm { overflow: hidden; margin-inline: 4%; border: 0.55rem solid #0a0d14; border-bottom-width: 0.7rem; border-radius: 1rem 1rem 0 0; background: #0a0d14; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18); }
+  .ck-schirm img { display: block; width: 100%; height: auto; border-radius: 0.3rem; } .ck-schirm .klein { display: none; }
+  .ck-boden { position: relative; display: block; height: 0.8rem; border-radius: 0.15rem 0.15rem 0.9rem 0.9rem; background: linear-gradient(#e3e8f0, #98a3b5); box-shadow: 0 1.6rem 2rem -0.7rem rgb(0 0 0 / 0.6); } .ck-boden::after { content: ''; position: absolute; top: 0; left: 50%; width: 16%; height: 0.3rem; translate: -50% 0; border-radius: 0 0 0.4rem 0.4rem; background: #8792a5; }
+  .ck-blick figcaption { margin-top: 1.5rem; text-align: center; font-size: 0.88rem; line-height: 1.3rem; color: rgb(255 255 255 / 0.82); text-wrap: balance; }
+  @media (max-width: 639px) { .ck-schirm { margin-inline: 3%; border-width: 0.4rem; } .ck-schirm .gross { display: none; } .ck-schirm .klein { display: block; } }
   .ck-wort { display: flex; flex-direction: column; align-items: flex-start; border-radius: var(--r); background: var(--hauch); padding: clamp(1.4rem, 3vw, 2.25rem); }
   .ck-logo { width: auto; height: 1.4rem; } .dark .ck-logo { box-sizing: content-box; border-radius: 0.6rem; background: #fff; padding: 0.55rem 0.8rem; }
   .ck blockquote { margin: auto 0; padding-block: 1.75rem; font-family: var(--font-display); font-size: clamp(1.45rem, 2.2vw, 1.8rem); line-height: 1.24; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
