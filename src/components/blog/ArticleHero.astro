@@ -76,7 +76,7 @@ const authorAvatar = authorEntry?.data.avatar;
 
         <!-- Title - stable size regardless of image presence;
              balanced wrapping + German hyphenation for clean breaks on narrow columns. -->
-        <h1 class="font-display text-4xl font-bold tracking-tight text-foreground mb-6 lg:text-5xl text-balance hyphens-auto [-webkit-hyphens:auto]" lang="de">
+        <h1 class="font-display text-4xl font-bold tracking-tight text-foreground mb-6 lg:text-5xl text-balance break-words hyphens-auto [-webkit-hyphens:auto] [hyphenate-limit-chars:18_6_6]" lang="de">
           {title}
         </h1>
 
