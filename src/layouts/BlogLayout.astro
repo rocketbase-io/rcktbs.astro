@@ -62,10 +62,8 @@ const t = useTranslations(locale);
 // Gegenstück zu `fallstudie` in data/rocketbase.ts: Gehört der Artikel zu einer Referenz, verlinkt er dorthin.
 const pfad = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const referenz = [...cases, ...additionalCases].find((c) => 'fallstudie' in c && c.fallstudie === pfad);
-// Prefer the generated OG composite (hero image + branded overlay) over the raw hero.
-// Falls back to the raw image.src only if the generated route is unavailable.
-// Blog OGs render as JPEG (photographic hero) — extension matches the real format.
-const ogImage = `/og${Astro.url.pathname.replace(/\/$/, '')}.jpg`;
+// OG-Bild ist der Screenshot des Artikels (`pnpm og:capture`), gleicher Pfad wie in SEO.astro.
+const ogImage = `/og-screenshots${Astro.url.pathname.replace(/\/$/, '')}.jpg`;
 
 // Build breadcrumbs with locale-aware URLs
 const blogUrl = locale === defaultLocale ? '/blog/' : `/${locale}/blog/`;
@@ -108,7 +106,6 @@ const articleSchemas: WithContext<Thing>[] = [blogPostingSchema, breadcrumbSchem
 <BaseLayout
   title={seoTitle ?? title}
   description={description}
-  image={ogImage}
   imageAlt={imageAlt || title}
   lang={locale}
   article={{

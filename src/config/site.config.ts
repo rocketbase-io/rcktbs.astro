@@ -53,7 +53,7 @@ const siteConfig: SiteConfig = {
   description:
     'Software für inhabergeführte Betriebe, die nicht in Standardlösungen passen: Angebot und Kalkulation, Einsatz und Abrechnung, Zahlen und Steuerung. Direkt mit Marten Prieß.',
   url: env.SITE_URL || env.PUBLIC_SITE_URL || 'https://rocketbase.io',
-  ogImage: '/og-default.png',
+  ogImage: '/og-screenshots/index.jpg',
   author: 'Marten Prieß',
   email: 'marten@rocketbase.io',
   phone: '+49 4173 21995 20',

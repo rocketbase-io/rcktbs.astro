@@ -96,9 +96,14 @@ See `.env.example`. Key variables:
 - `PLUNK_SECRET_KEY`, `CONTACT_NOTIFICATION_EMAIL` — contact form mail
 - `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` — optional SEO verification
 
-### OG image generation
+### OG images — screenshots only
 
-Auto-generated per page via `src/pages/og/[...slug].png.ts` using Satori + `satori-html`.
+Every page's `og:image` is a 1200 × 630 screenshot of its own hero in
+`public/og-screenshots/<slug>.jpg`, written by `pnpm og:capture` (all pages) or
+`pnpm og:capture <slug> …` (single ones). There is no generated template any more.
+`SEO.astro` falls back to the homepage screenshot and logs `[og] Kein Screenshot …`
+during the build when a page has none, so run the capture after adding a page or a
+blog post, and again after changing a hero. Drafts are skipped on purpose.
 
 ### API routes — Netlify Functions, not Astro endpoints
 

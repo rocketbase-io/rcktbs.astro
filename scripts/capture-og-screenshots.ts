@@ -7,8 +7,8 @@
  * to be reachable, takes screenshots, and tears the server down. No other
  * shells/preview processes needed.
  *
- * Outputs PNGs to public/og-screenshots/<slug>.png. Screenshots present there
- * are automatically preferred over the generated OG template (SEO.astro).
+ * Schreibt JPEGs nach public/og-screenshots/<slug>.jpg. Das ist die einzige Quelle
+ * für OG-Bilder (SEO.astro): Jede neue Seite und jeder neue Artikel braucht einen Lauf.
  */
 import { chromium } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -34,7 +34,7 @@ const OG_HEIGHT = 630;
 //
 // Die Ziele werden automatisch gesammelt (seit 2026-10-07, vorher eine feste
 // Liste, auf der neue Seiten wie /zahlen/ oder die Funnels unter /f/ fehlten):
-//   1. jede statische .astro-Datei unter src/pages (ohne [dynamische], 404, [lang])
+//   1. jede statische .astro-Datei unter src/pages (ohne [dynamische] und [lang])
 //   2. die Funnel-Slugs aus src/data/funnels.ts         -> /f/<slug>/
 //   3. die Brief-Slugs aus src/data/briefLandings.ts     -> /b/<slug>/
 //   4. die Referenz-Slugs aus src/data/rocketbase.ts     -> /referenzen/<slug>/
@@ -42,14 +42,16 @@ const OG_HEIGHT = 630;
 // Link per WhatsApp), und dann zeigt die Vorschau genau dieses Bild.
 // Referenzen seit 2026-11-02: Der Hero zeigt Logo, Überschrift und das echte
 // Produkt, das generierte Bild hatte den alten Titel über abgedunkeltem Teaser.
-// Der Blog (auch die Übersicht) bleibt beim generierten Bild mit Titel (/og/...).
+// Seit 2026-12-25 auch der Blog (Übersicht und Beiträge) und die 404: Es gibt kein
+// generiertes Bild mehr, jede Seite zeigt in der Vorschau ihren eigenen Kopf.
+//   5. die Blog-Beiträge aus src/content/blog/de         -> /blog/<slug>/ (ohne Entwürfe,
+//      sonst läge der Titel eines unveröffentlichten Artikels öffentlich unter /og-screenshots/)
 // Der Slug entspricht dem in SEO.astro: Pfad ohne Rand-Schrägstriche, also
 // /f/zahlen/ -> public/og-screenshots/f/zahlen.jpg.
 //
 // Nur einzelne Seiten aufnehmen:  pnpm og:capture zahlen f/zahlen
 const PAGES_DIR = resolve(process.cwd(), 'src/pages');
-// blog: Übersicht und Beiträge behalten das generierte Template mit Titel (/og/...).
-const SKIP_DIRS = new Set(['og', 'blog']);
+const SKIP_DIRS = new Set(['og']);
 
 async function collectStaticPages(dir: string, prefix = ''): Promise<string[]> {
   const out: string[] = [];
@@ -60,7 +62,7 @@ async function collectStaticPages(dir: string, prefix = ''): Promise<string[]> {
       out.push(...(await collectStaticPages(join(dir, entry.name), `${prefix}${entry.name}/`)));
       continue;
     }
-    if (!entry.name.endsWith('.astro') || entry.name === '404.astro') continue;
+    if (!entry.name.endsWith('.astro')) continue;
     const base = entry.name.replace(/\.astro$/, '');
     out.push(base === 'index' ? `/${prefix}` : `/${prefix}${base}/`);
   }
@@ -73,11 +75,23 @@ async function slugsFrom(file: string): Promise<string[]> {
   return [...src.matchAll(/^ {4}slug: '([^']+)'/gm)].map((m) => m[1]);
 }
 
+async function blogSlugs(): Promise<string[]> {
+  const dir = resolve(process.cwd(), 'src/content/blog/de');
+  const out: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const mdx = await readFile(join(dir, entry.name, 'index.mdx'), 'utf8').catch(() => null);
+    if (mdx && !/^draft:\s*true\s*$/m.test(mdx)) out.push(entry.name);
+  }
+  return out;
+}
+
 async function collectTargets(): Promise<Array<{ path: string; slug: string }>> {
   const paths = new Set(await collectStaticPages(PAGES_DIR));
   for (const s of await slugsFrom('src/data/funnels.ts')) paths.add(`/f/${s}/`);
   for (const s of await slugsFrom('src/data/briefLandings.ts')) paths.add(`/b/${s}/`);
   for (const s of await slugsFrom('src/data/rocketbase.ts')) paths.add(`/referenzen/${s}/`);
+  for (const s of await blogSlugs()) paths.add(`/blog/${s}/`);
   const all = [...paths].sort().map((path) => ({ path, slug: path.replace(/^\/|\/$/g, '') || 'index' }));
   const only = process.argv.slice(2).map((a) => a.replace(/^\/|\/$/g, '') || 'index');
   return only.length ? all.filter((t) => only.includes(t.slug)) : all;
@@ -121,24 +135,19 @@ async function main() {
 
   const port = await findFreePort();
   // gleiche Adresse wie --host; „localhost“ löst je nach System auf ::1 auf
-  let baseUrl = `http://127.0.0.1:${port}`;
+  const baseUrl = `http://127.0.0.1:${port}`;
   console.log(`→ starting astro dev on port ${port}`);
 
   const child: ChildProcess = spawn(
     'pnpm',
-    ['exec', 'astro', 'dev', '--port', String(port), '--host', '127.0.0.1'],
+    // --ignore-lock: eigener Server auch dann, wenn schon einer läuft. Ein lange laufender
+    // Dev-Server kann nach einem Paket-Update nur noch 500 liefern, das Bild wäre dann leer.
+    ['exec', 'astro', 'dev', '--port', String(port), '--host', '127.0.0.1', '--ignore-lock'],
     { stdio: ['ignore', 'pipe', 'pipe'] },
   );
 
-  // Astro startet keinen zweiten Dev-Server im selben Projekt („Dev server already
-  // running at …“). Dann nehmen wir einfach den, der schon läuft.
-  let reuse: (url: string) => void = () => {};
-  const alreadyRunning = new Promise<string>((res) => (reuse = res));
   const onOutput = (b: Buffer) => {
-    const text = b.toString();
-    process.stdout.write(`  [dev] ${text}`);
-    const m = text.match(/already running at (https?:\/\/[^\s"\\]+)/);
-    if (m) reuse(m[1].replace(/\/$/, ''));
+    process.stdout.write(`  [dev] ${b.toString()}`);
   };
   child.stdout?.on('data', onOutput);
   child.stderr?.on('data', onOutput);
@@ -150,12 +159,7 @@ async function main() {
   process.on('SIGTERM', cleanup);
 
   try {
-    const running = await Promise.race([alreadyRunning, waitForReady(baseUrl).then(() => null)]);
-    if (running) {
-      baseUrl = running;
-      console.log(`→ nutze laufenden Dev-Server ${baseUrl}`);
-      await waitForReady(baseUrl);
-    }
+    await waitForReady(baseUrl);
     console.log(`→ dev server ready`);
 
     const browser = await chromium.launch();

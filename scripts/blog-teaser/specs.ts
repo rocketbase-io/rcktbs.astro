@@ -15,8 +15,8 @@
  *
  * Neuer Artikel: Eintrag hier anlegen, dann `pnpm blog:teaser <slug>`. Das Skript schreibt
  * `teaser.png` und das quadratische `thumb.png` (Blog-Menü der Navigation) neben den Artikel und
- * setzt `image` und `imageAlt` im Frontmatter. Ein `hero.png` braucht ein neuer Artikel trotzdem:
- * das OG-Bild nimmt es als Hintergrund hinter dem Titel.
+ * setzt `image` und `imageAlt` im Frontmatter. Danach `pnpm og:capture blog/<slug>`: Das OG-Bild
+ * ist der Screenshot des Artikelkopfs, ein `hero.png` braucht es dafür nicht mehr.
  */
 export type Art = 'Fallstudie' | 'Befund' | 'Einordnung' | 'Werkzeug' | 'Muster';
 

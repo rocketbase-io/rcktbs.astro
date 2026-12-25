@@ -32,33 +32,23 @@ const pageTitle = title ? `${title} - ${siteConfig.name}` : siteConfig.name;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-// Process image - priority: explicit prop > local screenshot override > generated OG template
-// Screenshots prefer .jpg (smaller for photographic content); fall back to .png if present.
+// OG-Bild: ausschließlich der Screenshot der Seite aus public/og-screenshots/
+// (`pnpm og:capture`), 1200 × 630. Ein ausdrücklich übergebenes `image` geht vor.
+// Fehlt der Screenshot einer neuen Seite, springt das Bild der Startseite ein und
+// der Build meldet die Seite, damit die Vorschau nie auf eine fehlende Datei zeigt.
 const pathnameSlug = Astro.url.pathname.replace(/^\/|\/$/g, '') || 'index';
 let ogImage: string;
-let ogImageSource: 'custom' | 'screenshot' | 'generated';
-let screenshotExt: 'jpg' | 'png' | null = null;
+let ogImageIsScreenshot = false;
 if (image) {
   ogImage = image.startsWith('http') ? image : new URL(image, Astro.site).toString();
-  ogImageSource = 'custom';
 } else {
   const screenshotsDir = resolve(process.cwd(), 'public/og-screenshots');
-  if (existsSync(resolve(screenshotsDir, `${pathnameSlug}.jpg`))) {
-    screenshotExt = 'jpg';
-  } else if (existsSync(resolve(screenshotsDir, `${pathnameSlug}.png`))) {
-    screenshotExt = 'png';
+  const ext = (['jpg', 'png'] as const).find((e) => existsSync(resolve(screenshotsDir, `${pathnameSlug}.${e}`)));
+  if (!ext && import.meta.env.PROD) {
+    console.warn(`[og] Kein Screenshot für /${pathnameSlug}/ – Startseitenbild als Ersatz. Beheben: pnpm og:capture ${pathnameSlug}`);
   }
-  if (screenshotExt) {
-    ogImage = new URL(`/og-screenshots/${pathnameSlug}.${screenshotExt}`, Astro.site).toString();
-    ogImageSource = 'screenshot';
-  } else {
-    // Case + blog OGs render a photographic teaser as JPEG; static pages render a flat PNG.
-    // The generated file extension matches the real format so URL, Content-Type and
-    // og:image:type stay consistent (see src/pages/og/[...slug].ts).
-    const generatedExt = /^(referenzen|blog)\//.test(pathnameSlug) ? 'jpg' : 'png';
-    ogImage = new URL(`/og/${pathnameSlug}.${generatedExt}`, Astro.site).toString();
-    ogImageSource = 'generated';
-  }
+  ogImage = new URL(ext ? `/og-screenshots/${pathnameSlug}.${ext}` : '/og-screenshots/index.jpg', Astro.site).toString();
+  ogImageIsScreenshot = true;
 }
 
 const robotsContent = [noindex ? 'noindex' : 'index', nofollow ? 'nofollow' : 'follow'].join(', ');
@@ -74,8 +64,8 @@ const locale = rawLocale.includes('_') || rawLocale.includes('-')
   ? rawLocale.replace('-', '_')
   : (localeMap[rawLocale] || `${rawLocale}_${rawLocale.toUpperCase()}`);
 
-// Determine OG image metadata - emit width/height when we know them (generated template + local screenshots are 1200x630)
-const hasKnownDimensions = ogImageSource === 'generated' || ogImageSource === 'screenshot';
+// Screenshots sind immer 1200 × 630; bei einem fremden Bild kennen wir die Maße nicht.
+const hasKnownDimensions = ogImageIsScreenshot;
 const extToMime: Record<string, string> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml',
@@ -84,8 +74,6 @@ function getImageType(url: string): string | undefined {
   const ext = url.match(/(\.\w+)(?:\?|$)/)?.[1]?.toLowerCase();
   return ext ? extToMime[ext] : undefined;
 }
-// Generated and screenshot OGs carry a real file extension, so the MIME type
-// can be derived from the URL directly (case/blog → .jpg, static → .png).
 const ogImageType = getImageType(ogImage);
 ---
 
