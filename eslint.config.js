@@ -29,6 +29,8 @@ export default [
       'node_modules/',
       '.astro/',
       '.netlify/',
+      // Arbeitskopien anderer Sitzungen: sonst meldet ESLint jeden Fund doppelt.
+      '.claude/',
       'public/pagefind/',
       // Scaffolding not yet wired into the site. Remove when activating.
       'src/pages/\\[lang\\]/**',
@@ -60,7 +62,7 @@ export default [
   },
   {
     // CLI-Werkzeuge: Die Konsole ist hier die Ausgabe, kein vergessenes Debugging.
-    files: ['scripts/**/*.ts'],
+    files: ['scripts/**/*.{ts,mjs}'],
     rules: {
       'no-console': 'off',
     },

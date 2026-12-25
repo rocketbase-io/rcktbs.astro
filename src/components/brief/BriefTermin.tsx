@@ -70,7 +70,7 @@ export function BriefTermin({ calUrl, calLabel, heading, text, funnel }: BriefTe
     if (!embedErlaubt || !funnel) return;
     let aktiv = true;
     void getCalApi()
-      .then((cal) => {
+      .then(() => {
         if (!aktiv) return;
         // Klick und Buchung gehen nur noch an Plausible (über `trackPlausible` im
         // jeweiligen Handler), nicht mehr ans CRM. Zwei Gründe: Der Klick ist ein

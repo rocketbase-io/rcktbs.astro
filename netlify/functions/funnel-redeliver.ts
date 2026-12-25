@@ -78,6 +78,7 @@ export default async () => {
 
 	// Eine Zeile je Lauf, auch wenn nichts zu tun war: Stille heißt sonst entweder "alles
 	// gut" oder "die Funktion läuft nicht mehr", und die beiden wären nicht zu unterscheiden.
+	// eslint-disable-next-line no-console
 	console.log(
 		`funnel-redeliver: ${pending} pending, ${delivered} delivered, ${failed} failed (of ${candidates.length} blobs)`,
 	);
