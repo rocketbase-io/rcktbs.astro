@@ -179,7 +179,9 @@ const quizProps = {
             // Hook der Anzeige in den ersten Bildschirm: utm_content enthält den Code des Creatives.
             // Läuft synchron beim Parsen, also vor dem ersten Bild, kein Flackern.
             const u = (new URLSearchParams(location.search).get('utm_content') || '').toUpperCase();
-            const v = u && varianten.find((x) => u.includes(x.utm));
+            // Der Code steht für sich, höchstens mit Nummer (SC-KI3-5): SC-N träfe sonst SC-NIS2.
+            const trifft = (code) => new RegExp('(^|[^A-Z0-9])' + code + '(-\\d+)?($|[^A-Z0-9])').test(u);
+            const v = u && varianten.find((x) => trifft(x.utm));
             if (v) {
               const setze = (sel, text) => {
                 const el = document.querySelector(sel);
@@ -364,7 +366,7 @@ const quizProps = {
                         <path d={ic.path} />
                       </svg>
                     ) : werkzeugDatei(n) ? (
-                      <img src={werkzeugDatei(n)!.src} alt="" width="16" height="16" class="h-4 w-4 shrink-0" loading="lazy" />
+                      <img src={werkzeugDatei(n)!.src} alt="" width="16" height="16" class="h-4 w-4 shrink-0 dark:invert" loading="lazy" />
                     ) : (
                       /* Weder im Paket noch als Datei: neutrales Monogramm in derselben
                          Größe, damit alle Chips gleich aufgebaut sind. Nachgezeichnete Marken nie. */

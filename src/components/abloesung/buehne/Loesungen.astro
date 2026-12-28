@@ -264,7 +264,7 @@ const punkte = (ids ? ids.flatMap((id) => stationen.filter((s) => s.id === id)) 
     // Start: Sprungziel in der Adresse oder die Folie zur Anzeige, sonst die erste.
     const utm = (new URLSearchParams(location.search).get('utm_content') ?? '').toUpperCase();
     const vonHash = folien.findIndex((f) => `#${f.id}` === location.hash);
-    const vonUtm = utm ? tabs.findIndex((t) => t.dataset.utm && utm.includes(t.dataset.utm)) : -1;
+    const vonUtm = utm ? tabs.findIndex((t) => t.dataset.utm?.split('|').some((c) => utm.includes(c))) : -1;
     const start = vonHash >= 0 ? vonHash : vonUtm;
     if (vonHash >= 0) halt();
     ruheSetzen();

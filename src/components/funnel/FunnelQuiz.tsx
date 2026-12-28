@@ -19,7 +19,7 @@ import { rechnungFuer, type RechnungsStrecke } from '@/lib/quizRechnung';
 
 interface FunnelQuizProps {
   /**
-   * Label für Plausible und das Meta-Pixel. Ans Sales-Backend geht immer die
+   * Label für den dataLayer (GTM/Meta). Ans Sales-Backend und an Plausible geht immer die
    * Strecke aus dem Pfad (`streckeAusPfad`), nie dieser Wert — sonst trügen
    * Öffnung und Abgabe im Board zwei verschiedene Namen. Ohne Angabe ist beides
    * dasselbe, und genau das ist der Normalfall.
@@ -141,6 +141,15 @@ export function FunnelQuiz({
   // Wert wäre für jede Seite derselbe.
   const funnelRef = useRef<string>(funnelLabel ?? '');
   const cardRef = useRef<HTMLDivElement>(null);
+  // Nach einem Schrittwechsel bekommt die neue Überschrift den Fokus: Die gewählte Antwort ist
+  // dann weg, und Tastatur und Screenreader stünden sonst am Seitenanfang.
+  const kopfRef = useRef<HTMLHeadingElement>(null);
+  const kopfFokussieren = useRef(false);
+  useEffect(() => {
+    if (!kopfFokussieren.current) return;
+    kopfFokussieren.current = false;
+    kopfRef.current?.focus({ preventScroll: true });
+  }, [step]);
 
   const totalSteps = questions.length + 1;
   const progress = submitted ? 100 : Math.round((step / totalSteps) * 100);
@@ -168,7 +177,9 @@ export function FunnelQuiz({
   function melde(event: string, props: Record<string, string | number> = {}) {
     const funnel = funnelRef.current;
     pushEvent(event, { funnel, ...props });
-    trackPlausible(event, { funnel, ...props });
+    // Plausible mit dem Pfad-Namen wie Seitenaufruf und Engagement (FunnelLayout): sonst trüge
+    // dieselbe Seite dort zwei Strecken, und ein Filter auf `funnel` zeigte nie den ganzen Weg.
+    trackPlausible(event, { funnel: streckeAusPfad(), ...props });
     const backend = BACKEND_EVENTS[event];
     if (backend) {
       // Ans Backend mit dem Pfad-Namen, zu Plausible oben mit der `funnel`-Prop: Das CRM
@@ -288,6 +299,7 @@ export function FunnelQuiz({
   }
 
   function goToStep(next: number) {
+    kopfFokussieren.current = true;
     setStep(next);
     setTextMode(false);
     setFreeText('');
@@ -396,7 +408,7 @@ export function FunnelQuiz({
         });
         if (leadEvent) {
           pushEvent(leadEvent, { funnel: funnelRef.current });
-          trackPlausible('Lead', { funnel: funnelRef.current });
+          trackPlausible('Lead', { funnel: streckeAusPfad() });
         }
         // Browser-Pixel-Lead mit derselben eventId wie das CAPI-Event (Dedup)
         trackMetaLead(eventId);
@@ -538,8 +550,10 @@ export function FunnelQuiz({
                 </div>
               )}
               <h2
+                ref={kopfRef}
+                tabIndex={-1}
                 className={cn(
-                  'font-display text-foreground font-bold tracking-tight',
+                  'font-display text-foreground font-bold tracking-tight focus:outline-none',
                   kontaktPerson ? 'mt-3 text-lg' : 'text-xl sm:text-2xl',
                   !kontaktPerson && (einordnung || rechnung ? 'mt-5' : compact ? 'mt-3' : 'mt-4')
                 )}
@@ -722,8 +736,10 @@ export function FunnelQuiz({
                 onBack={step > 0 ? () => goToStep(step - 1) : undefined}
               />
               <h2
+                ref={kopfRef}
+                tabIndex={-1}
                 className={cn(
-                  'font-display text-foreground text-xl font-bold tracking-tight sm:text-2xl',
+                  'font-display text-foreground text-xl font-bold tracking-tight focus:outline-none sm:text-2xl',
                   compact ? 'mt-3' : 'mt-4'
                 )}
               >

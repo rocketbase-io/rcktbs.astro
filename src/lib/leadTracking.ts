@@ -73,7 +73,7 @@ export function sammleAttribution(): Record<string, string> {
   if (Object.keys(attribution).length > 0) {
     // Der Referrer gehört zum Einstieg und wird mitgesichert, nicht der einer
     // Folgeseite — sonst stünde dort die eigene Domain.
-    if (document.referrer) attribution.referrer = document.referrer.slice(0, 500);
+    if (fremderReferrer()) attribution.referrer = document.referrer.slice(0, 500);
     try {
       if (!window.sessionStorage.getItem(ATTRIBUTION_KEY)) {
         window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(attribution));
@@ -91,8 +91,18 @@ export function sammleAttribution(): Record<string, string> {
     // Unlesbar oder gesperrt: unten ohne Kampagnen-Daten weiter.
   }
 
-  if (document.referrer) attribution.referrer = document.referrer;
+  if (fremderReferrer()) attribution.referrer = document.referrer.slice(0, 500);
   return attribution;
+}
+
+/** Referrer nur von außen: Nach einem Reload oder internen Klick stünde sonst die eigene Seite dort. */
+function fremderReferrer(): boolean {
+  if (!document.referrer) return false;
+  try {
+    return new URL(document.referrer).host !== window.location.host;
+  } catch {
+    return false;
+  }
 }
 
 /**

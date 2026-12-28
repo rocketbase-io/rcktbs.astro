@@ -5,8 +5,10 @@
  * Fragen und am Ende das Formular. Bausteine aus `components/abloesung/buehne/`.
  *
  * Texte für Hero, Fragen und Formular stehen in `branchensoftware` (funnelSchlank.ts). Je Anzeige
- * gibt es eine eigene Überschrift über `utm_content` (AB-LIZENZ, AB-VORAUS, AB-MONAT, AB-ZURUECK,
- * AB-KOSTEN); derselbe Code öffnet in `Loesungen` die passende Folie.
+ * gibt es eine eigene Überschrift über `utm_content` (AB-KORSETT, AB-COCKPIT, AB-BESSER, früher
+ * AB-LIZENZ, AB-VORAUS, AB-MONAT, AB-ZURUECK, AB-KOSTEN); derselbe Code öffnet in `Loesungen` die
+ * passende Folie. Die Auswahl der Überschrift steht hier inline und in `SchlankPage.astro`: beide
+ * gleich halten.
  *
  * Bewusst nicht hier: der Workshop-Preis und der Ablauf in Schritten (stehen nur auf der Tür-Seite).
  * Zahlen und Zitate stammen aus der von FKC freigegebenen Fallstudie im Blog.
@@ -72,7 +74,9 @@ const quizProps = {
               // Überschrift der Anzeige in den ersten Bildschirm: utm_content enthält den Code des Creatives.
               // Läuft synchron beim Parsen, also vor dem ersten Bild, kein Flackern.
               const u = (new URLSearchParams(location.search).get('utm_content') || '').toUpperCase();
-              const v = u && varianten.find((x) => u.includes(x.utm));
+              // Der Code steht für sich, höchstens mit Nummer (AB-KORSETT-2): AB-KO träfe sonst AB-KOSTEN.
+              const trifft = (code) => new RegExp('(^|[^A-Z0-9])' + code + '(-\\d+)?($|[^A-Z0-9])').test(u);
+              const v = u && varianten.find((x) => trifft(x.utm));
               if (v) {
                 const setze = (sel, text) => { const el = document.querySelector(sel); if (el) el.textContent = text; };
                 const h1 = document.querySelector('[data-hero-h1]');
@@ -97,6 +101,8 @@ const quizProps = {
         </div>
       </div>
       <div class="container ab-held-bild"><Ueberblick /></div>
+      <!-- Ab hier fährt unten die Leiste ein (FunnelLayout); ohne Marke erst hinter dem Quiz. -->
+      <div class="absolute top-6 h-px w-px" data-leiste-start aria-hidden="true"></div>
     </section>
 
     <section class="ab-sek" id="kunden">
@@ -120,7 +126,7 @@ const quizProps = {
           <p class="ab-lead">Wo es hakt, machen wir ihn mit euch einfacher. Vom Angebot bis zur Rechnung hängt alles zusammen.</p>
         </div>
       </div>
-      <Loesungen ids={['rechnung', 'planung', 'simulation', 'cockpit']} utm={{ rechnung: 'AB-MONAT', simulation: 'AB-VORAUS', cockpit: 'AB-LIZENZ' }} links={false} hinweis="Vier Bereiche zum Anschauen. Wischt durch oder wählt aus, was euch betrifft." />
+      <Loesungen ids={['rechnung', 'planung', 'simulation', 'cockpit']} utm={{ rechnung: 'AB-MONAT', simulation: 'AB-VORAUS', cockpit: 'AB-COCKPIT|AB-LIZENZ' }} links={false} hinweis="Vier Bereiche zum Anschauen. Wischt durch oder wählt aus, was euch betrifft." />
     </section>
 
     <StandardOderEigen stark />
@@ -152,7 +158,7 @@ const quizProps = {
             <li><Icon name="check" size="sm" />ohne Vorbereitung</li>
           </ul>
           <ol class="af-ablauf">
-            <li><i>1</i><span><b>Drei kurze Fragen</b>Ihr tippt an, was bei euch zutrifft.</span></li>
+            <li><i>1</i><span><b>Zwei kurze Fragen</b>Ihr tippt an, was bei euch zutrifft.</span></li>
             <li><i>2</i><span><b>Marten ruft an</b>Werktags, am Telefon, 30 Minuten.</span></li>
             <li><i>3</i><span><b>Ihr wisst Bescheid</b>Ob sich Ablösen lohnt und womit man anfängt.</span></li>
           </ol>
