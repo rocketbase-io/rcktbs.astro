@@ -243,10 +243,18 @@ export function FunnelQuiz({
     feldFehlerRef.current = {};
     melde('formular_absenden_versucht');
   }
-  // Sobald ein Feld gültig ist, verschwindet sein Fehler, nicht erst beim nächsten Absenden.
+  // Sobald ein Feld gültig ist, verschwindet sein Fehler, nicht erst beim nächsten Absenden. Bleibt
+  // es ungültig, passt sich der Text an („eintragen“ wird beim Tippen zu „prüft die E-Mail“).
   function feldGeaendert(ev: FormEvent<HTMLFormElement>) {
     const feld = ev.target as unknown as HTMLInputElement;
-    if (!feld.name || !feldFehler[feld.name] || !feld.validity.valid) return;
+    if (!feld.name || !feldFehler[feld.name]) return;
+    if (!feld.validity.valid) {
+      const text = fehlertextFuer(feld);
+      if (text === feldFehler[feld.name]) return;
+      feldFehlerRef.current[feld.name] = text;
+      setFeldFehler({ ...feldFehler, [feld.name]: text });
+      return;
+    }
     const rest = { ...feldFehler };
     delete rest[feld.name];
     delete feldFehlerRef.current[feld.name];

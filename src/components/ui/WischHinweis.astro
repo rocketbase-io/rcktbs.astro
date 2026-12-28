@@ -14,7 +14,7 @@ const { anzahl, class: klasse } = Astro.props;
 ---
 
 <div class:list={['wisch-hinweis flex items-center justify-between gap-4 lg:hidden', klasse]} data-wisch-hinweis>
-  <div class="flex items-center gap-1.5">
+  <div class="-ml-[0.5625rem] flex items-center">
     {
       Array.from({ length: anzahl }, (_, i) => (
         <button type="button" class="wisch-punkt" aria-label={`Karte ${i + 1} von ${anzahl}`} aria-current={i === 0 ? 'true' : undefined} data-i={i} />
@@ -28,16 +28,30 @@ const { anzahl, class: klasse } = Astro.props;
 </div>
 
 <style>
+  /* Klickfläche 24 × 24 px (WCAG 2.5.8), der Punkt selbst bleibt klein und sitzt mittig. */
   .wisch-punkt {
+    display: grid;
+    place-items: center;
+    height: 1.5rem;
+    min-width: 1.5rem;
+    padding: 0;
+  }
+  .wisch-punkt::after {
+    content: '';
     height: 0.375rem;
     width: 0.375rem;
     border-radius: 9999px;
     background: var(--color-border, oklch(88% 0.01 260));
     transition: width 0.25s ease, background-color 0.25s ease;
   }
-  .wisch-punkt[aria-current='true'] {
+  .wisch-punkt[aria-current='true']::after {
     width: 1.25rem;
     background: var(--color-brand-500, oklch(58% 0.1 260));
+  }
+  .wisch-punkt:focus-visible {
+    outline: 2px solid var(--color-brand-500, oklch(58% 0.1 260));
+    outline-offset: -2px;
+    border-radius: 0.375rem;
   }
   .wisch-pfeil {
     animation: wisch-stups 1.6s ease-in-out 3;
