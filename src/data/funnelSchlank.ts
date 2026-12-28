@@ -776,6 +776,24 @@ export const branchensoftware: SchlankTor = {
       lead: 'Bei FKC CONSULT lag die ganze Plattform, vom Vertrieb bis zur Rechnung für über 50 Leute, im niedrigen sechsstelligen Bereich. Seitdem zahlt der Betrieb keine Lizenz mehr je Kopf. Betrieb und Ausbau kosten weiter Geld. Euren festen Preis kennt ihr, bevor wir bauen.',
       leadMobil: 'Bei FKC CONSULT lag die ganze Plattform für über 50 Leute im niedrigen sechsstelligen Bereich. Euren festen Preis kennt ihr, bevor wir bauen.',
     },
+    {
+      utm: 'AB-KORSETT',
+      headline: 'Excel und Zettel|trotz Software?',
+      lead: 'Preise in Excel, Stunden auf dem Zettel, und am Ende tippt es jemand ab. Wir bauen euch eine eigene Software, in der alles zusammenläuft, einen Bereich nach dem anderen. Das alte Programm läuft so lange weiter.',
+      leadMobil: 'Wir bauen euch eine eigene Software, in der alles zusammenläuft. Einen Bereich nach dem anderen, das alte Programm läuft so lange weiter.',
+    },
+    {
+      utm: 'AB-COCKPIT',
+      headline: 'Kennt ihr eure Zahlen|von heute?',
+      lead: 'Wenn dafür erst jemand eine Excel bauen muss, ist die Zahl schon alt. In einer eigenen Software seht ihr jeden Morgen, was übrig bleibt, wie voll das Team ist und was noch offen ist. Wir bauen sie Stück für Stück, das alte Programm läuft so lange weiter.',
+      leadMobil: 'In einer eigenen Software seht ihr jeden Morgen, was übrig bleibt und was noch offen ist. Wir bauen sie Stück für Stück.',
+    },
+    {
+      utm: 'AB-BESSER',
+      headline: 'Ihr erzählt.|Wir bauen es.',
+      lead: 'Ihr kennt euren Betrieb, wir bauen die Software dazu. Erzählt uns, wie ihr arbeitet. Wir bauen Stück für Stück und zum festen Preis. Eure alte Software läuft weiter, bis alles sitzt.',
+      leadMobil: 'Ihr kennt euren Betrieb, wir bauen die Software dazu. Stück für Stück, zum festen Preis. Die alte läuft weiter, bis alles sitzt.',
+    },
   ],
   fragenUndAntworten: [
     { q: 'Was kostet das?', a: 'Das hängt davon ab, wie viel wir bauen. Zur Einordnung: Eine ganze Ablösung dauert vier bis sechs Monate. Bei FKC CONSULT, vom Vertrieb über die Einsatzplanung bis zur Rechnung für über 50 Leute, lag sie im niedrigen sechsstelligen Bereich. Der erste Bereich läuft nach vier bis sechs Wochen und ist entsprechend kleiner. Danach kosten Betrieb und Ausbau weiter Geld, aber die Lizenz je Kopf fällt weg. Euren festen Preis kennt ihr, bevor wir bauen.' },
