@@ -372,6 +372,19 @@ const daten = JSON.stringify({ bunny: BUNNY, ...fassungen });
     outline-offset: -3px;
     border-radius: inherit;
   }
+  /* Querformat: Die Vorschau hat die Untertitel unten mittig eingebrannt (ab etwa 86 % der Höhe).
+     Name und Knopf stehen darüber, sonst schneiden sie die Enden der Zeile ab. */
+  .vsl-rahmen[data-format='quer'] .vsl-unten {
+    bottom: 13%;
+  }
+  .vsl-rahmen[data-format='quer'] .vsl-cover {
+    background: linear-gradient(
+      to top,
+      rgb(12 16 32 / 0.12) 0%,
+      rgb(12 16 32 / 0.45) 18%,
+      transparent 55%
+    );
+  }
   /* Hochformat: Name und Knopf untereinander, Knopf über die volle Breite. */
   .vsl-rahmen[data-format='hoch'] .vsl-unten {
     flex-direction: column;
