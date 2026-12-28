@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/form/Input/Input';
 import {
   ergaenzeMetaCookies,
   erzeugeEventId,
+  marketingErlaubt,
   pushEvent,
   sammleAttribution,
   trackMetaLead,
@@ -72,6 +73,7 @@ export function BriefKontakt({
 
     const eventId = erzeugeEventId();
     formData.set('eventId', eventId);
+    formData.set('marketingConsent', marketingErlaubt() ? '1' : '0');
     formData.set('utm', JSON.stringify(ergaenzeMetaCookies(attributionRef.current)));
 
     try {

@@ -49,6 +49,8 @@ const leadSchema = z.object({
 	 * schwer auffindbar.
 	 */
 	letterRef: z.string().max(50).optional(),
+	/** Marketing-Einwilligung im Browser; nur dann geht der Lead über die Conversions API an Meta. */
+	marketingConsent: z.boolean(),
 	// Gefüllt heißt Bot; die Weiche unten meldet still Erfolg. Mit max(0) lehnte schon das Schema
 	// ab, und ein Mensch, dessen Autofill das Feld füllte, sah eine englische zod-Meldung.
 	honeypot: z.string().max(500),
@@ -191,6 +193,7 @@ export default async (request: Request, context: Context) => {
 			page: formData.get('page')?.toString() || undefined,
 			eventId: formData.get('eventId')?.toString() || undefined,
 			letterRef: formData.get('letterRef')?.toString() || undefined,
+			marketingConsent: formData.get('marketingConsent')?.toString() === '1',
 			honeypot: formData.get('honeypot')?.toString() || '',
 		};
 
@@ -280,17 +283,17 @@ export default async (request: Request, context: Context) => {
 		}
 
 		// Meta Conversions API - serverseitiges Lead-Event (best-effort).
-		// Nur senden, wenn Pixel-ID + Token konfiguriert sind. Nur `_fbp`/`_fbc` hängen am
-		// Marketing-Consent; utm und fbclid sammelt das Frontend immer (`sammleAttribution`),
-		// also geht auch ohne Einwilligung ein Lead mit gehashten Kontaktdaten und einem aus
-		// fbclid rekonstruierten fbc raus. Das ist eine Entscheidung, keine Garantie dieses Codes.
+		// Nur mit Marketing-Einwilligung im Browser (`marketingConsent`, wie das Pixel) und nur,
+		// wenn Pixel-ID + Token konfiguriert sind. Die Datenschutzerklärung sagt: ohne
+		// Einwilligung weder Pixel noch Conversions API. Ein Formular, das das Feld nicht
+		// mitschickt, gilt als ohne Einwilligung.
 		//
 		// Läuft nach der Antwort (`waitUntil`): Abgewartet kostete Meta bis zu 8 s vor dem
 		// „Danke“, und lief die Function in ihr Zeitlimit, sah der Besucher einen Fehler und
 		// schickte ein zweites Mal ab, obwohl der Lead längst im Blob lag.
 		const metaPixelId = Netlify.env.get('META_PIXEL_ID');
 		const metaCapiToken = Netlify.env.get('META_CAPI_TOKEN');
-		if (metaPixelId && metaCapiToken) {
+		if (lead.marketingConsent && metaPixelId && metaCapiToken) {
 			const attribution = lead.utm || {};
 			const clientIp =
 				request.headers.get('x-nf-client-connection-ip') ||

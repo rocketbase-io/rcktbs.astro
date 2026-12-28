@@ -7,6 +7,7 @@ import type { FunnelQuizQuestion } from '@/data/funnels';
 import {
   ergaenzeMetaCookies,
   erzeugeEventId,
+  marketingErlaubt,
   pushEvent,
   sammleAttribution,
   trackMetaLead,
@@ -376,6 +377,7 @@ export function FunnelQuiz({
 
     const eventId = erzeugeEventId();
     formData.set('eventId', eventId);
+    formData.set('marketingConsent', marketingErlaubt() ? '1' : '0');
 
     const attribution = ergaenzeMetaCookies(utmRef.current);
 

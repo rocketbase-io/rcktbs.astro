@@ -119,6 +119,18 @@ export function ergaenzeMetaCookies(attribution: Record<string, string>): Record
 }
 
 /**
+ * Hat der Besucher Marketing-Cookies zugestimmt? Nur dann darf der Lead über die Conversions API
+ * an Meta (Datenschutzerklärung: ohne Einwilligung weder Pixel noch Conversions API). Den Zustand
+ * setzt der ConsentBanner; fehlt er (Banner aus, Entscheidung offen), gilt: nein.
+ */
+export function marketingErlaubt(): boolean {
+  const state = (
+    window as { __consentState?: { decided: boolean; categories: Record<string, boolean> } }
+  ).__consentState;
+  return Boolean(state?.decided && state.categories?.marketing);
+}
+
+/**
  * Geteilte Event-ID für Browser-Pixel und serverseitige Conversions-API.
  * Meta nutzt sie, um das doppelt gemeldete Lead-Event zu deduplizieren.
  */
