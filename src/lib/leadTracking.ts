@@ -107,10 +107,12 @@ function fremderReferrer(): boolean {
 
 /**
  * Meta-Cookies erst beim Absenden lesen — sie existieren nur nach Consent,
- * also nicht zwingend schon beim Laden der Seite.
+ * also nicht zwingend schon beim Laden der Seite. Ohne Marketing-Einwilligung bleiben sie weg:
+ * Ein `_fbp` aus einer früheren, inzwischen abgelehnten Zustimmung gehört nicht in den Lead.
  */
 export function ergaenzeMetaCookies(attribution: Record<string, string>): Record<string, string> {
   const ergaenzt = { ...attribution };
+  if (!marketingErlaubt()) return ergaenzt;
   const fbp = readCookie('_fbp');
   const fbc = readCookie('_fbc');
   if (fbp) ergaenzt._fbp = fbp;

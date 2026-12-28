@@ -453,7 +453,7 @@ const configJson = JSON.stringify(consentConfig);
 
           watchDialogClose();
 
-          // Auf dem Handy (siehe CSS) klappt die Leiste zu einem Cookie-Symbol rechts unten ein,
+          // Auf Handy und Tablet (siehe CSS) klappt die Leiste zu einem Cookie-Symbol rechts unten ein,
           // sobald jemand eine Bildschirmhöhe gescrollt oder das Quiz angefangen hat. Sonst liegt
           // sie über der Erstgespräch-Leiste der Funnel-Seiten und über dem Kontaktformular.
           // Ein Tipp aufs Symbol klappt sie wieder auf, bis man ein Stück weiterscrollt.
@@ -778,7 +778,12 @@ const configJson = JSON.stringify(consentConfig);
     .consent-banner-actions > * {
       min-height: 2.5rem;
     }
+  }
 
+  /* Einklappen und Ausweichen bis unter lg: So weit reicht die Erstgespräch-Leiste der
+     Funnel-Seiten (FunnelLayout, lg:hidden). Nur bis 640 px lag das Banner auf dem Tablet
+     über der Leiste, bis jemand entschieden hatte. */
+  @media (max-width: 1023px) {
     /* Eingeklappt: die Leiste fährt nach unten weg, rechts unten bleibt das Cookie-Symbol. */
     .consent-banner--visible.consent-banner--bottom.consent-banner--compact {
       transform: translateY(100%);
