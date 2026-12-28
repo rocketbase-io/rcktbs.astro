@@ -569,6 +569,12 @@ export const softwareCheckFunnelKi: SchlankTor = {
       lead: 'Was euer Team eintippt, soll nur sehen, wer es sehen darf. Wir prüfen für euch, wer an eure Daten kommt, auch von außen und ohne Passwort, bevor es Fremde finden.',
       leadMobil: 'Was euer Team eintippt, soll nur sehen, wer es sehen darf. Wir prüfen für euch, wer an eure Daten kommt, auch von außen.',
     },
+    {
+      utm: 'SC-N',
+      headline: 'Alles läuft.|Geprüft hat’s keiner.',
+      lead: 'Eure Software ist mit KI gebaut, und alle arbeiten damit. Wir schauen für euch nach, wer an eure Daten kommt und ob die Backups laufen. Den Bericht bekommt ihr nach 4 bis 5 Werktagen.',
+      leadMobil: 'Alle arbeiten damit, geprüft hat sie keiner. Wir schauen nach, wer an eure Daten kommt und ob die Backups laufen.',
+    },
   ],
   martenZeile: ['Marten Prieß prüft eure Software selbst.', 'Softwarearchitekt, über 15 Jahre Erfahrung.'],
   fakten: ['Bericht nach 4 bis 5 Werktagen', 'Erstgespräch kostenlos, 15 Minuten', 'Auch ohne eigene Entwickler', 'Fester Preis, bevor wir anfangen'],
