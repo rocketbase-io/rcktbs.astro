@@ -196,16 +196,9 @@
   to = "https://offer.rocketbase.io/:splat"
   status = 302
 
-# Muss die letzte Regel bleiben: Netlify nimmt die erste passende, alles darunter greift nie.
-# Catch-all: unknown routes redirect to landing page
-[[redirects]]
-  from = "/*"
-  to = "/"
-  status = 301
-  force = false
-
 # Alte Funnels aus funnels.ts (anderer Name, Ich-Form, KI als Aufhänger), seit 2026-12-24 auf die
-# aktuellen Anzeigen-Landings. force, weil die alten Seiten noch gebaut werden.
+# aktuellen Anzeigen-Landings. force, weil die alten Seiten noch gebaut werden; vor dem Catch-all, sonst
+# liefert Netlify sie aus (bis 2026-12-28 standen sie dahinter und griffen nie).
 [[redirects]]
   from = "/f/code-check"
   to = "/f/software-check/"
@@ -254,3 +247,25 @@
   status = 301
   force = true
 
+# Die zweite Software-Check-Landing /f/software-check-ki/ ist seit 2026-12-28 die einzige und liegt
+# unter /f/software-check/. Laufende Anzeigen zeigen noch auf -ki; die UTM-Parameter gehen mit.
+# Vor dem Catch-all, weil die Seite nicht mehr gebaut wird.
+[[redirects]]
+  from = "/f/software-check-ki"
+  to = "/f/software-check/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/f/software-check-ki/"
+  to = "/f/software-check/"
+  status = 301
+  force = true
+
+# Muss die letzte Regel bleiben: Netlify nimmt die erste passende, alles darunter greift nie.
+# Catch-all: unknown routes redirect to landing page
+[[redirects]]
+  from = "/*"
+  to = "/"
+  status = 301
+  force = false

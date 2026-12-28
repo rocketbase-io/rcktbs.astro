@@ -120,7 +120,7 @@ export const instagramPosts: InstagramPost[] = [
   {
     // Reel T5-A „Erst prüfen, dann abheben“, geplant für den 14.12. Vorläufiger Schlüssel.
     code: 'reel-erst-pruefen-dann-abheben',
-    url: '/f/software-check-ki/',
+    url: '/f/software-check/',
     titel: 'Erst prüfen, dann abheben.',
     text: 'Wer darf was, gibt es ein Backup, was passiert beim nächsten Update? Wir prüfen eure selbst gebaute Software für euch.',
     hook: 'Erst prüfen, dann abheben.',

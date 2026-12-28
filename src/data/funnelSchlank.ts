@@ -503,29 +503,19 @@ export const softwareCheck: SchlankTor = {
 };
 
 /**
- * Anzeigen-Landing /f/software-check/: wie softwareCheck, aber der Preis nicht in den Fakten oben
- * (Marten, 2026-11-04). 2.400 € und die Nachprüfung für 800 € stehen nur in den Fragen und Antworten.
+ * Anzeigen-Landing /f/software-check/, in den Worten der Anzeigen (Welle 4: „Eure Software, mit KI
+ * selbst gebaut“). Zielgruppe sind Betriebe ohne eigene Entwickler, deshalb keine Fachwörter. Jede
+ * Aussage einer Anzeige muss hier stehen: SC-KI (zweite Meinung, Backups, Passwörter),
+ * SC-VERANTWORTUNG (wer ist verantwortlich, Tool fällt aus, Daten weg, falsch gerechnet, Kundendaten
+ * offen), SC-INTERN (Datenleck, Löhne, Kalkulationen, Angebote, offen im Netz), SC-BETRIEB (ganze
+ * Firma hängt dran, Ausfall, Backups) und Marten als Prüfer.
+ *
+ * Lief bis 2026-12-28 als /f/software-check-ki/ (funnel `software-check-ki`, Lead-Event
+ * `software_check_ki_lead`) neben der älteren /f/software-check/. Seitdem ist sie die einzige
+ * Software-Check-Landing und zählt in Plausible und Meta unter `software-check`; -ki leitet um.
  */
 export const softwareCheckFunnel: SchlankTor = {
   ...softwareCheck,
-  faqAbgesetzt: true,
-  martenZeile: ['Marten Prieß prüft eure Software selbst.', 'Softwarearchitekt, über 15 Jahre Erfahrung.'],
-  fakten: ['Bericht nach 4 bis 5 Werktagen', 'Nach OWASP ASVS und darüber hinaus', 'Für Kunden und Auditoren', 'Fester Preis, bevor wir anfangen'],
-};
-
-/**
- * Zweite Anzeigen-Landing /f/software-check-ki/ neben /f/software-check/. Dieselben Fakten, aber in
- * den Worten der Anzeigen (Welle 4: „Eure Software, mit KI selbst gebaut“). Zielgruppe sind Betriebe
- * ohne eigene Entwickler, deshalb keine Fachwörter. Jede Aussage einer Anzeige muss hier stehen:
- * SC-KI (zweite Meinung, Backups, Passwörter), SC-VERANTWORTUNG (wer ist verantwortlich, Tool fällt
- * aus, Daten weg, falsch gerechnet, Kundendaten offen), SC-INTERN (Datenleck, Löhne, Kalkulationen,
- * Angebote, offen im Netz), SC-BETRIEB (ganze Firma hängt dran, Ausfall, Backups) und Marten als Prüfer. Eigenes `funnel`, damit Plausible und Meta die
- * beiden Seiten trennen (2026-11-23).
- */
-export const softwareCheckFunnelKi: SchlankTor = {
-  ...softwareCheck,
-  funnel: 'software-check-ki',
-  leadEvent: 'software_check_ki_lead',
   faqAbgesetzt: true,
   telefonFreiwillig: true,
   fallLogo: 'delta-sport_logo',

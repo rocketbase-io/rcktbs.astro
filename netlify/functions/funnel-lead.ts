@@ -376,7 +376,8 @@ export default async (request: Request, context: Context) => {
 				'f/standardsoftware-abloesung': 'Funnel · Branchensoftware ablösen (/f/standardsoftware-abloesung/)',
 				'f/branchensoftware': 'Funnel · Branchensoftware ablösen (früher /f/branchensoftware/)',
 				'f/software-check': 'Funnel · Software-Check (/f/software-check/)',
-				'f/software-check-ki': 'Funnel · Software-Check KI (/f/software-check-ki/)',
+				// Bis 2026-12-28 eigene Seite, seitdem unter /f/software-check/; bleibt für alte Leads.
+				'f/software-check-ki': 'Funnel · Software-Check KI (früher /f/software-check-ki/)',
 				'f/abloesung': 'Funnel · Eigene Software (früher /f/abloesung/)',
 				// Backup der alten Fassungen, falls Anzeigen noch darauf zeigen sollen.
 				'f/angebote-old': 'Funnel · Angebotsbaustein, alte Fassung (/f/angebote-old/)',

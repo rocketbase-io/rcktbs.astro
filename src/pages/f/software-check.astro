@@ -1,17 +1,19 @@
 ---
 /**
- * Anzeigen-Landing für den Software-Check (Tür 5). Inhalt in components/check/CheckPage.astro,
- * geteilt mit der indexierten Tür-Seite /software-check/.
+ * Anzeigen-Landing für den Software-Check, in den Worten der Welle-4-Anzeigen („Eure Software,
+ * mit KI selbst gebaut“): Sorgen-Abschnitt unter dem Hero, Bericht in einfacher Sprache. Ohne
+ * Technik-Leiste und Vergleich, Telefon freiwillig (2026-11-24, nach Welle 3 ohne Lead).
+ * Bis 2026-12-28 unter /f/software-check-ki/ (leitet jetzt hierher um), die ältere Fassung dieser
+ * Adresse ist entfallen. Daten in `softwareCheckFunnel` (funnelSchlank.ts).
  *
- * FunnelLayout: noindex, ohne Navigation, nicht in der Sitemap.
- * Liegt als statische Datei neben /f/[slug].astro und gewinnt gegen die
- * dynamische Route; in funnels.ts darf es deshalb keinen Slug „software-check“ geben.
+ * FunnelLayout: noindex, ohne Navigation, nicht in der Sitemap. Statische Datei, gewinnt gegen
+ * /f/[slug].astro; in funnels.ts darf es keinen Slug „software-check“ geben.
  */
 import FunnelLayout from '@/layouts/FunnelLayout.astro';
 import SchlankPage from '@/components/funnel-schlank/SchlankPage.astro';
 import BerichtMock from '@/components/check/BerichtMock.astro';
-import StackLeiste from '@/components/check/StackLeiste.astro';
-import MusterberichtDownload from '@/components/check/MusterberichtDownload.astro';
+import ZweiteMeinung from '@/components/check/ZweiteMeinung.astro';
+import MusterberichtBand from '@/components/check/MusterberichtBand.astro';
 import DeltaSportFall from '@/components/check/DeltaSportFall.astro';
 import VslVideo from '@/components/check/VslVideo.astro';
 import { softwareCheckFunnel } from '@/data/funnelSchlank';
@@ -19,15 +21,15 @@ import { softwareCheckFunnel } from '@/data/funnelSchlank';
 
 <FunnelLayout
   title="Mit KI gebaut? Jetzt soll jemand draufschauen, der es auch selbst könnte."
-  description="Kundenportal, internes Tool oder Produkt mit Software drin: Wir prüfen nach OWASP ASVS und darüber hinaus und schreiben auf, was offen ist. Mit Bericht, den ihr Kunden vorlegen könnt. Für Betriebe ab etwa 30 Leuten."
+  description="Eure Software, mit KI selbst gebaut: Wir prüfen, ob Fremde an eure Daten kommen und ob sie hält. Mit Bericht, den ihr Kunden zeigen könnt, nach 4 bis 5 Werktagen."
   headerCta
-  ctaLabel="Rückruf anfordern"
+  ctaLabel="Gespräch anfragen"
 >
   <SchlankPage tor={softwareCheckFunnel}>
-  <BerichtMock slot="hero" />
-  <VslVideo slot="video" vorschau />
-  <DeltaSportFall slot="fall" />
-  <MusterberichtDownload ort="funnel" />
-  <StackLeiste slot="nachBeweis" class="border-border border-t" />
-</SchlankPage>
+    <BerichtMock slot="hero" sprache="einfach" />
+    <VslVideo slot="video" vorschau />
+    <DeltaSportFall slot="fall" />
+    <ZweiteMeinung />
+    <MusterberichtBand slot="beweisUnten" ort="funnel" />
+  </SchlankPage>
 </FunnelLayout>
