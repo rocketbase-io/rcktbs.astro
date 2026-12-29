@@ -802,12 +802,15 @@ export const branchensoftware: SchlankTor = {
   fragen: [
     {
       id: 'wo',
-      question: 'Wo passt eure Branchensoftware am wenigsten?',
+      // Nicht „Branchensoftware“: Viele sagen ERP, DATEV oder „unser Programm“, manche haben nur
+      // Excel. Die Antworten greifen die Worte der Anzeigen auf (Preise in Excel, Stunden auf dem
+      // Zettel, Zahlen von heute); die Ids bleiben, Plausible und CRM werten sie aus (2026-12-29).
+      question: 'Wo hakt es bei euch am meisten?',
       options: [
-        { id: 'angebote', label: 'Angebote' },
-        { id: 'einsatz', label: 'Planung und Abrechnung' },
-        { id: 'zahlen', label: 'Auswertungen' },
-        { id: 'ueberall', label: 'Fast überall' },
+        { id: 'angebote', label: 'Preise und Angebote' },
+        { id: 'einsatz', label: 'Stunden und Planung' },
+        { id: 'zahlen', label: 'Zahlen und Auswertungen' },
+        { id: 'ueberall', label: 'Überall ein bisschen' },
       ],
     },
     eigeneSoftware.fragen[1],

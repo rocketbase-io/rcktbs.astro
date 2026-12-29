@@ -31,6 +31,13 @@ const ANGEBOTE_DAUER: Record<string, number> = { lt1: 0.75, '1-2': 1.5, halbtag:
 const AUFTRAEGE: Record<string, number> = { lt30: 20, '30-100': 60, '100-300': 180, gt300: 400 };
 const AUSWERTER: Record<string, number> = { '1': 1, '2-3': 2.5, '4-8': 6, gt8: 10 };
 const LEUTE: Record<string, number> = { lt10: 6, '10-30': 20, '30-80': 50, gt80: 100 };
+/** Was die 20 Minuten am Tag sind, je Antwort auf „Wo hakt es …“ (Ids wie in funnelSchlank.ts). */
+const NACHARBEIT: Record<string, string> = {
+  angebote: 'Preise und Angebote von Hand nachpflegt',
+  einsatz: 'Stunden und Planung nachträgt',
+  zahlen: 'Zahlen zusammensucht',
+};
+const NACHARBEIT_SONST = 'in Excel oder auf Zetteln nacharbeitet';
 
 const zahl = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 
@@ -78,11 +85,14 @@ export function rechnungFuer(
       'gehen bei euch ins Zusammensuchen der Zahlen.'
     );
   }
+  // Die 20 Minuten am Tag sind unsere Annahme, nicht die Angabe der Person: Der Satz sagt das
+  // deshalb selbst („wenn …“), statt zu behaupten, so viel ginge bei ihnen drauf. Wofür die Zeit
+  // draufgeht, kommt aus der ersten Antwort (`wo`), damit „Auswertungen“ nicht „Doppelpflege“ liest.
   const leute = LEUTE[a('personen')];
   if (!leute) return null;
   return ergebnis(
     (leute * 400) / 60,
-    `Rund ${leute} Leute mal 20 Minuten am Tag`,
-    'gehen bei euch in Excel und Doppelpflege.'
+    `Geschätzt: rund ${leute} Leute mal 20 Minuten am Tag`,
+    `So viel ist es, wenn jede Person am Tag 20 Minuten ${NACHARBEIT[a('wo')] ?? NACHARBEIT_SONST}.`
   );
 }
