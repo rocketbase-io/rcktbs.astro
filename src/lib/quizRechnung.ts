@@ -34,7 +34,7 @@ const LEUTE: Record<string, number> = { lt10: 6, '10-30': 20, '30-80': 50, gt80:
 /** Was die 20 Minuten am Tag sind, je Antwort auf „Wo hakt es …“ (Ids wie in funnelSchlank.ts). */
 const NACHARBEIT: Record<string, string> = {
   angebote: 'Preise und Angebote von Hand nachpflegt',
-  einsatz: 'Stunden und Planung nachträgt',
+  einsatz: 'Zeiten und Einsätze nachträgt',
   zahlen: 'Zahlen zusammensucht',
 };
 const NACHARBEIT_SONST = 'in Excel oder auf Zetteln nacharbeitet';
